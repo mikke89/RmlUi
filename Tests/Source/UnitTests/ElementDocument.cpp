@@ -1,10 +1,12 @@
 #include "../Common/Mocks.h"
 #include "../Common/TestsInterface.h"
 #include "../Common/TestsShell.h"
+#include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 #include <RmlUi/Core/Factory.h>
 #include <algorithm>
 #include <doctest.h>
@@ -272,6 +274,71 @@ TEST_CASE("ReloadStyleSheet")
 	TestsShell::ShutdownShell();
 }
 
+TEST_CASE("SerializeDocument")
+{
+	Context* context = TestsShell::GetContext();
+
+	ElementDocument* document = context->LoadDocument("/../Tests/Data/UnitTests/serialize_document.rml");
+	REQUIRE(document);
+	document->Show();
+	context->Update();
+
+	const String source_inner_rml = document->GetInnerRML();
+	const String serialized = document->SerializeDocument();
+	REQUIRE(!serialized.empty());
+
+	// All style sheets should be inlined, so that the result does not depend on any external files.
+	CHECK(serialized.find("<link") == String::npos);
+	CHECK(serialized.find(R"(<style path="/../Tests/Data/UnitTests/serialize_document.rml">)") != String::npos);
+	CHECK(serialized.find("#00ff00") != String::npos);
+
+	// Load the serialized document from an unrelated location, it should not need to resolve anything relative to it.
+	ElementDocument* reloaded = context->LoadDocumentFromMemory(serialized, "unrelated/location.rml");
+	REQUIRE(reloaded);
+	reloaded->Show();
+	context->Update();
+
+	CHECK(reloaded->GetInnerRML() == source_inner_rml);
+	CHECK(reloaded->GetTitle() == document->GetTitle());
+
+	// Both the linked and the inline style sheet should still apply.
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		Element* block = doc->GetElementById("block");
+		Element* red = doc->GetElementById("red");
+		REQUIRE(block);
+		REQUIRE(red);
+		CHECK(block->GetComputedValues().background_color() == Colourb(0, 255, 0));
+		CHECK(red->GetComputedValues().color() == Colourb(255, 0, 0));
+		CHECK(doc->GetElementById("attributes")->GetAttribute<String>("title", "") == "quotes \"here\"");
+		CHECK(doc->GetElementById("attributes")->GetAttribute<String>("equation", "") == "a & b < c");
+	}
+
+	reloaded->Close();
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.WithoutSourceFile")
+{
+	Context* context = TestsShell::GetContext();
+
+	// The style sheets are read from the document's source file during serialization, these documents don't have one.
+	ElementDocument* from_memory = context->LoadDocumentFromMemory("<rml><head><style>body { color: #f00; }</style></head><body></body></rml>");
+	ElementDocument* created = context->CreateDocument();
+	REQUIRE(from_memory);
+	REQUIRE(created);
+
+	TestsShell::SetNumExpectedWarnings(2);
+	CHECK(from_memory->SerializeDocument().empty());
+	CHECK(created->SerializeDocument().empty());
+	TestsShell::SetNumExpectedWarnings(0);
+
+	created->Close();
+	from_memory->Close();
+	TestsShell::ShutdownShell();
+}
+
 static ElementDocument* LoadSerializeDocumentWithContents(Context* context, const String& block_rml)
 {
 	ElementDocument* document = context->LoadDocument("/../Tests/Data/UnitTests/serialize_document.rml");
@@ -324,6 +391,61 @@ TEST_CASE("SerializeDocument.RuntimeClasses")
 	reloaded->Close();
 	document->Close();
 	context->RemoveDataModel("serialize");
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.SelectOptions")
+{
+	Context* context = TestsShell::GetContext();
+
+	ElementDocument* document = LoadSerializeDocumentWithContents(context, R"(
+		<select id="select">
+			<option value="a">First</option>
+			<option value="b"><em>Second</em></option>
+			<option value="c">Third</option>
+		</select>
+	)");
+	rmlui_dynamic_cast<ElementFormControlSelect*>(document->GetElementById("select"))->SetSelection(1);
+	context->Update();
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		CAPTURE(doc == reloaded);
+		auto select = rmlui_dynamic_cast<ElementFormControlSelect*>(doc->GetElementById("select"));
+		REQUIRE(select);
+
+		String options;
+		for (int i = 0; i < select->GetNumOptions(); i++)
+			options += select->GetOption(i)->GetAttribute<String>("value", "") + '=' + select->GetOption(i)->GetInnerRML() + ", ";
+
+		CHECK(options == "a=First, b=<em>Second</em>, c=Third, ");
+		CHECK(select->GetSelection() == 1);
+		CHECK(select->GetValue() == "b");
+	}
+
+	reloaded->Close();
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.InlineSvg")
+{
+	Context* context = TestsShell::GetContext();
+
+	// The contents are stored differently depending on whether the SVG plugin is enabled, they should be serialized in either case.
+	ElementDocument* document =
+		LoadSerializeDocumentWithContents(context, R"(<svg id="svg" width="10" height="10"><circle cx="5" cy="5" r="4"/></svg>)");
+
+	const String source_svg_rml = document->GetElementById("svg")->GetInnerRML();
+	REQUIRE(source_svg_rml.find("<circle") != String::npos);
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+	CHECK(reloaded->GetElementById("svg")->GetInnerRML() == source_svg_rml);
+
+	reloaded->Close();
+	document->Close();
 	TestsShell::ShutdownShell();
 }
 

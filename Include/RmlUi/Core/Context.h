@@ -76,7 +76,7 @@ public:
 	/// @param[in] document_rml The string containing the document RML.
 	/// @param[in] source_url Optional string used to set the document's source URL, or naming the document for log messages.
 	/// @return The loaded document, or nullptr if no document was loaded.
-	ElementDocument* LoadDocumentFromMemory(const String& document_rml, const String& source_url = "[document from memory]");
+	ElementDocument* LoadDocumentFromMemory(const String& document_rml, const String& source_url = "");
 	/// Unload the given document.
 	/// @param[in] document The document to unload.
 	/// @note The destruction of the document is deferred until the next call to Context::Update().
@@ -98,6 +98,9 @@ public:
 	/// @param theme_name The name of the theme.
 	/// @return True if the theme is activated.
 	bool IsThemeActive(const String& theme_name) const;
+	/// Retrieve the list of active themes.
+	/// @return A list of active themes.
+	StringList GetActiveThemes() const;
 
 	/// Returns the first document in the context with the given id.
 	/// @param[in] id The id of the desired document.
