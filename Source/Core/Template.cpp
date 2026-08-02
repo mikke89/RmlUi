@@ -24,18 +24,12 @@ bool Template::Load(Stream* stream)
 	stream->Read(buffer, stream->Length());
 
 	// Pull out the header
-	const char* head_start = XMLParseTools::FindTag("head", buffer.c_str());
-	if (!head_start)
+	StringView head = XMLParseTools::FindHeader(buffer);
+	if (head.empty())
 		return false;
-
-	const char* head_end = XMLParseTools::FindTag("head", head_start, true);
-	if (!head_end)
-		return false;
-	// Advance to the end of the tag
-	head_end = strchr(head_end, '>') + 1;
 
 	// Pull out the body
-	const char* body_start = XMLParseTools::FindTag("body", head_end);
+	const char* body_start = XMLParseTools::FindTag("body", head.end());
 	if (!body_start)
 		return false;
 
@@ -62,7 +56,7 @@ bool Template::Load(Stream* stream)
 	}
 
 	// Create a stream around the header, parse it and store it
-	auto header_stream = MakeUnique<StreamMemory>((const byte*)head_start, head_end - head_start);
+	auto header_stream = MakeUnique<StreamMemory>((const byte*)head.begin(), head.size());
 	header_stream->SetSourceURL(stream->GetSourceURL());
 
 	XMLParser parser(nullptr);

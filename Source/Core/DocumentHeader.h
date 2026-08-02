@@ -43,6 +43,8 @@ public:
 
 	/// Merges resources
 	void MergeResources(ResourceList& target, const ResourceList& source);
+
+	static constexpr const char* document_from_memory_source = "[document from memory]";
 };
 
 } // namespace Rml

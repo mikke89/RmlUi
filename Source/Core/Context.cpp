@@ -12,6 +12,7 @@
 #include "../../Include/RmlUi/Core/StreamMemory.h"
 #include "../../Include/RmlUi/Core/SystemInterface.h"
 #include "DataModel.h"
+#include "DocumentHeader.h"
 #include "EventDispatcher.h"
 #include "PluginRegistry.h"
 #include "ScrollController.h"
@@ -320,7 +321,8 @@ ElementDocument* Context::LoadDocumentFromMemory(const String& string, const Str
 	// Open the stream based on the string contents.
 	auto stream = MakeUnique<StreamMemory>(reinterpret_cast<const byte*>(string.c_str()), string.size());
 
-	stream->SetSourceURL(source_url);
+	String url_safe_path = (source_url.empty() ? DocumentHeader::document_from_memory_source : StringUtilities::Replace(source_url, ':', '|'));
+	stream->SetSourceURL(url_safe_path);
 
 	// Load the document from the stream.
 	ElementDocument* document = LoadDocument(stream.get());
@@ -424,6 +426,11 @@ void Context::ActivateTheme(const String& theme_name, bool activate)
 bool Context::IsThemeActive(const String& theme_name) const
 {
 	return active_themes.count(theme_name);
+}
+
+StringList Context::GetActiveThemes() const
+{
+	return StringList(active_themes.begin(), active_themes.end());
 }
 
 ElementDocument* Context::GetDocument(const String& id)

@@ -112,6 +112,14 @@ public:
 	/// @param[in] source_path The script file path.
 	virtual void LoadExternalScript(const String& source_path);
 
+	/// Serializes the current state of the document into a standalone RML document.
+	/// @return The serialized document RML, or an empty string on failure.
+	/// @note All external style sheets are included inline into the serialized document, any templates are expanded, scripts are not included.
+	/// @note The document header and style sheets are read again from the document's source file. Thus, documents loaded from memory or created with
+	/// Context::CreateDocument cannot be serialized. Serialization will be affected by changes to the source file since the document was loaded.
+	/// @note The resulting document can be loaded into the RmlUi Sandbox sample for viewing.
+	String SerializeDocument();
+
 	/// Updates the document, including its layout. Users must call this manually before requesting information such as
 	/// the size or position of an element if any element in the document was recently changed, unless Context::Update
 	/// has already been called after the change. This has a performance penalty, only call when necessary.
