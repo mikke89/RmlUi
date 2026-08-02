@@ -525,7 +525,7 @@ void ElementText::OnPropertyChange(const PropertyIdSet& changed_properties)
 	}
 }
 
-void ElementText::GetRML(String& content)
+void ElementText::GetRML(String& content, const GetRMLConfig& /*config*/)
 {
 	content += StringUtilities::EncodeRml(text);
 }
