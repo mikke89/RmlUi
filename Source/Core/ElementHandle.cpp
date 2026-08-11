@@ -17,12 +17,12 @@ public:
 	using MoveData = ElementHandle::MoveData;
 	using SizeData = ElementHandle::SizeData;
 
-	ElementHandleTargetData(Element* target, Context* context, const Array<NumericValue, NUM_EDGES>& edge_margin) :
+	ElementHandleTargetData(Element* target, Context* context, const Array<NumericValue, NUM_EDGES>& edge_margin, Vector2<bool> active_axes) :
 		target(target), computed(target->GetComputedValues()), box(target->GetBox()), parent_box(GetParentBox(target, context)),
 		containing_block(target->GetContainingBlock()), position(computed.position()),
 		resolved_edge_margin(ResolveEdgeMargin(target, box, edge_margin))
 	{
-		SetDefiniteMargins();
+		SetDefiniteMargins(active_axes);
 	}
 
 	// The following table lists the expected behavior for each combination of definite (non-auto) properties:
@@ -96,20 +96,20 @@ public:
 	}
 
 private:
-	void SetDefiniteMargins()
+	void SetDefiniteMargins(Vector2<bool> active_axes)
 	{
 		// Set any auto margins to their current value, since auto-margins may affect the size and position of an element.
 		auto SetDefiniteMargin = [](Element* element, PropertyId margin_id, BoxEdge edge) {
 			element->SetProperty(margin_id, Property(Math::Round(element->GetBox().GetEdge(BoxArea::Margin, edge)), Unit::PX));
 		};
 		using Style::Margin;
-		if (computed.margin_top().type == Margin::Auto)
+		if (computed.margin_top().type == Margin::Auto && active_axes.y)
 			SetDefiniteMargin(target, PropertyId::MarginTop, BoxEdge::Top);
-		if (computed.margin_right().type == Margin::Auto)
+		if (computed.margin_right().type == Margin::Auto && active_axes.x)
 			SetDefiniteMargin(target, PropertyId::MarginRight, BoxEdge::Right);
-		if (computed.margin_bottom().type == Margin::Auto)
+		if (computed.margin_bottom().type == Margin::Auto && active_axes.y)
 			SetDefiniteMargin(target, PropertyId::MarginBottom, BoxEdge::Bottom);
-		if (computed.margin_left().type == Margin::Auto)
+		if (computed.margin_left().type == Margin::Auto && active_axes.x)
 			SetDefiniteMargin(target, PropertyId::MarginLeft, BoxEdge::Left);
 	}
 
@@ -234,6 +234,7 @@ ElementHandle::ElementHandle(const String& tag) : Element(tag), drag_start(0, 0)
 	move_target = nullptr;
 	size_target = nullptr;
 	initialised = false;
+	active_axes = {true, true};
 }
 
 ElementHandle::~ElementHandle() {}
@@ -244,11 +245,12 @@ void ElementHandle::OnAttributeChange(const ElementAttributes& changed_attribute
 
 	// Reset initialised state if the move or size targets have changed.
 	if (changed_attributes.find("move_target") != changed_attributes.end() || changed_attributes.find("size_target") != changed_attributes.end() ||
-		changed_attributes.find("edge_margin") != changed_attributes.end())
+		changed_attributes.find("edge_margin") != changed_attributes.end() || changed_attributes.find("axis") != changed_attributes.end())
 	{
 		initialised = false;
 		move_target = nullptr;
 		size_target = nullptr;
+		active_axes = {true, true};
 	}
 }
 
@@ -260,6 +262,12 @@ void ElementHandle::ProcessDefaultAction(Event& event)
 	{
 		if (!initialised && GetOwnerDocument())
 		{
+			const String axis = GetAttribute<String>("axis", "");
+			if (axis == "x")
+				active_axes = {true, false};
+			else if (axis == "y")
+				active_axes = {false, true};
+
 			const String move_target_name = GetAttribute<String>("move_target", "");
 			if (!move_target_name.empty())
 				move_target = GetElementById(move_target_name);
@@ -290,13 +298,13 @@ void ElementHandle::ProcessDefaultAction(Event& event)
 
 			if (move_target && context)
 			{
-				ElementHandleTargetData move_target_data(move_target, context, edge_margin);
+				ElementHandleTargetData move_target_data(move_target, context, edge_margin, active_axes);
 				move_data = move_target_data.GetMoveData(drag_delta_min, drag_delta_max);
 			}
 
 			if (size_target && context)
 			{
-				ElementHandleTargetData size_target_data(size_target, context, edge_margin);
+				ElementHandleTargetData size_target_data(size_target, context, edge_margin, active_axes);
 				size_data = size_target_data.GetSizeData(drag_delta_min, drag_delta_max);
 			}
 
@@ -312,13 +320,13 @@ void ElementHandle::ProcessDefaultAction(Event& event)
 				const Vector2f new_position_top_left = (move_data.original_position_top_left + delta).Round();
 				const Vector2f new_position_bottom_right = (move_data.original_position_bottom_right - delta).Round();
 
-				if (move_data.top_left.x)
+				if (move_data.top_left.x && active_axes.x)
 					move_target->SetProperty(PropertyId::Left, Property(new_position_top_left.x, Unit::PX));
-				if (move_data.top_left.y)
+				if (move_data.top_left.y && active_axes.y)
 					move_target->SetProperty(PropertyId::Top, Property(new_position_top_left.y, Unit::PX));
-				if (move_data.bottom_right.x)
+				if (move_data.bottom_right.x && active_axes.x)
 					move_target->SetProperty(PropertyId::Right, Property(new_position_bottom_right.x, Unit::PX));
-				if (move_data.bottom_right.y)
+				if (move_data.bottom_right.y && active_axes.y)
 					move_target->SetProperty(PropertyId::Bottom, Property(new_position_bottom_right.y, Unit::PX));
 			}
 
@@ -327,19 +335,19 @@ void ElementHandle::ProcessDefaultAction(Event& event)
 				const Vector2f new_size = Math::Max((size_data.original_size + delta).Round(), Vector2f(0.f));
 				const Vector2f new_position_bottom_right = (size_data.original_position_bottom_right - delta).Round();
 
-				if (size_data.width_height.x)
+				if (size_data.width_height.x && active_axes.x)
 					size_target->SetProperty(PropertyId::Width, Property(new_size.x, Unit::PX));
-				if (size_data.width_height.y)
+				if (size_data.width_height.y && active_axes.y)
 					size_target->SetProperty(PropertyId::Height, Property(new_size.y, Unit::PX));
-				if (size_data.bottom_right.x)
+				if (size_data.bottom_right.x && active_axes.x)
 					size_target->SetProperty(PropertyId::Right, Property(new_position_bottom_right.x, Unit::PX));
-				if (size_data.bottom_right.y)
+				if (size_data.bottom_right.y && active_axes.y)
 					size_target->SetProperty(PropertyId::Bottom, Property(new_position_bottom_right.y, Unit::PX));
 			}
 
 			Dictionary parameters;
-			parameters["handle_x"] = delta.x;
-			parameters["handle_y"] = delta.y;
+			parameters["handle_x"] = active_axes.x ? delta.x : 0.f;
+			parameters["handle_y"] = active_axes.y ? delta.y : 0.f;
 			DispatchEvent(EventId::Handledrag, parameters);
 		}
 	}
