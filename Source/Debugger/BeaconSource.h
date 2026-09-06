@@ -9,7 +9,6 @@ body
 	font-family: rmlui-debugger-font;
 	font-size: 12dp;
 	color: black;
-	visibility: hidden;
 }
 button
 {

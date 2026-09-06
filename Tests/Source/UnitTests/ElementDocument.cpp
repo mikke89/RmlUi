@@ -1,4 +1,5 @@
 #include "../Common/Mocks.h"
+#include "../Common/TestsInterface.h"
 #include "../Common/TestsShell.h"
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
@@ -425,6 +426,89 @@ TEST_CASE("ScrollFlag")
 	TestsShell::RenderLoop();
 
 	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("HideAndShowPreservesScrollOffset")
+{
+	Context* context = TestsShell::GetContext();
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { display: flex; flex-direction: column; width: 400px; height: 300px; }
+		div { display: block; }
+		#list { flex: 1; overflow: hidden auto; }
+		#content { height: 2000px; }
+		scrollbarvertical { width: 10px; }
+	</style>
+</head>
+<body>
+<div id="list">
+	<div id="content"/>
+</div>
+</body>
+</rml>
+)");
+
+	REQUIRE(document);
+	document->Show();
+	context->Update();
+
+	Element* list = document->GetElementById("list");
+	list->SetScrollTop(150);
+	context->Update();
+	REQUIRE(list->GetScrollTop() == 150);
+
+	document->Hide();
+	context->Update();
+	document->Show();
+	context->Update();
+	CHECK(list->GetScrollTop() == 150);
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("VisibilityHiddenStillPerformsLayout")
+{
+	TestsRenderInterface* render_interface = TestsShell::GetTestsRenderInterface();
+	// This test only works with the dummy renderer.
+	if (!render_interface)
+		return;
+
+	Context* context = TestsShell::GetContext();
+	ElementDocument* tooltip = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { display: block; visibility: hidden; width: 200px; background: #333; }
+		div { display: block; height: 20px; }
+	</style>
+</head>
+<body><div/></body>
+</rml>
+)");
+	tooltip->Show();
+	context->Update();
+	REQUIRE(tooltip->GetBox().GetSize().y == 20);
+
+	tooltip->SetInnerRML("<div/><div/><div/>");
+	SUBCASE("ContextUpdate")
+	{
+		context->Update();
+	}
+	SUBCASE("UpdateDocument")
+	{
+		tooltip->UpdateDocument();
+	}
+
+	// Unlike 'display: none', the document should be formatted so that it can be measured, but still not rendered.
+	CHECK(tooltip->GetBox().GetSize().y == 60);
+	context->Render();
+	CHECK(render_interface->GetCounters().render_geometry == 0);
+
+	tooltip->Close();
 	TestsShell::ShutdownShell();
 }
 
