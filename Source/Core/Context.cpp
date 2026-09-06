@@ -211,7 +211,7 @@ bool Context::Update()
 	for (int i = 0; i < root->GetNumChildren(); ++i)
 	{
 		auto document = root->GetChild(i)->GetOwnerDocument();
-		if (document && document->IsVisible())
+		if (document && document->GetComputedValues().display() != Style::Display::None)
 		{
 			document->UpdateLayout();
 			document->UpdatePosition();
