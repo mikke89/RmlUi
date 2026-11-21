@@ -654,6 +654,8 @@ protected:
 
 	void OnStyleSheetChangeRecursive();
 
+	void RefreshOffset();
+
 	void Release() override;
 
 private:
