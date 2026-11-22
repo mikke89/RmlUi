@@ -23,7 +23,7 @@ static DocumentHeader::Resource MakePlaceholderResource(XMLParser* parser, const
 	// Constructs a resource to be filled with contents later.
 	DocumentHeader::Resource resource;
 	resource.is_inline = true;
-	resource.path = (path_attribute.empty() ? parser->GetSourceURL().GetURL() : path_attribute);
+	resource.path = (path_attribute.empty() ? parser->GetSourceURL().GetURL() : StringUtilities::Replace(path_attribute, ':', '|'));
 	resource.line = parser->GetLineNumberOpenTag();
 	return resource;
 }
