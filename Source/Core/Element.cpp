@@ -329,28 +329,21 @@ void Element::SetOffset(Vector2f offset, Element* _offset_parent, bool _offset_f
 {
 	_offset_fixed |= GetPosition() == Style::Position::Fixed;
 
-	// If our offset has definitely changed, or any of our parenting has, then these are set and
-	// updated based on our left / right / top / bottom properties.
 	if (relative_offset_base != offset || offset_parent != _offset_parent || offset_fixed != _offset_fixed)
 	{
+		// If our offset has definitely changed, or any of our parenting has, then these are set and updated based on
+		// our left / right / top / bottom properties.
 		relative_offset_base = offset;
 		offset_fixed = _offset_fixed;
 		offset_parent = _offset_parent;
 		UpdateOffset();
 		DirtyAbsoluteOffset();
 	}
-
-	// Otherwise, our offset is updated in case left / right / top / bottom will have an impact on
-	// our final position, and our children are dirtied if they do.
 	else
 	{
-		const Vector2f old_base = relative_offset_base;
-		const Vector2f old_position = relative_offset_position;
-
-		UpdateOffset();
-
-		if (old_base != relative_offset_base || old_position != relative_offset_position)
-			DirtyAbsoluteOffset();
+		// Otherwise, our offset is updated in case left / right / top / bottom will have an impact on our final
+		// position, and our children are dirtied if they do.
+		RefreshOffset();
 	}
 }
 
@@ -3094,6 +3087,17 @@ void Element::OnStyleSheetChangeRecursive()
 	const int num_children = GetNumChildren(true);
 	for (int i = 0; i < num_children; ++i)
 		GetChild(i)->OnStyleSheetChangeRecursive();
+}
+
+void Element::RefreshOffset()
+{
+	const Vector2f old_base = relative_offset_base;
+	const Vector2f old_position = relative_offset_position;
+
+	UpdateOffset();
+
+	if (old_base != relative_offset_base || old_position != relative_offset_position)
+		DirtyAbsoluteOffset();
 }
 
 void Element::OnDpRatioChangeRecursive()

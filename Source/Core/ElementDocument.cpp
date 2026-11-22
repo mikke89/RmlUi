@@ -579,7 +579,7 @@ void ElementDocument::UpdatePosition()
 		// our current offset to update it, and bail out.
 		if (root != context->GetRootElement())
 		{
-			SetOffset({GetOffsetLeft(), GetOffsetTop()}, GetOffsetParent());
+			RefreshOffset();
 			return;
 		}
 
