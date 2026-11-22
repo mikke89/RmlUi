@@ -122,8 +122,7 @@ bool Shell::ProcessKeyDownShortcuts(Rml::Context* context, Rml::Input::KeyIdenti
 				if (!document_rml.empty())
 					Rml::GetSystemInterface()->SetClipboardText(document_rml);
 				else
-					Rml::Log::Message(Rml::Log::LT_WARNING, "Could not serialize document '%s', clipboard left unchanged.",
-						document->GetSourceURL().c_str());
+					Rml::Log::Message(Rml::Log::LT_WARNING, "Could not serialize document '%s'.", document->GetSourceURL().c_str());
 			}
 		}
 		else
