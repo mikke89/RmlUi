@@ -340,7 +340,8 @@ String ElementDocument::SerializeDocument()
 
 			for (const DocumentHeader::Resource& rcss : header.rcss)
 			{
-				document_rml += CreateString("\n<style path=\"%s\">\n", rcss.path.c_str());
+				const String path = StringUtilities::Replace(rcss.path, '|', ':');
+				document_rml += CreateString("\n<style path=\"%s\">\n", StringUtilities::Replace(path, '|', ':').c_str());
 				if (rcss.is_inline)
 				{
 					document_rml += rcss.content;
@@ -348,8 +349,8 @@ String ElementDocument::SerializeDocument()
 				else
 				{
 					String file_contents;
-					if (!GetFileInterface()->LoadFile(rcss.path, file_contents))
-						Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", rcss.path.c_str());
+					if (!GetFileInterface()->LoadFile(path, file_contents))
+						Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", path.c_str());
 					document_rml += file_contents;
 				}
 				document_rml += "\n</style>\n";
