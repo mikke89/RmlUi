@@ -88,7 +88,7 @@ static Rml::String GetDirectoryOf(const Rml::String& path)
 
 static const char* GetLogClass(Rml::Log::Type type)
 {
-	static const char* message_type_str[Rml::Log::Type::LT_MAX] = {"Always", "Error", "Assert", "Warning", "Info", "Debug"};
+	static const char* message_type_str[Rml::Log::Type::LT_MAX] = {"always", "error", "assert", "warning", "info", "debug"};
 	return message_type_str[type];
 }
 
