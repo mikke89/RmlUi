@@ -15,6 +15,18 @@
 * [RmlUi 3.0](#rmlui-30)
 * [RmlUi 2.0](#rmlui-20)
 
+## RmlUi 6.4 (WIP)
+
+### Breaking changes
+
+- Descendants of `display: none` elements are no longer updated. Their computed values, animations, transitions, and `Element::OnUpdate()` calls are only processed once the element is displayed. Documents are still fully updated once during loading.
+- Documents are now hidden using `display: none` instead of `visibility: hidden`. As a consequence:
+  - Hidden documents are no longer updated (see above) or laid out, so element sizes and positions are not available until the document is shown.
+  - `ElementDocument::Show()` removes, and `Hide()` sets, the inline `display` property of the document. Set the document's `display` value in a style sheet instead.
+  - `Show()` no longer overrides `visibility: hidden` set on the document in style sheets.
+- `Element::GetInnerRML(String&) const` and `Element::GetRML(String&)` now take an additional `const GetRMLConfig&` parameter. Overrides in custom elements must be updated, while callers can use `String Element::GetInnerRML()` instead.
+
+
 ## RmlUi 6.3
 
 ### RCSS variables and custom properties
