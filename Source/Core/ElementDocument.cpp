@@ -234,6 +234,9 @@ void ElementDocument::ProcessHeader(const DocumentHeader* document_header, Funct
 	if (callback_compiled_document_header)
 		callback_compiled_document_header(header);
 
+	serialization_header = MakeUnique<DocumentHeader>();
+	serialization_header->rcss = std::move(header.rcss);
+
 	// Hide this document.
 	SetProperty(PropertyId::Display, Property(Style::Display::None));
 
@@ -309,56 +312,44 @@ void ElementDocument::ReloadStyleSheet()
 		return;
 	}
 
-	SetStyleSheetContainer(rmlui_static_cast<ElementDocument*>(temp_doc.get())->style_sheet_container);
+	ElementDocument* temp_document = rmlui_static_cast<ElementDocument*>(temp_doc.get());
+	serialization_header = std::move(temp_document->serialization_header);
+	SetStyleSheetContainer(temp_document->style_sheet_container);
 }
 
 String ElementDocument::SerializeDocument()
 {
-	if (!context)
-		return {};
-
-	auto stream = MakeUnique<StreamFile>();
-	if (!stream->Open(source_url))
+	String document_rml = "<rml>\n<head>\n";
+	document_rml += "<title>" + StringUtilities::EncodeRml(title) + "</title>\n";
+	document_rml += "<meta name=\"source\" content=\"" + StringUtilities::EncodeRml(source_url) + "\" />\n";
+	if (context)
 	{
-		Log::Message(Log::LT_WARNING, "Failed to open file to serialize document: %s", source_url.c_str());
-		return {};
+		String active_themes;
+		StringUtilities::JoinString(active_themes, context->GetActiveThemes());
+		document_rml += "<meta name=\"active-themes\" content=\"" + active_themes + "\" />\n";
+		document_rml +=
+			"<meta name=\"density-independent-pixel-ratio\" content=\"" + ToString(context->GetDensityIndependentPixelRatio()) + "\" />\n";
 	}
 
-	String document_rml = "<rml>\n<head>\n";
-
-	if (!Factory::InstanceDocumentStream(nullptr, stream.get(), context->GetDocumentsBaseTag(), [&](const DocumentHeader& header) {
-			document_rml += "<title>" + StringUtilities::EncodeRml(header.title) + "</title>\n";
-			document_rml += "<meta name=\"source\" content=\"" + StringUtilities::EncodeRml(source_url) + "\" />\n";
-			if (context)
-			{
-				String active_themes;
-				StringUtilities::JoinString(active_themes, context->GetActiveThemes());
-				document_rml += "<meta name=\"active-themes\" content=\"" + active_themes + "\" />\n";
-				document_rml +=
-					"<meta name=\"density-independent-pixel-ratio\" content=\"" + ToString(context->GetDensityIndependentPixelRatio()) + "\" />\n";
-			}
-
-			for (const DocumentHeader::Resource& rcss : header.rcss)
-			{
-				const String path = StringUtilities::Replace(rcss.path, '|', ':');
-				document_rml += CreateString("\n<style path=\"%s\">\n", StringUtilities::Replace(path, '|', ':').c_str());
-				if (rcss.is_inline)
-				{
-					document_rml += rcss.content;
-				}
-				else
-				{
-					String file_contents;
-					if (!GetFileInterface()->LoadFile(path, file_contents))
-						Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", path.c_str());
-					document_rml += file_contents;
-				}
-				document_rml += "\n</style>\n";
-			}
-		}))
+	if (serialization_header)
 	{
-		Log::Message(Log::LT_WARNING, "Failed to serialize document, could not instance document from stream: %s", source_url.c_str());
-		return {};
+		for (const DocumentHeader::Resource& rcss : serialization_header->rcss)
+		{
+			const String path = StringUtilities::Replace(rcss.path, '|', ':');
+			document_rml += CreateString("\n<style path=\"%s\">\n", path.c_str());
+			if (rcss.is_inline)
+			{
+				document_rml += rcss.content;
+			}
+			else
+			{
+				String file_contents;
+				if (!GetFileInterface()->LoadFile(path, file_contents))
+					Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", path.c_str());
+				document_rml += file_contents;
+			}
+			document_rml += "\n</style>\n";
+		}
 	}
 
 	document_rml += "</head>\n";
