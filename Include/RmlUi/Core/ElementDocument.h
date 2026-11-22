@@ -43,7 +43,7 @@ public:
 	virtual ~ElementDocument();
 
 	/// Process given document header
-	void ProcessHeader(const DocumentHeader* header, Function<void(const DocumentHeader&)>& callback_compiled_document_header);
+	void ProcessHeader(const DocumentHeader* header);
 
 	/// Returns the document's context.
 	Context* GetContext();

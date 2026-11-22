@@ -116,7 +116,7 @@ bool XMLNodeHandlerHead::ElementEnd(XMLParser* parser, const String& name)
 
 		ElementDocument* document = element->GetOwnerDocument();
 		if (document)
-			document->ProcessHeader(parser->GetDocumentHeader(), parser->GetCallbackCompiledDocumentHead());
+			document->ProcessHeader(parser->GetDocumentHeader());
 	}
 	return true;
 }
