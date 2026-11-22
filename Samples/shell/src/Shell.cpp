@@ -5,6 +5,7 @@
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Input.h>
+#include <RmlUi/Core/Log.h>
 #include <RmlUi/Core/SystemInterface.h>
 #include <RmlUi/Debugger.h>
 
@@ -116,7 +117,14 @@ bool Shell::ProcessKeyDownShortcuts(Rml::Context* context, Rml::Input::KeyIdenti
 				document = focus->GetOwnerDocument();
 
 			if (document)
-				Rml::GetSystemInterface()->SetClipboardText(document->SerializeDocument());
+			{
+				const Rml::String document_rml = document->SerializeDocument();
+				if (!document_rml.empty())
+					Rml::GetSystemInterface()->SetClipboardText(document_rml);
+				else
+					Rml::Log::Message(Rml::Log::LT_WARNING, "Could not serialize document '%s', clipboard left unchanged.",
+						document->GetSourceURL().c_str());
+			}
 		}
 		else
 		{
