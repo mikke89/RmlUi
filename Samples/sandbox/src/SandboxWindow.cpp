@@ -365,7 +365,7 @@ void SandboxWindow::ReloadSandboxDocument()
 		stream.SetSourceURL(Rml::StringUtilities::Replace(source_url, ':', '|'));
 
 		// Instance the document directly to avoid the document being formatted before we apply the proper styles.
-		new_element = Rml::Factory::InstanceDocumentStream(context, &stream, context->GetDocumentsBaseTag(), nullptr);
+		new_element = Rml::Factory::InstanceDocumentStream(context, &stream, context->GetDocumentsBaseTag());
 
 		if (!new_element)
 		{

@@ -421,13 +421,12 @@ bool Factory::InstanceElementText(Element* parent, const String& in_text)
 
 bool Factory::InstanceElementStream(Element* parent, Stream* stream)
 {
-	XMLParser parser(parent, nullptr);
+	XMLParser parser(parent);
 	parser.Parse(stream);
 	return true;
 }
 
-ElementPtr Factory::InstanceDocumentStream(Context* context, Stream* stream, const String& document_base_tag,
-	Function<void(const DocumentHeader&)> callback_compiled_document_header)
+ElementPtr Factory::InstanceDocumentStream(Context* context, Stream* stream, const String& document_base_tag)
 {
 	RMLUI_ZoneScoped;
 
@@ -448,7 +447,7 @@ ElementPtr Factory::InstanceDocumentStream(Context* context, Stream* stream, con
 
 	document->context = context;
 
-	XMLParser parser(element.get(), std::move(callback_compiled_document_header));
+	XMLParser parser(element.get());
 	parser.Parse(stream);
 
 	return element;

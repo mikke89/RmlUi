@@ -148,7 +148,7 @@ ElementDocument::~ElementDocument()
 	SetOwnerDocument(nullptr, true);
 }
 
-void ElementDocument::ProcessHeader(const DocumentHeader* document_header, Function<void(const DocumentHeader&)>& callback_compiled_document_header)
+void ElementDocument::ProcessHeader(const DocumentHeader* document_header)
 {
 	RMLUI_ZoneScoped;
 
@@ -231,9 +231,6 @@ void ElementDocument::ProcessHeader(const DocumentHeader* document_header, Funct
 		}
 	}
 
-	if (callback_compiled_document_header)
-		callback_compiled_document_header(header);
-
 	serialization_header = MakeUnique<DocumentHeader>();
 	serialization_header->rcss = std::move(header.rcss);
 
@@ -305,7 +302,7 @@ void ElementDocument::ReloadStyleSheet()
 
 	Factory::ClearStyleSheetCache();
 	Factory::ClearTemplateCache();
-	ElementPtr temp_doc = Factory::InstanceDocumentStream(nullptr, stream.get(), context->GetDocumentsBaseTag(), nullptr);
+	ElementPtr temp_doc = Factory::InstanceDocumentStream(nullptr, stream.get(), context->GetDocumentsBaseTag());
 	if (!temp_doc)
 	{
 		Log::Message(Log::LT_WARNING, "Failed to reload style sheet, could not instance document: %s", source_url.c_str());
