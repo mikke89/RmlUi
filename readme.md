@@ -499,15 +499,21 @@ Applying advanced filters.
 
 ![Collage of advanced effects](https://github.com/user-attachments/assets/71840d6f-903e-45fe-9e34-a02ed1ddae07)
 
+### RmlUi 'sandbox' sample
+
+Interactive playground for RML documents, with live updates.
+
+<img width="1352" height="677" alt="Sandbox sample" src="https://github.com/user-attachments/assets/420fa77b-aadb-4a07-8e64-7869a37a56c3" />
+
+Using a serialized document (document courtesy of [Beyond All Reason](https://www.beyondallreason.info/)).
+
+<img width="1857" height="889" alt="Sandbox sample - Beyond All Reason" src="https://github.com/user-attachments/assets/8b51159e-1480-43bb-a888-6765e271f12e" />
+
 ### RmlUi 'demo' sample
 
 Form controls from the 'demo' sample.
 
 ![Form controls](https://github.com/mikke89/RmlUiDoc/blob/3f319d8464e73b821179ff8d20537013af5b9810/assets/gallery/forms.png?raw=true)
-
-Sandbox from the 'demo' sample, try it yourself!
-
-![Sandbox](https://github.com/mikke89/RmlUiDoc/blob/3f319d8464e73b821179ff8d20537013af5b9810/assets/gallery/sandbox.png?raw=true)
 
 Transitions on mouse hover (entirely in RCSS).
 
