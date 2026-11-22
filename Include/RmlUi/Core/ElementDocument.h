@@ -113,9 +113,10 @@ public:
 	virtual void LoadExternalScript(const String& source_path);
 
 	/// Serializes the current state of the document into a standalone RML document.
-	/// @return The serialized document RML.
+	/// @return The serialized document RML, or an empty string on failure.
 	/// @note All external style sheets are included inline into the serialized document, any templates are expanded, scripts are not included.
-	/// @note Style sheets are serialized from the sources the document was loaded or last reloaded with, external files are read again.
+	/// @note The style sheets are read again from the document's source file. Thus, documents loaded from memory or created with
+	/// Context::CreateDocument cannot be serialized.
 	/// @note The resulting document can be loaded into the RmlUi sandbox sample for viewing.
 	String SerializeDocument();
 
@@ -170,8 +171,6 @@ private:
 	String source_url;
 
 	SharedPtr<StyleSheetContainer> style_sheet_container;
-	// Style sheet sources with templates merged in, kept for serialization since the document source may not be available later.
-	UniquePtr<DocumentHeader> serialization_header;
 
 	Context* context;
 

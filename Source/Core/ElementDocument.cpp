@@ -8,6 +8,7 @@
 #include "../../Include/RmlUi/Core/StreamMemory.h"
 #include "../../Include/RmlUi/Core/StyleSheet.h"
 #include "../../Include/RmlUi/Core/StyleSheetContainer.h"
+#include "../../Include/RmlUi/Core/XMLParser.h"
 #include "DocumentHeader.h"
 #include "ElementStyle.h"
 #include "EventDispatcher.h"
@@ -19,6 +20,7 @@
 #include "TemplateCache.h"
 #include "XMLParseTools.h"
 #include <limits.h>
+#include <string.h>
 
 namespace Rml {
 
@@ -148,16 +150,11 @@ ElementDocument::~ElementDocument()
 	SetOwnerDocument(nullptr, true);
 }
 
-void ElementDocument::ProcessHeader(const DocumentHeader* document_header)
+static DocumentHeader MergeTemplateHeaders(const DocumentHeader& document_header)
 {
-	RMLUI_ZoneScoped;
-
-	// Store the source address that we came from
-	source_url = document_header->source;
-
 	// Construct a new header and copy the template details across
 	DocumentHeader header;
-	header.MergePaths(header.template_resources, document_header->template_resources, document_header->source);
+	header.MergePaths(header.template_resources, document_header.template_resources, document_header.source);
 
 	// Merge in any templates, note a merge may cause more templates to merge
 	for (size_t i = 0; i < header.template_resources.size(); i++)
@@ -171,7 +168,46 @@ void ElementDocument::ProcessHeader(const DocumentHeader* document_header)
 	}
 
 	// Merge the document's header last, as it is the most overriding.
-	header.MergeHeader(*document_header);
+	header.MergeHeader(document_header);
+
+	return header;
+}
+
+// Parses only the head of the document file, so that the document is not instanced and its scripts are not run again.
+static bool ReadDocumentHeader(const String& source_url, DocumentHeader& out_header)
+{
+	StreamFile stream;
+	if (!stream.Open(source_url))
+		return false;
+
+	String buffer;
+	stream.Read(buffer, stream.Length());
+
+	const char* head_start = XMLParseTools::FindTag("head", buffer.c_str());
+	const char* head_end = (head_start ? XMLParseTools::FindTag("head", head_start, true) : nullptr);
+	if (head_end)
+		head_end = strchr(head_end, '>');
+	if (!head_end)
+		return true;
+
+	StreamMemory head_stream(reinterpret_cast<const byte*>(head_start), head_end + 1 - head_start);
+	head_stream.SetSourceURL(stream.GetSourceURL());
+
+	XMLParser parser(nullptr);
+	parser.Parse(&head_stream);
+
+	out_header = MergeTemplateHeaders(*parser.GetDocumentHeader());
+	return true;
+}
+
+void ElementDocument::ProcessHeader(const DocumentHeader* document_header)
+{
+	RMLUI_ZoneScoped;
+
+	// Store the source address that we came from
+	source_url = document_header->source;
+
+	const DocumentHeader header = MergeTemplateHeaders(*document_header);
 
 	// Set the title to the document title.
 	title = document_header->title;
@@ -230,9 +266,6 @@ void ElementDocument::ProcessHeader(const DocumentHeader* document_header)
 			LoadExternalScript(script.path);
 		}
 	}
-
-	serialization_header = MakeUnique<DocumentHeader>();
-	serialization_header->rcss = std::move(header.rcss);
 
 	// Hide this document.
 	SetProperty(PropertyId::Display, Property(Style::Display::None));
@@ -309,13 +342,30 @@ void ElementDocument::ReloadStyleSheet()
 		return;
 	}
 
-	ElementDocument* temp_document = rmlui_static_cast<ElementDocument*>(temp_doc.get());
-	serialization_header = std::move(temp_document->serialization_header);
-	SetStyleSheetContainer(temp_document->style_sheet_container);
+	SetStyleSheetContainer(rmlui_static_cast<ElementDocument*>(temp_doc.get())->style_sheet_container);
 }
 
 String ElementDocument::SerializeDocument()
 {
+	if (source_url.empty())
+	{
+		Log::Message(Log::LT_ERROR, "Cannot serialize document %s, documents created with Context::CreateDocument are not supported.",
+			GetAddress().c_str());
+		return {};
+	}
+	if (source_url == "[document from memory]")
+	{
+		Log::Message(Log::LT_ERROR, "Cannot serialize document %s, documents loaded from memory are not supported.", GetAddress().c_str());
+		return {};
+	}
+
+	DocumentHeader header;
+	if (!ReadDocumentHeader(source_url, header))
+	{
+		Log::Message(Log::LT_ERROR, "Failed to serialize document, could not read the document header from: %s", source_url.c_str());
+		return {};
+	}
+
 	String document_rml = "<rml>\n<head>\n";
 	document_rml += "<title>" + StringUtilities::EncodeRml(title) + "</title>\n";
 	document_rml += "<meta name=\"source\" content=\"" + StringUtilities::EncodeRml(source_url) + "\" />\n";
@@ -328,25 +378,22 @@ String ElementDocument::SerializeDocument()
 			"<meta name=\"density-independent-pixel-ratio\" content=\"" + ToString(context->GetDensityIndependentPixelRatio()) + "\" />\n";
 	}
 
-	if (serialization_header)
+	for (const DocumentHeader::Resource& rcss : header.rcss)
 	{
-		for (const DocumentHeader::Resource& rcss : serialization_header->rcss)
+		const String path = StringUtilities::Replace(rcss.path, '|', ':');
+		document_rml += CreateString("\n<style path=\"%s\">\n", path.c_str());
+		if (rcss.is_inline)
 		{
-			const String path = StringUtilities::Replace(rcss.path, '|', ':');
-			document_rml += CreateString("\n<style path=\"%s\">\n", path.c_str());
-			if (rcss.is_inline)
-			{
-				document_rml += rcss.content;
-			}
-			else
-			{
-				String file_contents;
-				if (!GetFileInterface()->LoadFile(path, file_contents))
-					Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", path.c_str());
-				document_rml += file_contents;
-			}
-			document_rml += "\n</style>\n";
+			document_rml += rcss.content;
 		}
+		else
+		{
+			String file_contents;
+			if (!GetFileInterface()->LoadFile(path, file_contents))
+				Log::Message(Log::LT_WARNING, "Could not load contents from external style sheet for serialization: %s", path.c_str());
+			document_rml += file_contents;
+		}
+		document_rml += "\n</style>\n";
 	}
 
 	document_rml += "</head>\n";

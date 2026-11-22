@@ -316,56 +316,23 @@ TEST_CASE("SerializeDocument")
 	TestsShell::ShutdownShell();
 }
 
-TEST_CASE("SerializeDocument.FromMemory")
+TEST_CASE("SerializeDocument.WithoutSourceFile")
 {
-	static const String document_rml = R"(
-<rml>
-<head>
-	<title>From memory</title>
-	<style>
-		body {
-			font-family: LatoLatin;
-		}
-		p {
-			display: block;
-		}
-		#red {
-			color: #ff0000;
-		}
-	</style>
-</head>
-<body>
-	<p id="red">Text</p>
-</body>
-</rml>
-)";
-
 	Context* context = TestsShell::GetContext();
 
-	// There is no source file to read the document header from in this case.
-	ElementDocument* document = context->LoadDocumentFromMemory(document_rml);
-	REQUIRE(document);
-	document->Show();
-	context->Update();
+	// The style sheets are read from the document's source file during serialization, these documents don't have one.
+	ElementDocument* from_memory = context->LoadDocumentFromMemory("<rml><head><style>body { color: #f00; }</style></head><body></body></rml>");
+	ElementDocument* created = context->CreateDocument();
+	REQUIRE(from_memory);
+	REQUIRE(created);
 
-	const String serialized = document->SerializeDocument();
-	REQUIRE(!serialized.empty());
-	CHECK(serialized.find("<title>From memory</title>") != String::npos);
-	CHECK(serialized.find("#ff0000") != String::npos);
+	TestsShell::SetNumExpectedWarnings(2);
+	CHECK(from_memory->SerializeDocument().empty());
+	CHECK(created->SerializeDocument().empty());
+	TestsShell::SetNumExpectedWarnings(0);
 
-	ElementDocument* reloaded = context->LoadDocumentFromMemory(serialized);
-	REQUIRE(reloaded);
-	reloaded->Show();
-	context->Update();
-
-	CHECK(reloaded->GetInnerRML() == document->GetInnerRML());
-	CHECK(reloaded->GetTitle() == document->GetTitle());
-	Element* red = reloaded->GetElementById("red");
-	REQUIRE(red);
-	CHECK(red->GetComputedValues().color() == Colourb(255, 0, 0));
-
-	reloaded->Close();
-	document->Close();
+	created->Close();
+	from_memory->Close();
 	TestsShell::ShutdownShell();
 }
 
