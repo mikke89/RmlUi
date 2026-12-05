@@ -22,6 +22,89 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
 	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters);
 static bool LastToken(const char* token_begin, const char* string_end, bool collapse_white_space, bool break_at_endline);
 
+// Simple case mappings for the most common alphabets beyond ASCII, taken from UnicodeData.txt in the Unicode Character Database 18.0.
+// Each entry covers the upper case letters from 'first' to 'last', spaced 'step' apart. Add 'lower_offset' to get the lower case letter.
+struct CaseRange {
+	char32_t first;
+	char32_t last;
+	char32_t step;
+	int lower_offset;
+};
+static constexpr CaseRange case_ranges[] = {
+	// Latin-1 Supplement, Latin Extended-A
+	{0x00C0, 0x00D6, 1, 32},
+	{0x00D8, 0x00DE, 1, 32},
+	{0x0100, 0x012E, 2, 1},
+	{0x0132, 0x0136, 2, 1},
+	{0x0139, 0x0147, 2, 1},
+	{0x014A, 0x0176, 2, 1},
+	{0x0178, 0x0178, 1, -121},
+	{0x0179, 0x017D, 2, 1},
+	// Latin Extended-B, partially
+	{0x01A0, 0x01A4, 2, 1},
+	{0x01AF, 0x01AF, 1, 1},
+	{0x01CD, 0x01DB, 2, 1},
+	{0x01DE, 0x01EE, 2, 1},
+	{0x01F8, 0x021E, 2, 1},
+	// Greek
+	{0x0386, 0x0386, 1, 38},
+	{0x0388, 0x038A, 1, 37},
+	{0x038C, 0x038C, 1, 64},
+	{0x038E, 0x038F, 1, 63},
+	{0x0391, 0x03A1, 1, 32},
+	{0x03A3, 0x03AB, 1, 32},
+	// Cyrillic, Cyrillic Supplement
+	{0x0400, 0x040F, 1, 80},
+	{0x0410, 0x042F, 1, 32},
+	{0x0460, 0x0480, 2, 1},
+	{0x048A, 0x04BE, 2, 1},
+	{0x04C0, 0x04C0, 1, 15},
+	{0x04C1, 0x04CD, 2, 1},
+	{0x04D0, 0x052E, 2, 1},
+	// Armenian
+	{0x0531, 0x0556, 1, 48},
+	// Latin Extended Additional
+	{0x1E00, 0x1E94, 2, 1},
+	{0x1EA0, 0x1EFE, 2, 1},
+};
+
+// Lower case letters within the same ranges whose upper case letter does not map back to them.
+struct UppercaseOnly {
+	char32_t lower;
+	char32_t upper;
+};
+static constexpr UppercaseOnly uppercase_only[] = {
+	{0x00B5, 0x039C}, // Micro sign
+	{0x0131, 0x0049}, // Latin small letter dotless i
+	{0x017F, 0x0053}, // Latin small letter long s
+	{0x03C2, 0x03A3}, // Greek small letter final sigma
+	{0x1E9B, 0x1E60}, // Latin small letter long s with dot above
+};
+
+static Character TransformCase(Character character, Style::TextTransform text_transformation)
+{
+	const char32_t c = static_cast<char32_t>(character);
+	const bool to_upper = (text_transformation == Style::TextTransform::Uppercase);
+
+	if (to_upper)
+	{
+		for (const UppercaseOnly& mapping : uppercase_only)
+		{
+			if (c == mapping.lower)
+				return static_cast<Character>(mapping.upper);
+		}
+	}
+
+	for (const CaseRange& range : case_ranges)
+	{
+		const char32_t upper = (to_upper ? static_cast<char32_t>(static_cast<int>(c) - range.lower_offset) : c);
+		if (upper >= range.first && upper <= range.last && (upper - range.first) % range.step == 0)
+			return static_cast<Character>(to_upper ? upper : static_cast<char32_t>(static_cast<int>(c) + range.lower_offset));
+	}
+
+	return character;
+}
+
 static int RoundDownToIntegerClamped(float value)
 {
 	constexpr int clamp = (1 << std::numeric_limits<float>::digits);
@@ -678,18 +761,39 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
 		}
 		else
 		{
-			if (text_transformation == Style::TextTransform::Uppercase)
-			{
-				if (character >= 'a' && character <= 'z')
-					character += ('A' - 'a');
-			}
-			else if (text_transformation == Style::TextTransform::Lowercase)
-			{
-				if (character >= 'A' && character <= 'Z')
-					character -= ('A' - 'a');
-			}
+			const bool is_multibyte = ((character & 0b1100'0000) == 0b1100'0000);
+			const bool apply_text_transform =
+				(text_transformation == Style::TextTransform::Uppercase || text_transformation == Style::TextTransform::Lowercase);
+			const Character code_point =
+				((is_multibyte && apply_text_transform) ? StringUtilities::ToCharacter(token_begin, string_end) : Character::Null);
 
-			token += character;
+			if (code_point != Character::Null)
+			{
+				const char* character_end = StringUtilities::SeekForwardUTF8(token_begin + 1, string_end);
+
+				const Character transformed_code_point = TransformCase(code_point, text_transformation);
+				if (transformed_code_point != code_point)
+					token += StringUtilities::ToUTF8(transformed_code_point);
+				else
+					token.append(token_begin, character_end); // Keep the original byte stream in case of malformed UTF-8.
+
+				token_begin = character_end - 1;
+			}
+			else
+			{
+				if (text_transformation == Style::TextTransform::Uppercase)
+				{
+					if (character >= 'a' && character <= 'z')
+						character += ('A' - 'a');
+				}
+				else if (text_transformation == Style::TextTransform::Lowercase)
+				{
+					if (character >= 'A' && character <= 'Z')
+						character -= ('A' - 'a');
+				}
+
+				token += character;
+			}
 		}
 
 		++token_begin;

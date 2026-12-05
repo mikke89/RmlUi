@@ -37,6 +37,7 @@ add_executable(${TARGET_NAME}
 	StringUtilities.cpp
 	StyleSheetParser.cpp
 	Template.cpp
+	TextTransform.cpp
 	URL.cpp
 	Variant.cpp
 	XMLParser.cpp
@@ -54,4 +55,9 @@ target_link_libraries(${TARGET_NAME} PRIVATE
 
 if(NOT EMSCRIPTEN)
 	doctest_discover_tests(${TARGET_NAME})
+endif()
+
+if(MSVC)
+	# Set UTF-8 on MSVC to properly encode non-ascii characters.
+	target_compile_options(${TARGET_NAME} PRIVATE /utf-8)
 endif()
