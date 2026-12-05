@@ -49,6 +49,11 @@ TEST_CASE("text_transform")
 		{"lowercase", "ПРИВЕТ, МИР", "привет, мир"},
 		{"uppercase", "ÿ ß € 😀", "Ÿ ß € 😀"},
 		{"uppercase", "&lt;é&gt;", "<É>"},
+		{"none", "Österreich ПРИВЕТ", "Österreich ПРИВЕТ"},
+		{"lowercase", "Österreich ПРИВЕТ", "österreich привет"},
+		{"uppercase", "Österreich ПРИВЕТ", "ÖSTERREICH ПРИВЕТ"},
+		{"capitalize", "Österreich ПРИВЕТ", "Österreich ПРИВЕТ"},
+		{"uppercase", {'a', '\xF5', '\x80', '\x80', '\x80', 'b'}, {'A', '\xF5', '\x80', '\x80', '\x80', 'B'}},
 	};
 
 	Element* p = document->GetElementById("p");

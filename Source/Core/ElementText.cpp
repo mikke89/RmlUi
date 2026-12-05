@@ -22,11 +22,8 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
 	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters);
 static bool LastToken(const char* token_begin, const char* string_end, bool collapse_white_space, bool break_at_endline);
 
-// Simple case mappings for the most common alphabets beyond ASCII, taken from UnicodeData.txt of the Unicode Character Database 18.0.
-// Pairs of upper and lower case letters that map to each other are included when both letters are within U+00B5-U+017F, U+01A0-U+01A5,
-// U+01AF-U+01B0, U+01CD-U+01DC, U+01DE-U+01EF, U+01F8-U+021F, U+0386-U+03CE, U+0400-U+052F, U+0531-U+0586 or U+1E00-U+1EFF. Pairs with the
-// same offset and a step of one or two code points are merged into one entry, which covers the upper case letters from 'first' to 'last' in
-// steps of 'step', with their lower case letters offset by 'lower_offset'.
+// Simple case mappings for the most common alphabets beyond ASCII, taken from UnicodeData.txt in the Unicode Character Database 18.0.
+// Each entry covers the upper case letters from 'first' to 'last', spaced 'step' apart. Add 'lower_offset' to get the lower case letter.
 struct CaseRange {
 	char32_t first;
 	char32_t last;
@@ -764,16 +761,23 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
 		}
 		else
 		{
-			// Characters beyond ASCII are encoded with multiple bytes, transform them as a whole.
-			const bool is_multibyte = (text_transformation != Style::TextTransform::None && (character & 0b1100'0000) == 0b1100'0000);
-			const Character code_point = (is_multibyte ? StringUtilities::ToCharacter(token_begin, string_end) : Character::Null);
+			const bool is_multibyte = ((character & 0b1100'0000) == 0b1100'0000);
+			const bool apply_text_transform =
+				(text_transformation == Style::TextTransform::Uppercase || text_transformation == Style::TextTransform::Lowercase);
+			const Character code_point =
+				((is_multibyte && apply_text_transform) ? StringUtilities::ToCharacter(token_begin, string_end) : Character::Null);
 
 			if (code_point != Character::Null)
 			{
-				token += StringUtilities::ToUTF8(TransformCase(code_point, text_transformation));
+				const char* character_end = StringUtilities::SeekForwardUTF8(token_begin + 1, string_end);
 
-				// Point to the last byte of the character, the end of the loop moves past it.
-				token_begin = StringUtilities::SeekForwardUTF8(token_begin + 1, string_end) - 1;
+				const Character transformed_code_point = TransformCase(code_point, text_transformation);
+				if (transformed_code_point != code_point)
+					token += StringUtilities::ToUTF8(transformed_code_point);
+				else
+					token.append(token_begin, character_end); // Keep the original byte stream in case of malformed UTF-8.
+
+				token_begin = character_end - 1;
 			}
 			else
 			{
