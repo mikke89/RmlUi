@@ -717,8 +717,8 @@ enum class ProgramId : int {
 
 #ifdef RMLUI_DX_DEBUG
 	// first argument specifies that input string is char if it is needed to use other languages than English then use u8 prefix
-    // example: RMLUI_DX_MARKER_BEGIN(m_p_command_graphics_list, "::RenderGeometry");
-    // example UTF8: RMLUI_DX_MARKER_BEGIN(m_p_command_graphics_list, u8"::RenderGeometry");
+	// example: RMLUI_DX_MARKER_BEGIN(m_p_command_graphics_list, "::RenderGeometry");
+	// example UTF8: RMLUI_DX_MARKER_BEGIN(m_p_command_graphics_list, u8"::RenderGeometry");
 	#define RMLUI_DX_MARKER_BEGIN(list, name) \
 		if (list)                             \
 			list->BeginEvent(1, reinterpret_cast<const char*>(name), static_cast<UINT>(strlen(name) + 1));
@@ -4747,6 +4747,7 @@ void RenderInterface_DX12::Initialize_Swapchain(int width, int height) noexcept
 	desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 	desc.BufferCount = RMLUI_RENDER_BACKEND_FIELD_SWAPCHAIN_BACKBUFFER_COUNT;
 	desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+	desc.Scaling = DXGI_SCALING_NONE;
 	desc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
 
 	uint32_t flags_swapchain{};
