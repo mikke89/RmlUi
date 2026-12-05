@@ -825,6 +825,7 @@ void RenderInterface_GL3::BeginFrame()
 	glGetIntegerv(GL_SCISSOR_BOX, glstate_backup.scissor);
 
 	glGetIntegerv(GL_ACTIVE_TEXTURE, &glstate_backup.active_texture);
+	glGetIntegerv(GL_CURRENT_PROGRAM, &glstate_backup.current_program);
 
 	glGetIntegerv(GL_STENCIL_CLEAR_VALUE, &glstate_backup.stencil_clear_value);
 	glGetFloatv(GL_COLOR_CLEAR_VALUE, glstate_backup.color_clear_value);
@@ -948,6 +949,7 @@ void RenderInterface_GL3::EndFrame()
 	glScissor(glstate_backup.scissor[0], glstate_backup.scissor[1], glstate_backup.scissor[2], glstate_backup.scissor[3]);
 
 	glActiveTexture(glstate_backup.active_texture);
+	glUseProgram(glstate_backup.current_program);
 
 	glClearStencil(glstate_backup.stencil_clear_value);
 	glClearColor(glstate_backup.color_clear_value[0], glstate_backup.color_clear_value[1], glstate_backup.color_clear_value[2],
