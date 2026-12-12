@@ -1,4 +1,4 @@
-﻿# RmlUi - The HTML/CSS User Interface Library Evolved
+# RmlUi - The HTML/CSS User Interface Library Evolved
 
 ![RmlUi logo](https://github.com/mikke89/RmlUiDoc/raw/c7253748d1bcf6dd33d97ab4fe8b6731a7ee3dac/assets/rmlui.png)
 
@@ -146,12 +146,12 @@ The provided backends on the other hand are not intended to be used directly by 
 
 | Renderer features | Basic rendering | Transforms | Clip masks | Filters | Shaders | Built-in image support                                            |
 |-------------------|:---------------:|:----------:|:----------:|:-------:|:-------:|-------------------------------------------------------------------|
-| OpenGL 3 (GL3)*   |       ✔️        |     ✔️     |     ✔️     |   ✔️    |   ✔️    | Uncompressed TGA                                                  |
-| OpenGL 2 (GL2)    |       ✔️        |     ✔️     |     ✔️     |   ❌    |   ❌    | Uncompressed TGA                                                  |
-| Vulkan (VK)       |       ✔️        |     ✔️     |     ✔️     |   ✔️    |   ✔️    | Uncompressed TGA                                                  |
-| SDL GPU           |       ✔️        |     ✔️     |     ❌     |   ❌    |   ❌    | Based on [SDL_image](https://wiki.libsdl.org/SDL_image/FrontPage) |
-| DirectX 11¹       |       ✔️        |     ✔️     |     ✔️     |   🟡    |   ✔️    | Uncompressed TGA                                                  |
-| DirectX 12        |       ✔️        |     ✔️     |     ✔️     |   ✔️    |   ✔️    | Uncompressed TGA                                                  |
+| OpenGL 3 (GL3)*   |       ✅        |     ✅     |     ✅     |   ✅    |   ✅    | Uncompressed TGA                                                  |
+| OpenGL 2 (GL2)    |       ✅        |     ✅     |     ✅     |   ❌    |   ❌    | Uncompressed TGA                                                  |
+| Vulkan (VK)       |       ✅        |     ✅     |     ✅     |   ✅    |   ✅    | Uncompressed TGA                                                  |
+| SDL GPU           |       ✅        |     ✅     |     ❌     |   ❌    |   ❌    | Based on [SDL_image](https://wiki.libsdl.org/SDL_image/FrontPage) |
+| DirectX 11¹       |       ✅        |     ✅     |     ✅     |   🟡    |   ✅    | Uncompressed TGA                                                  |
+| DirectX 12        |       ✅        |     ✅     |     ✅     |   ✅    |   ✅    | Uncompressed TGA                                                  |
 
 *\* Reference implementation* \
 *¹ Filters are fully featured, but some open issues remain ([details](https://github.com/mikke89/RmlUi/pull/675#issuecomment-2821714716))*
@@ -167,12 +167,12 @@ The provided backends on the other hand are not intended to be used directly by 
 
 | Platform | Basic windowing | Clipboard | High DPI | Touch | IME | Comments                                                                      |
 |----------|:---------------:|:---------:|:--------:|:-----:|:---:|-------------------------------------------------------------------------------|
-| SDL      |       ✔️        |    ✔️     |    ✔️    |  ✔️   | ✔️  | Supports SDL 2 and SDL 3. High DPI supported only on SDL 3.                   |
-| GLFW     |       ✔️        |    ✔️     |    ✔️    |  ❌   | ❌  |                                                                               |
-| Win32    |       ✔️        |    ✔️     |    ✔️    |  ❌   | ✔️  |                                                                               |
-| X11      |       ✔️        |    ✔️     |    ❌    |  ❌   | ❌  |                                                                               |
-| Wayland  |       ✔️        |    ❌     |    ❌    |  ❌   | ❌  |                                                                               |
-| SFML     |       ✔️        |    🟡     |    ❌    |  ❌   | ❌  | Supports SFML 2 and SFML 3. Some issues with Unicode characters in clipboard. |
+| SDL      |       ✅        |    ✅     |    ✅    |  ✅   | ✅  | Supports SDL 2 and SDL 3. High DPI supported only on SDL 3.                   |
+| GLFW     |       ✅        |    ✅     |    ✅    |  ❌   | ❌  |                                                                               |
+| Win32    |       ✅        |    ✅     |    ✅    |  ❌   | ✅  |                                                                               |
+| X11      |       ✅        |    ✅     |    ❌    |  ❌   | ❌  |                                                                               |
+| Wayland  |       ✅        |    ❌     |    ❌    |  ❌   | ❌  |                                                                               |
+| SFML     |       ✅        |    🟡     |    ❌    |  ❌   | ❌  | Supports SFML 2 and SFML 3. Some issues with Unicode characters in clipboard. |
 
 **Basic windowing**: Open windows, react to resize events, submit inputs to the RmlUi context.\
 **Clipboard**: Read from and write to the system clipboard.\
@@ -184,12 +184,12 @@ The provided backends on the other hand are not intended to be used directly by 
 
 | Platform \ Renderer |     OpenGL 2      |      OpenGL 3       |      Vulkan      |     SDL GPU     |     DirectX 11     |     DirectX 12     |
 |---------------------|:-----------------:|:-------------------:|:----------------:|:---------------:|:------------------:|:------------------:|
-| Win32               | ✔️<br>`Win32_GL2` |                     | ✔️<br>`Win32_VK` |                 | ✔️<br>`Win32_DX11` | ✔️<br>`Win32_DX12` |
-| X11                 |  ✔️<br>`X11_GL2`  |                     |                  |                 |                    |                    |
-| Wayland             |                   | ✔️<br>`Wayland_GL3` |                  |                 |                    |                    |
-| SFML                | ✔️<br>`SFML_GL2`  |                     |                  |                 |                    |                    |
-| GLFW                | ✔️<br>`GLFW_GL2`  |  ✔️<br>`GLFW_GL3`   | ✔️<br>`GLFW_VK`  |                 | ✔️<br>`GLFW_DX11`  | ✔️<br>`GLFW_DX12`  |
-| SDL¹                |  ✔️<br>`SDL_GL2`  |  ✔️²<br>`SDL_GL3`   |  ✔️<br>`SDL_VK`  | ✔️<br>`SDL_GPU` |                    |  ✔️<br>`SDL_DX12`  |
+| Win32               | ✅<br>`Win32_GL2` |                     | ✅<br>`Win32_VK` |                 | ✅<br>`Win32_DX11` | ✅<br>`Win32_DX12` |
+| X11                 |  ✅<br>`X11_GL2`  |                     |                  |                 |                    |                    |
+| Wayland             |                   | ✅<br>`Wayland_GL3` |                  |                 |                    |                    |
+| SFML                | ✅<br>`SFML_GL2`  |                     |                  |                 |                    |                    |
+| GLFW                | ✅<br>`GLFW_GL2`  |  ✅<br>`GLFW_GL3`   | ✅<br>`GLFW_VK`  |                 | ✅<br>`GLFW_DX11`  | ✅<br>`GLFW_DX12`  |
+| SDL¹                |  ✅<br>`SDL_GL2`  |  ✅²<br>`SDL_GL3`   |  ✅<br>`SDL_VK`  | ✅<br>`SDL_GPU` |                    |  ✅<br>`SDL_DX12`  |
 
 ¹ SDL backends extend their respective renderers to provide image support based on SDL_image.\
 ² Supports Emscripten compilation target.
@@ -272,7 +272,7 @@ RmlUi defines no styles internally, thus the `input` element is styled here, and
 
 `main.cpp`
 
-```cpp
+```c++
 #include <RmlUi/Core.h>
 
 class MyRenderInterface : public Rml::RenderInterface
@@ -377,17 +377,29 @@ Users can now edit the text field to change the animal. The data bindings ensure
 
 ![Game interface](https://github.com/mikke89/RmlUiDoc/blob/3f319d8464e73b821179ff8d20537013af5b9810/assets/gallery/invader.png?raw=true)
 
+### Thief: The Dark Project Remastered
+
+[Thief: The Dark Project Remastered](https://store.steampowered.com/app/4200960/Thief_The_Dark_Project_Remastered/) by [Nightdive Studios](https://www.nightdivestudios.com/). Remaster of the classic 3D stealth game from 1998. User interface made with RmlUi.
+
+<img width="5120" height="2880" alt="Thief: The Dark Project Remastered" src="https://github.com/user-attachments/assets/b47bfe12-302a-4d1f-a3bc-520a58912b52" />
+
 ### LichtFeld Studio
 
 [LichtFeld Studio](https://lichtfeld.io). Open-source software for 3D Gaussian Splatting reconstruction and editing. The whole user interface is made with RmlUi, from the panels and asset manager to the built-in Python editor.
 
 ![LichtFeld Studio](https://raw.githubusercontent.com/MrNeRF/LichtFeld-Studio/02492ad3955c5967e9d660e99811ea37298e9694/lichtfeld-studio-rmlui-gallery.webp)
 
-### The Thing: Remastered
+### System Shock 2: 25th Anniversary Remaster
 
-[The Thing: Remastered](https://nightdivestudios.com/the-thing-remastered/) by [Nightdive Studios](https://www.nightdivestudios.com/). Restoration of the cult-classic 2002 third-person survival horror shooter game inspired by the 1982 film, The Thing. User interface made with RmlUi.
+[System Shock 2: 25th Anniversary Remaster](https://store.steampowered.com/app/866570/System_Shock_2_25th_Anniversary_Remaster/) by [Nightdive Studios](https://www.nightdivestudios.com/). Modernized remaster of the FPS/RPG Classic. User interface made with RmlUi.
 
-![The Thing: Remastered collage](https://github.com/user-attachments/assets/de716d13-a770-4237-b4b3-b7f41b13494d)
+<img width="5120" height="2880" alt="System Shock 2: 25th Anniversary Remaster" src="https://github.com/user-attachments/assets/33fabf06-412e-4e0e-b768-88128e00f9e6" />
+
+### Verylia
+
+[Verylia](https://verylia.marcelk.dev/). A Valorant game asset viewer and exporter. Both as a website and desktop app. Made with [RmlKit](https://github.com/Ka1serM/RmlKit), an application framework on top of RmlUi.
+
+<img width="3235" height="2171" alt="verylia" src="https://github.com/user-attachments/assets/7743df8a-3d2b-4658-8348-1de80a399406" />
 
 ### Alchemist
 
@@ -402,6 +414,12 @@ Users can now edit the text field to change the animal. The data bindings ensure
 <img width="1784" height="878" alt="Image" src="https://github.com/user-attachments/assets/f430750a-f186-42a2-9f03-70dfe01c4a7d" />
 
 <img width="1785" height="877" alt="Image" src="https://github.com/user-attachments/assets/b217cf9d-184d-4fa5-8ad5-96135b6bb768" />
+
+### The Thing: Remastered
+
+[The Thing: Remastered](https://store.steampowered.com/app/2958970/The_Thing_Remastered/) by [Nightdive Studios](https://www.nightdivestudios.com/). Restoration of the cult-classic 2002 third-person survival horror shooter game inspired by the 1982 film, The Thing. User interface made with RmlUi.
+
+![The Thing: Remastered collage](https://github.com/user-attachments/assets/de716d13-a770-4237-b4b3-b7f41b13494d)
 
 ### WOTInspector
 
