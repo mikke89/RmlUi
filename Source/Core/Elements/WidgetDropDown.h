@@ -79,6 +79,9 @@ public:
 	/// Check whether the select box is visible or not.
 	bool IsSelectBoxVisible();
 
+	/// Returns the select box, i.e. the parent element of the options.
+	Element* GetSelectBoxElement();
+
 private:
 	void AttachScrollEvent();
 	void DetachScrollEvent();

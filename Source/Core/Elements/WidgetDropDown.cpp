@@ -644,4 +644,9 @@ bool WidgetDropDown::IsSelectBoxVisible()
 	return box_visible;
 }
 
+Element* WidgetDropDown::GetSelectBoxElement()
+{
+	return selection_element;
+}
+
 } // namespace Rml

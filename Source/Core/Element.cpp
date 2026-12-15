@@ -2114,12 +2114,12 @@ void Element::GetRML(String& content, const GetRMLConfig& config)
 		content += '\"';
 	}
 
-	if (HasChildNodes())
+	String inner_rml;
+	GetInnerRML(inner_rml, config);
+	if (!inner_rml.empty())
 	{
 		content += ">";
-
-		GetInnerRML(content, config);
-
+		content += inner_rml;
 		content += "</";
 		content += tag;
 		content += ">";
