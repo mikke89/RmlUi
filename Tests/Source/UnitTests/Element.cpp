@@ -682,3 +682,43 @@ TEST_CASE("Element.TransformStateAfterVisibilityChange")
 	document->Close();
 	TestsShell::ShutdownShell();
 }
+
+TEST_CASE("Element.StyleAttribute")
+{
+	Context* context = TestsShell::GetContext();
+	REQUIRE(context);
+
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(<rml><head></head><body><div style="color: red; width: 10px"/></body></rml>)");
+	REQUIRE(document);
+	Element* div = document->GetFirstChild();
+	REQUIRE(div);
+
+	CHECK(div->GetLocalProperty("color"));
+	CHECK(div->GetLocalProperty("width"));
+
+	div->SetProperty("height", "20px");
+
+	// A new style attribute replaces the previous one, properties set through the API are kept.
+	div->SetAttribute("style", "width: 30px");
+	CHECK(!div->GetLocalProperty("color"));
+	REQUIRE(div->GetLocalProperty("width"));
+	CHECK(div->GetLocalProperty("width")->ToString() == "30px");
+	CHECK(div->GetLocalProperty("height"));
+
+	// Removing the style attribute removes its properties.
+	div->RemoveAttribute("style");
+	CHECK(!div->GetLocalProperty("width"));
+	CHECK(div->GetLocalProperty("height"));
+
+	// Custom properties follow the same rule.
+	div->SetAttribute("style", "--a: 1px; --b: 2px");
+	String rml = document->GetInnerRML();
+	CHECK(rml.find("--a") != String::npos);
+	div->SetAttribute("style", "--b: 3px");
+	rml = document->GetInnerRML();
+	CHECK(rml.find("--a") == String::npos);
+	CHECK(rml.find("--b: 3px") != String::npos);
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}

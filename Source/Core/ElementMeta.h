@@ -3,6 +3,7 @@
 #include "../../Include/RmlUi/Core/ComputedValues.h"
 #include "../../Include/RmlUi/Core/Element.h"
 #include "../../Include/RmlUi/Core/ElementScroll.h"
+#include "../../Include/RmlUi/Core/PropertyIdSet.h"
 #include "../../Include/RmlUi/Core/Traits.h"
 #include "../../Include/RmlUi/Core/Types.h"
 #include "ControlledLifetimeResource.h"
@@ -24,6 +25,10 @@ struct ElementMeta {
 	ElementEffects effects;
 	ElementScroll scroll;
 	Style::ComputedValues computed_values;
+	// Properties set by the current style attribute, removed when the attribute changes.
+	PropertyIdSet style_attribute_ids;
+	Vector<String> style_attribute_custom_properties;
+	Vector<ShorthandId> style_attribute_var_shorthands;
 };
 
 struct ElementMetaPool {
