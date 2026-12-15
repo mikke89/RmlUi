@@ -72,6 +72,8 @@ public:
 	/// Check whether the select box is opened or not.
 	bool IsSelectBoxVisible();
 
+	void GetInnerRML(String& content, const GetRMLConfig& config) const override;
+
 protected:
 	/// Moves all children to be under control of the widget.
 	void OnUpdate() override;

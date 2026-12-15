@@ -40,7 +40,7 @@ bool XMLNodeHandlerTextArea::ElementData(XMLParser* parser, const String& data, 
 	{
 		// Do any necessary translation.
 		String translated_data;
-		GetSystemInterface()->TranslateString(translated_data, data);
+		GetSystemInterface()->TranslateString(translated_data, StringUtilities::DecodeRml(data));
 
 		text_area->SetValue(translated_data);
 	}
