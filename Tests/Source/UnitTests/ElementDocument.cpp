@@ -2,6 +2,7 @@
 #include "../Common/TestsInterface.h"
 #include "../Common/TestsShell.h"
 #include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Factory.h>
@@ -268,6 +269,61 @@ TEST_CASE("ReloadStyleSheet")
 	document->ReloadStyleSheet();
 
 	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+static ElementDocument* LoadSerializeDocumentWithContents(Context* context, const String& block_rml)
+{
+	ElementDocument* document = context->LoadDocument("/../Tests/Data/UnitTests/serialize_document.rml");
+	REQUIRE(document);
+	document->GetElementById("block")->SetInnerRML(block_rml);
+	document->Show();
+	context->Update();
+	return document;
+}
+
+static ElementDocument* SerializeAndReload(Context* context, ElementDocument* document)
+{
+	ElementDocument* reloaded = context->LoadDocumentFromMemory(document->SerializeDocument(), "unrelated/location.rml");
+	REQUIRE(reloaded);
+	reloaded->Show();
+	context->Update();
+	return reloaded;
+}
+
+TEST_CASE("SerializeDocument.RuntimeClasses")
+{
+	Context* context = TestsShell::GetContext();
+
+	bool selected = true;
+	DataModelConstructor constructor = context->CreateDataModel("serialize");
+	constructor.Bind("selected", &selected);
+
+	ElementDocument* document = LoadSerializeDocumentWithContents(context, R"(
+		<p id="added">Added</p>
+		<p id="appended" class="tab">Appended</p>
+		<p id="removed" class="tab open">Removed</p>
+		<div data-model="serialize"><p id="bound" class="tab" data-class-selected="selected">Bound</p></div>
+	)");
+	document->GetElementById("added")->SetClass("open", true);
+	document->GetElementById("appended")->SetClass("open", true);
+	document->GetElementById("removed")->SetClass("open", false);
+	context->Update();
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		CAPTURE(doc == reloaded);
+		CHECK(doc->GetElementById("added")->GetClassNames() == "open");
+		CHECK(doc->GetElementById("appended")->GetClassNames() == "tab open");
+		CHECK(doc->GetElementById("removed")->GetClassNames() == "tab");
+		CHECK(doc->GetElementById("bound")->GetClassNames() == "tab selected");
+	}
+
+	reloaded->Close();
+	document->Close();
+	context->RemoveDataModel("serialize");
 	TestsShell::ShutdownShell();
 }
 
