@@ -2057,6 +2057,8 @@ void Element::GetRML(String& content)
 		const String& name = pair.first;
 		if (name == "style")
 			continue;
+		if (name == "class")
+			continue;
 
 		const Variant& variant = pair.second;
 		String value;
@@ -2101,6 +2103,14 @@ void Element::GetRML(String& content)
 
 	if (!local_properties.Empty())
 		content.back() = '\"';
+
+	const String class_names = GetStyle()->GetClassNames();
+	if (!class_names.empty())
+	{
+		content += " class=\"";
+		content += class_names;
+		content += '\"';
+	}
 
 	if (HasChildNodes())
 	{
