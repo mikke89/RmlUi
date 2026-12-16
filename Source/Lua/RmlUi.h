@@ -9,12 +9,13 @@ namespace Lua {
 class LuaRmlUi {
 public:
 	// reference to the table defined in LuaRmlUiEnumkey_identifier
-	int key_identifier_ref;
+	int key_identifier_ref = LUA_NOREF;
 	// reference to the table defined in LuaRmlUiEnumkey_modifier
-	int key_modifier_ref;
+	int key_modifier_ref = LUA_NOREF;
 };
 
 void LuaRmlUiPushrmluiGlobal(lua_State* L);
+void LuaRmlUiResetGlobalRefs();
 
 template <>
 void ExtraInit<LuaRmlUi>(lua_State* L, int metatable_index);

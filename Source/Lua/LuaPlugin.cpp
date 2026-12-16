@@ -5,6 +5,7 @@
 #include <RmlUi/Core/Factory.h>
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi/Core/Log.h>
+#include <RmlUi/Core/StringUtilities.h>
 #include <RmlUi/Lua/Lua.h>
 #include <RmlUi/Lua/LuaType.h>
 #include <RmlUi/Lua/Utilities.h>
@@ -39,6 +40,7 @@
 namespace Rml {
 namespace Lua {
 
+static LuaPlugin* g_instance = nullptr;
 static lua_State* g_L = nullptr;
 
 /** This will populate the global Lua table with all of the Lua core types by calling LuaType<T>::Register
@@ -47,7 +49,9 @@ static void RegisterTypes(const Options& options);
 
 LuaPlugin::LuaPlugin(lua_State* lua_state, const Options& options) : options(options)
 {
+	RMLUI_ASSERT(g_instance == nullptr);
 	RMLUI_ASSERT(g_L == nullptr);
+	g_instance = this;
 	g_L = lua_state;
 }
 
@@ -72,25 +76,63 @@ void LuaPlugin::OnInitialise()
 	}
 	RegisterTypes(options);
 
+	previous_document_element_instancer = Factory::GetElementInstancer("body");
+	previous_event_listener_instancer = Factory::GetEventListenerInstancer();
+
 	lua_document_element_instancer = new LuaDocumentElementInstancer();
 	lua_event_listener_instancer = new LuaEventListenerInstancer();
 	Factory::RegisterElementInstancer("body", lua_document_element_instancer);
 	Factory::RegisterEventListenerInstancer(lua_event_listener_instancer);
+	is_initialised = true;
 }
 
 void LuaPlugin::OnShutdown()
 {
-	delete lua_document_element_instancer;
-	delete lua_event_listener_instancer;
-	lua_document_element_instancer = nullptr;
-	lua_event_listener_instancer = nullptr;
+	if (is_initialised)
+	{
+		for (auto it = registered_tag_instancers.rbegin(); it != registered_tag_instancers.rend(); ++it)
+		{
+			if (Factory::GetElementInstancer(it->tag) == it->instancer)
+				Factory::RegisterElementInstancer(it->tag, it->previous_instancer);
+		}
+		registered_tag_instancers.clear();
 
-	if (owns_lua_state)
-		lua_close(g_L);
+		if (lua_document_element_instancer && Factory::GetElementInstancer("body") == lua_document_element_instancer)
+			Factory::RegisterElementInstancer("body", previous_document_element_instancer);
+		if (lua_event_listener_instancer && Factory::GetEventListenerInstancer() == lua_event_listener_instancer)
+			Factory::RegisterEventListenerInstancer(previous_event_listener_instancer);
+
+		RMLUI_ASSERTMSG(!lua_document_element_instancer || lua_document_element_instancer->GetNumActiveDocuments() == 0,
+			"All Lua documents must be destroyed before shutting down the Lua plugin.");
+
+		delete lua_document_element_instancer;
+		delete lua_event_listener_instancer;
+		lua_document_element_instancer = nullptr;
+		lua_event_listener_instancer = nullptr;
+		previous_document_element_instancer = nullptr;
+		previous_event_listener_instancer = nullptr;
+
+		LuaRmlUiResetGlobalRefs();
+
+		if (owns_lua_state && g_L)
+			lua_close(g_L);
+
+		is_initialised = false;
+	}
 
 	g_L = nullptr;
+	if (g_instance == this)
+		g_instance = nullptr;
 
 	delete this;
+}
+
+void LuaPlugin::RegisterTagInstancer(const String& tag, ElementInstancer* instancer)
+{
+	const String tag_lower = StringUtilities::ToLower(tag);
+	ElementInstancer* previous_instancer = Factory::GetElementInstancer(tag_lower);
+	registered_tag_instancers.push_back(RegisteredTagInstancer{tag_lower, instancer, previous_instancer});
+	Factory::RegisterElementInstancer(tag_lower, instancer);
 }
 
 static void RegisterTypes(const Options& options)
@@ -133,6 +175,11 @@ static void RegisterTypes(const Options& options)
 	LuaType<ElementTabSet>::Register(L);
 	// proxy tables
 	LuaType<SelectOptionsProxy>::Register(L);
+}
+
+LuaPlugin* LuaPlugin::GetInstance()
+{
+	return g_instance;
 }
 
 lua_State* LuaPlugin::GetLuaState()

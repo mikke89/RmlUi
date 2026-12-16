@@ -1,6 +1,7 @@
 #include "RmlUi.h"
 #include "ElementInstancer.h"
 #include "LuaElementInstancer.h"
+#include "LuaPlugin.h"
 #include "RmlUiContextsProxy.h"
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Factory.h>
@@ -27,6 +28,13 @@ void LuaRmlUiPushrmluiGlobal(lua_State* L)
 	lua_global_rmlui.key_modifier_ref = luaL_ref(L, -2);
 	LuaType<LuaRmlUi>::push(L, &lua_global_rmlui, false);
 	lua_setglobal(L, "rmlui");
+	lua_pop(L, 1);
+}
+
+void LuaRmlUiResetGlobalRefs()
+{
+	lua_global_rmlui.key_identifier_ref = LUA_NOREF;
+	lua_global_rmlui.key_modifier_ref = LUA_NOREF;
 }
 
 template <>
@@ -65,7 +73,10 @@ int LuaRmlUiRegisterTag(lua_State* L, LuaRmlUi* /*obj*/)
 	const char* tag = luaL_checkstring(L, 1);
 	LuaElementInstancer* lei = (LuaElementInstancer*)LuaType<ElementInstancer>::check(L, 2);
 	RMLUI_CHECK_OBJ(lei);
-	Factory::RegisterElementInstancer(tag, lei);
+	if (LuaPlugin* plugin = LuaPlugin::GetInstance())
+		plugin->RegisterTagInstancer(tag, lei);
+	else
+		Factory::RegisterElementInstancer(tag, lei);
 	return 0;
 }
 

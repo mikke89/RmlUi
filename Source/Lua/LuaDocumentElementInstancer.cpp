@@ -10,12 +10,15 @@ namespace Lua {
 /// @param[in] attributes Dictionary of attributes.
 ElementPtr LuaDocumentElementInstancer::InstanceElement(Element* /*parent*/, const String& tag, const XMLAttributes& /*attributes*/)
 {
+	++active_documents;
 	return ElementPtr(new LuaDocument(tag));
 }
 /// Releases an element instanced by this instancer.
 /// @param[in] element The element to release.
 void LuaDocumentElementInstancer::ReleaseElement(Element* element)
 {
+	RMLUI_ASSERT(active_documents > 0);
+	--active_documents;
 	delete element;
 }
 

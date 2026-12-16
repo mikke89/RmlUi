@@ -20,10 +20,17 @@ namespace Lua {
 
 	/** Initialise the Lua plugin and add RmlUi to an existing Lua state if one is provided.
 	 @remark If nullptr is passed as an argument, the plugin will automatically create the lua state during initialisation
-	   and close the state during the call to Rml::Shutdown(). Otherwise, if a Lua state is provided, the user is
-	   responsible for closing the provided Lua state. The state must then be closed after the call to Rml::Shutdown().
+	   and close the state during the call to Rml::Lua::Shutdown() or Rml::Shutdown(). Otherwise, if a Lua state is provided, the user is
+	   responsible for closing the provided Lua state. The state must then be closed after the call to Rml::Lua::Shutdown() or Rml::Shutdown().
 	 @remark The plugin registers the "body" tag to generate a LuaDocument rather than a ElementDocument. */
 	RMLUILUA_API void Initialise(lua_State* L, const Options& options = Options());
+
+	/** Shutdown the Lua plugin.
+	 @remark The Lua plugin is automatically shutdown during the call to Rml::Shutdown(). Calling this is only necessary
+	   to shutdown the Lua plugin early or to re-initialise it with another Lua state while RmlUi remains initialised.
+	 @remark All Lua documents, Lua event listeners, and Lua data models must be destroyed before calling Shutdown().
+	   If an external Lua state was passed to Initialise(), it must be closed after Shutdown(). */
+	RMLUILUA_API void Shutdown();
 
 } // namespace Lua
 } // namespace Rml
