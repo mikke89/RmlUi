@@ -16,7 +16,6 @@ if(RMLUI_BACKEND_SIMULATE_TOUCH)
 		"SDL_GL2"
 		"SDL_GL3"
 		"SDL_VK"
-		"SDL_SDLrenderer"
 		"SDL_GPU"
 	)
 	if(NOT RMLUI_BACKEND IN_LIST RMLUI_BACKEND_SIMULATE_TOUCH_SUPPORTED)
@@ -48,6 +47,17 @@ target_sources(rmlui_backend_Win32_VK INTERFACE
 	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Vulkan/ShadersCompiledSPV.h"
 )
 target_link_libraries(rmlui_backend_Win32_VK INTERFACE rmlui_backend_common_headers)
+
+add_library(rmlui_backend_Win32_DX11 INTERFACE)
+target_sources(rmlui_backend_Win32_DX11 INTERFACE
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_Win32.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_DX11.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Backend_Win32_DX11.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_Win32.h"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_DX11.h"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Include_Windows.h"
+)
+target_link_libraries(rmlui_backend_Win32_DX11 INTERFACE rmlui_backend_common_headers d3d11.lib dxgi.lib d3dcompiler.lib)
 
 add_library(rmlui_backend_Win32_DX12 INTERFACE)
 target_sources(rmlui_backend_Win32_DX12 INTERFACE
@@ -196,16 +206,6 @@ target_sources(rmlui_backend_SDL_DX12 INTERFACE
 )
 target_link_libraries(rmlui_backend_SDL_DX12 INTERFACE rmlui_backend_common_headers SDL::SDL SDL_image::SDL_image)
 
-add_library(rmlui_backend_SDL_SDLrenderer INTERFACE)
-target_sources(rmlui_backend_SDL_SDLrenderer INTERFACE
-	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_SDL.cpp"
-	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_SDL.cpp"
-	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Backend_SDL_SDLrenderer.cpp"
-	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_SDL.h"
-	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_SDL.h"
-)
-target_link_libraries(rmlui_backend_SDL_SDLrenderer INTERFACE rmlui_backend_common_headers SDL::SDL SDL_image::SDL_image)
-
 add_library(rmlui_backend_SDL_GPU INTERFACE)
 target_sources(rmlui_backend_SDL_GPU INTERFACE
 	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_SDL_GPU.cpp"
@@ -253,6 +253,17 @@ if(UNIX)
 	# This is required in some UNIX and UNIX-like operating systems to load shared object files at runtime
 	target_link_libraries(rmlui_backend_GLFW_GL3 INTERFACE ${CMAKE_DL_LIBS})
 endif()
+
+add_library(rmlui_backend_GLFW_DX11 INTERFACE)
+target_sources(rmlui_backend_GLFW_DX11 INTERFACE
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_GLFW.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_DX11.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Backend_GLFW_DX11.cpp"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Platform_GLFW.h"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_DX11.h"
+	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Include_Windows.h"
+)
+target_link_libraries(rmlui_backend_GLFW_DX11 INTERFACE rmlui_backend_common_headers d3d11.lib dxgi.lib d3dcompiler.lib glfw)
 
 add_library(rmlui_backend_GLFW_VK INTERFACE)
 target_sources(rmlui_backend_GLFW_VK INTERFACE
