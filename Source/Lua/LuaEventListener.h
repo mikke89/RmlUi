@@ -30,8 +30,10 @@ public:
 	void ProcessEvent(Event& event) override;
 
 private:
+	lua_State* lua_state = nullptr;
+	int lua_table_ref = LUA_NOREF;
 	// the lua-side function to call when ProcessEvent is called
-	int luaFuncRef = -1;
+	int luaFuncRef = LUA_NOREF;
 
 	Element* attached = nullptr;
 	ElementDocument* owner_document = nullptr;
