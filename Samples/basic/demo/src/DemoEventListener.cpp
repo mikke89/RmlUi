@@ -136,25 +136,9 @@ void DemoEventListener::ProcessEvent(Rml::Event& event)
 
 		demo_window->SubmitForm(output);
 	}
-	else if (value == "set_sandbox_body")
-	{
-		if (auto source = rmlui_dynamic_cast<Rml::ElementFormControl*>(element->GetElementById("sandbox_rml_source")))
-		{
-			auto value = source->GetValue();
-			demo_window->SetSandboxBody(value);
-		}
-	}
-	else if (value == "set_sandbox_style")
-	{
-		if (auto source = rmlui_dynamic_cast<Rml::ElementFormControl*>(element->GetElementById("sandbox_rcss_source")))
-		{
-			auto value = source->GetValue();
-			demo_window->SetSandboxStylesheet(value);
-		}
-	}
 	else if (value == "cancel_selection_on_escape")
 	{
-		if (event.GetParameter("key_identifier", 0) == Input::KeyIdentifier ::KI_ESCAPE)
+		if (event.GetParameter("key_identifier", 0) == Input::KeyIdentifier::KI_ESCAPE)
 		{
 			auto select_control = rmlui_dynamic_cast<Rml::ElementFormControlSelect*>(element);
 			if (select_control && select_control->IsSelectBoxVisible())

@@ -7,22 +7,6 @@
 #include <RmlUi/Core/StyleSheetContainer.h>
 #include <RmlUi_Backend.h>
 
-static const Rml::String g_sandbox_default_rcss = R"(
-body { top: 0; left: 0; right: 0; bottom: 0; overflow: hidden auto; }
-scrollbarvertical { width: 15px; }
-scrollbarvertical slidertrack { background: #eee; }
-scrollbarvertical slidertrack:active { background: #ddd; }
-scrollbarvertical sliderbar { width: 15px; min-height: 30px; background: #aaa; }
-scrollbarvertical sliderbar:hover { background: #888; }
-scrollbarvertical sliderbar:active { background: #666; }
-scrollbarhorizontal { height: 15px; }
-scrollbarhorizontal slidertrack { background: #eee; }
-scrollbarhorizontal slidertrack:active { background: #ddd; }
-scrollbarhorizontal sliderbar { height: 15px; min-width: 30px; background: #aaa; }
-scrollbarhorizontal sliderbar:hover { background: #888; }
-scrollbarhorizontal sliderbar:active { background: #666; }
-)";
-
 bool DemoWindow::Initialize(const Rml::String& title, Rml::Context* context)
 {
 	using namespace Rml;
@@ -32,54 +16,6 @@ bool DemoWindow::Initialize(const Rml::String& title, Rml::Context* context)
 		return false;
 
 	document->GetElementById("title")->SetInnerRML(title);
-
-	// Add sandbox default text.
-	if (auto source = rmlui_dynamic_cast<Rml::ElementFormControl*>(document->GetElementById("sandbox_rml_source")))
-	{
-		auto value = source->GetValue();
-		value += "<p>Write your RML here</p>\n\n<!-- <img src=\"assets/high_scores_alien_1.tga\"/> -->";
-		source->SetValue(value);
-	}
-
-	// Prepare sandbox document.
-	if (auto target = document->GetElementById("sandbox_target"))
-	{
-		iframe = context->CreateDocument();
-		auto iframe_ptr = iframe->GetParentNode()->RemoveChild(iframe);
-		target->AppendChild(std::move(iframe_ptr));
-		iframe->SetProperty(PropertyId::Position, Property(Style::Position::Absolute));
-		iframe->SetProperty(PropertyId::Display, Property(Style::Display::Block));
-		iframe->SetInnerRML("<p>Rendered output goes here.</p>");
-
-		// Load basic RML style sheet
-		Rml::String style_sheet_content;
-		{
-			// Load file into string
-			auto file_interface = Rml::GetFileInterface();
-			Rml::FileHandle handle = file_interface->Open("assets/rml.rcss");
-
-			size_t length = file_interface->Length(handle);
-			style_sheet_content.resize(length);
-			file_interface->Read((void*)style_sheet_content.data(), length, handle);
-			file_interface->Close(handle);
-
-			style_sheet_content += g_sandbox_default_rcss;
-		}
-
-		Rml::StreamMemory stream((Rml::byte*)style_sheet_content.data(), style_sheet_content.size());
-		stream.SetSourceURL("sandbox://default_rcss");
-
-		rml_basic_style_sheet = MakeShared<Rml::StyleSheetContainer>();
-		rml_basic_style_sheet->LoadStyleSheetContainer(&stream);
-	}
-
-	// Add sandbox style sheet text.
-	if (auto source = rmlui_dynamic_cast<Rml::ElementFormControl*>(document->GetElementById("sandbox_rcss_source")))
-	{
-		Rml::String value = "/* Write your RCSS here */\n\n/* body { color: #fea; background: #224; }\nimg { image-color: red; } */";
-		source->SetValue(value);
-		SetSandboxStylesheet(value);
-	}
 
 	gauge = document->GetElementById("gauge");
 	progress_horizontal = document->GetElementById("progress_horizontal");
@@ -100,9 +36,6 @@ void DemoWindow::Shutdown()
 
 void DemoWindow::Update()
 {
-	if (iframe)
-		iframe->UpdateDocument();
-
 	if (submitting && gauge && progress_horizontal)
 	{
 		using namespace Rml;
@@ -187,26 +120,6 @@ void DemoWindow::SubmitForm(Rml::String in_submit_message)
 		el_output->SetInnerRML("");
 	if (auto el_progress = document->GetElementById("submit_progress"))
 		el_progress->SetProperty("display", "block");
-}
-
-void DemoWindow::SetSandboxStylesheet(const Rml::String& string)
-{
-	if (iframe && rml_basic_style_sheet)
-	{
-		auto style = Rml::MakeShared<Rml::StyleSheetContainer>();
-		Rml::StreamMemory stream((const Rml::byte*)string.data(), string.size());
-		stream.SetSourceURL("sandbox://rcss");
-
-		style->LoadStyleSheetContainer(&stream);
-		style = rml_basic_style_sheet->CombineStyleSheetContainer(*style);
-		iframe->SetStyleSheetContainer(style);
-	}
-}
-
-void DemoWindow::SetSandboxBody(const Rml::String& string)
-{
-	if (iframe)
-		iframe->SetInnerRML(string);
 }
 
 TweeningParameters DemoWindow::GetTweeningParameters() const

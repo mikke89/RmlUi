@@ -529,96 +529,6 @@ progress {
 	color: #fafafa;
 }
 
-
-/***  Sandbox  ***/
-
-#sandbox
-{
-	position: absolute;
-	top: 20dp;
-	right: 30dp;
-	bottom: 20dp;
-	left: 30dp;
-	padding: 0;
-	max-width: none;
-}
-#sandbox table
-{
-	height: 100%;
-	gap: 5dp;
-}
-#sandbox tr
-{
-	background-color: transparent;
-}
-
-/* font-face sample */
-@font-face
-{
-	font-family: "monospace";
-	src: "/assets/RobotoMono-Regular.ttf", "/assets/RobotoMono-Bold.ttf";
-}
-
-@font-face
-{
-	font-family: "monospace";
-	src: "/assets/RobotoMono-Italic.ttf", "/assets/RobotoMono-BoldItalic.ttf";
-	font-style: italic;
-}
-
-#sandbox textarea
-{
-	font-size: 13dp;
-	color: #222;
-	font-family: monospace;
-	box-sizing: border-box;
-	width: 100%;
-	height: 100%;
-}
-#sandbox_target
-{
-	box-sizing: border-box;
-	background-color: #fff;
-	border: 1px #000;
-	height: 100%;
-	color: #000;
-	text-align: left;
-	position: relative;
-}
-#col_rml_source
-{
-	min-width: 15%;
-	max-width: 85%;
-}
-#row_source
-{
-	height: 40%;
-	min-height: 15%;
-	max-height: 85%;
-}
-.slider
-{
-	display: block;
-	height: 100%;
-	background: #3332;
-	cursor: move;
-	box-sizing: border-box;
-	border: 4dp transparent;
-}
-.slider:hover, .slider:active
-{
-	background: #dda;
-}
-#vertical_slider
-{
-	width: 12dp;
-	margin-left: 3dp;
-	padding-top: 5dp;
-}
-#horizontal_slider
-{
-	height: 12dp;
-}
 form input, form textarea, form select
 {
 	nav: vertical;
@@ -912,25 +822,6 @@ here.">😍 Hello 🌐 World! 😎</textarea>
 			<div id="form_output"></div>
 		</div>
 	</form>
-</panel>
-<tab>Sandbox</tab>
-<panel id="sandbox">
-	<table>
-		<col id="col_rml_source"/>
-		<col/>
-		<col/>
-		<tr id="row_source">
-			<td><textarea id="sandbox_rml_source" wrap="nowrap" onchange="set_sandbox_body"></textarea></td>
-			<td id="vertical_slider"><handle class="slider" size_target="col_rml_source"/></td>
-			<td><textarea id="sandbox_rcss_source" wrap="nowrap" onchange="set_sandbox_style"></textarea></td>
-		</tr>
-		<tr>
-			<td colspan=3 id="horizontal_slider"><handle class="slider" size_target="row_source"/></td>
-		</tr>
-		<tr style="height: 100%">
-			<td colspan=3><div id="sandbox_target"/></td>
-		</tr>
-	</table>
 </panel>
 </tabset>
 </body>
