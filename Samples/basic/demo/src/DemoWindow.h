@@ -21,18 +21,14 @@ public:
 	Rml::ElementDocument* GetDocument();
 
 	void SubmitForm(Rml::String in_submit_message);
-	void SetSandboxStylesheet(const Rml::String& string);
-	void SetSandboxBody(const Rml::String& string);
 
 	TweeningParameters GetTweeningParameters() const;
 	void SetTweeningParameters(TweeningParameters tweening_parameters);
 
 private:
 	Rml::ElementDocument* document = nullptr;
-	Rml::ElementDocument* iframe = nullptr;
 	Rml::Element* gauge = nullptr;
 	Rml::Element* progress_horizontal = nullptr;
-	Rml::SharedPtr<Rml::StyleSheetContainer> rml_basic_style_sheet;
 
 	bool submitting = false;
 	double submitting_start_time = 0;
