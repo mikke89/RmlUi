@@ -19,6 +19,8 @@ Element* XMLNodeHandlerDefault::ElementStart(XMLParser* parser, const String& na
 
 	// Determine the parent
 	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return nullptr;
 
 	// Attempt to instance the element with the instancer
 	ElementPtr element = Factory::InstanceElement(parent, name, name, attributes);
@@ -45,7 +47,8 @@ bool XMLNodeHandlerDefault::ElementData(XMLParser* parser, const String& data, X
 
 	// Determine the parent
 	Element* parent = parser->GetParseFrame()->element;
-	RMLUI_ASSERT(parent);
+	if (!parent)
+		return false;
 
 	if (type == XMLDataType::InnerXML)
 	{

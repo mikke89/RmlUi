@@ -14,13 +14,17 @@ Element* XMLNodeHandlerTabSet::ElementStart(XMLParser* parser, const String& nam
 {
 	RMLUI_ASSERT(name == "tabset" || name == "tabs" || name == "tab" || name == "panels" || name == "panel");
 
+	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return nullptr;
+
 	if (name == "tabset")
 	{
 		// Call this node handler for all children
 		parser->PushHandler("tabset");
 
 		// Attempt to instance the tabset
-		ElementPtr element = Factory::InstanceElement(parser->GetParseFrame()->element, name, name, attributes);
+		ElementPtr element = Factory::InstanceElement(parent, name, name, attributes);
 		ElementTabSet* tabset = rmlui_dynamic_cast<ElementTabSet*>(element.get());
 		if (!tabset)
 		{
@@ -29,7 +33,7 @@ Element* XMLNodeHandlerTabSet::ElementStart(XMLParser* parser, const String& nam
 		}
 
 		// Add the TabSet into the document
-		Element* result = parser->GetParseFrame()->element->AppendChild(std::move(element));
+		Element* result = parent->AppendChild(std::move(element));
 
 		return result;
 	}
@@ -38,10 +42,10 @@ Element* XMLNodeHandlerTabSet::ElementStart(XMLParser* parser, const String& nam
 		// Call default element handler for all children.
 		parser->PushDefaultHandler();
 
-		ElementPtr tab_element = Factory::InstanceElement(parser->GetParseFrame()->element, "*", "tab", attributes);
+		ElementPtr tab_element = Factory::InstanceElement(parent, "*", "tab", attributes);
 		Element* result = nullptr;
 
-		ElementTabSet* tabset = rmlui_dynamic_cast<ElementTabSet*>(parser->GetParseFrame()->element);
+		ElementTabSet* tabset = rmlui_dynamic_cast<ElementTabSet*>(parent);
 		if (tabset)
 		{
 			result = tab_element.get();
@@ -55,10 +59,10 @@ Element* XMLNodeHandlerTabSet::ElementStart(XMLParser* parser, const String& nam
 		// Call default element handler for all children.
 		parser->PushDefaultHandler();
 
-		ElementPtr panel_element = Factory::InstanceElement(parser->GetParseFrame()->element, "*", "panel", attributes);
+		ElementPtr panel_element = Factory::InstanceElement(parent, "*", "panel", attributes);
 		Element* result = nullptr;
 
-		ElementTabSet* tabset = rmlui_dynamic_cast<ElementTabSet*>(parser->GetParseFrame()->element);
+		ElementTabSet* tabset = rmlui_dynamic_cast<ElementTabSet*>(parent);
 		if (tabset)
 		{
 			result = panel_element.get();
@@ -72,8 +76,6 @@ Element* XMLNodeHandlerTabSet::ElementStart(XMLParser* parser, const String& nam
 		// Use the element handler to add the tabs and panels elements to the the tabset (this allows users to
 		// style them nicely), but don't return the new element, as we still want the tabset to be the top of the
 		// parser's node stack.
-
-		Element* parent = parser->GetParseFrame()->element;
 
 		ElementPtr element = Factory::InstanceElement(parent, name, name, attributes);
 		if (!element)
@@ -97,7 +99,10 @@ bool XMLNodeHandlerTabSet::ElementEnd(XMLParser* /*parser*/, const String& /*nam
 
 bool XMLNodeHandlerTabSet::ElementData(XMLParser* parser, const String& data, XMLDataType /*type*/)
 {
-	return Factory::InstanceElementText(parser->GetParseFrame()->element, data);
+	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return false;
+	return Factory::InstanceElementText(parent, data);
 }
 
 } // namespace Rml

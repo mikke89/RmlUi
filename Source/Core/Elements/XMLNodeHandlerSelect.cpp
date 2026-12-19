@@ -14,13 +14,17 @@ Element* XMLNodeHandlerSelect::ElementStart(XMLParser* parser, const String& nam
 {
 	RMLUI_ASSERT(name == "select" || name == "option");
 
+	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return nullptr;
+
 	if (name == "select")
 	{
 		// Call this node handler for all children
 		parser->PushHandler("select");
 
 		// Attempt to instance the tabset
-		ElementPtr element = Factory::InstanceElement(parser->GetParseFrame()->element, name, name, attributes);
+		ElementPtr element = Factory::InstanceElement(parent, name, name, attributes);
 		ElementFormControlSelect* select_element = rmlui_dynamic_cast<ElementFormControlSelect*>(element.get());
 		if (!select_element)
 		{
@@ -29,7 +33,7 @@ Element* XMLNodeHandlerSelect::ElementStart(XMLParser* parser, const String& nam
 		}
 
 		// Add the Select element into the document
-		Element* result = parser->GetParseFrame()->element->AppendChild(std::move(element));
+		Element* result = parent->AppendChild(std::move(element));
 
 		return result;
 	}
@@ -38,10 +42,10 @@ Element* XMLNodeHandlerSelect::ElementStart(XMLParser* parser, const String& nam
 		// Call default element handler for all children.
 		parser->PushDefaultHandler();
 
-		ElementPtr option_element = Factory::InstanceElement(parser->GetParseFrame()->element, name, name, attributes);
+		ElementPtr option_element = Factory::InstanceElement(parent, name, name, attributes);
 		Element* result = nullptr;
 
-		ElementFormControlSelect* select_element = rmlui_dynamic_cast<ElementFormControlSelect*>(parser->GetParseFrame()->element);
+		ElementFormControlSelect* select_element = rmlui_dynamic_cast<ElementFormControlSelect*>(parent);
 		if (select_element)
 		{
 			result = option_element.get();

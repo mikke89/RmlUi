@@ -5,6 +5,8 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/ElementText.h>
 #include <RmlUi/Core/Factory.h>
+#include <RmlUi/Core/StreamMemory.h>
+#include <RmlUi/Core/XMLParser.h>
 #include <doctest.h>
 
 using namespace Rml;
@@ -191,6 +193,42 @@ TEST_CASE("XMLParser.invalid.extra_closing")
 
 	document->Close();
 	context->Update();
+
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("XMLParser.invalid.null_root_with_misplaced_tags")
+{
+	struct TestCase {
+		String rml;
+		int num_warnings;
+	};
+
+	const TestCase tests[] = {
+		{R"(<head><meta name="a" content="b"></head><body><img src="x.png"/></head>)", 3},
+		{R"(<head><meta name="a" content="b"></head><body><h1>Title</h1><img src="x.png"/></head>)", 3},
+		{R"(<head><meta name="a" content="b"></head><body><textarea>x</textarea><img src="x.png"/></head>)", 3},
+		{"<head><textarea/></head>", 0},
+		{"<head><textarea>x</textarea></head>", 0},
+		{"<head><select><option>x</option></select></head>", 0},
+		{"<head><tabset><tab>t</tab><panel>p</panel></tabset></head>", 0},
+		{R"(<head><template src="x">t<div>y</div></template></head>)", 0},
+		{"<head><svg><rect/></svg></head>", 0},
+		{R"(<body><div data-for="x : xs">{{x}}</div></body>)", 0},
+		{"<body>Title</body>", 0},
+		{"<body><h1>Title &lt; <b>x</b></h1></body>", 0},
+	};
+
+	TestsShell::GetContext();
+
+	for (const TestCase& test : tests)
+	{
+		INFO(test.rml);
+		TestsShell::SetNumExpectedWarnings(test.num_warnings);
+
+		StreamMemory stream(reinterpret_cast<const byte*>(test.rml.data()), test.rml.size());
+		XMLParser(nullptr).Parse(&stream);
+	}
 
 	TestsShell::ShutdownShell();
 }

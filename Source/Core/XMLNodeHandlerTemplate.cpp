@@ -23,6 +23,8 @@ Element* XMLNodeHandlerTemplate::ElementStart(XMLParser* parser, const String& n
 
 	const String template_name = Get<String>(attributes, "src", "");
 	Element* element = parser->GetParseFrame()->element;
+	if (!element)
+		return nullptr;
 
 	if (template_name.empty())
 	{
@@ -42,7 +44,10 @@ bool XMLNodeHandlerTemplate::ElementEnd(XMLParser* /*parser*/, const String& /*n
 
 bool XMLNodeHandlerTemplate::ElementData(XMLParser* parser, const String& data, XMLDataType /*type*/)
 {
-	return Factory::InstanceElementText(parser->GetParseFrame()->element, data);
+	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return false;
+	return Factory::InstanceElementText(parent, data);
 }
 
 } // namespace Rml
