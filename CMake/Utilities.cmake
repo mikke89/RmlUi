@@ -96,8 +96,15 @@ endfunction()
 	Set compiler options and features that are common to all RmlUi targets.
 	Arguments:
 		- target: The name of the target to set
+		- EMSCRIPTEN_NO_ASYNCIFY [optional]: Do not link the Emscripten executable with Asyncify.
+		- EMSCRIPTEN_INCLUDE_EXTERNAL [optional]: Include files under `assets/external` which are normally excluded.
 ]]
 function(set_common_target_options target)
+	cmake_parse_arguments(PARSE_ARGV 1 ARG "EMSCRIPTEN_NO_ASYNCIFY;EMSCRIPTEN_INCLUDE_EXTERNAL" "" "")
+	if(ARG_UNPARSED_ARGUMENTS)
+		message(FATAL_ERROR "Unknown arguments: ${ARG_UNPARSED_ARGUMENTS}")
+	endif()
+
 	target_compile_features(${target} PUBLIC cxx_std_17)
 	set_target_properties(${target} PROPERTIES C_EXTENSIONS OFF CXX_EXTENSIONS OFF)
 
@@ -133,18 +140,29 @@ function(set_common_target_options target)
 		# Make Emscripten generate the default HTML shell for the sample.
 		set_property(TARGET ${target} PROPERTY SUFFIX ".html")
 
-		# Enables Asyncify which we only need since the backend doesn't control the main loop. This enables us to yield
-		# to the browser during the backend call to Backend::ProcessEvents(). Asyncify results in larger and slower
-		# code, users are instead encouraged to use 'emscripten_set_main_loop()' and family.
-		target_link_libraries(${target} PRIVATE "-sASYNCIFY")
+		if(NOT ARG_EMSCRIPTEN_NO_ASYNCIFY)
+			# Enables Asyncify which we only need since the backend doesn't control the main loop. This enables us to
+			# yield to the browser during the backend call to Backend::ProcessEvents(). Asyncify results in larger and
+			# slower code, users are instead encouraged to use 'emscripten_set_main_loop()' and family.
+			target_link_libraries(${target} PRIVATE "-sASYNCIFY")
+		endif()
+
+		# Minimize Javascript output.
+		target_link_libraries(${target} PRIVATE "--closure=1")
 
 		# We don't know the needed memory beforehand, allow it to grow.
 		target_link_libraries(${target} PRIVATE "-sALLOW_MEMORY_GROWTH")
 
 		# Add common assets.
 		set(common_assets_dir "Samples/assets")
-		target_link_libraries(${target} PRIVATE "--preload-file ${PROJECT_SOURCE_DIR}/${common_assets_dir}/@/${common_assets_dir}/")
-		file(GLOB asset_files "${PROJECT_SOURCE_DIR}/${common_assets_dir}/*")
+		set(common_assets_abs_dir "${PROJECT_SOURCE_DIR}/${common_assets_dir}")
+
+		target_link_libraries(${target} PRIVATE "--preload-file ${common_assets_abs_dir}/@/${common_assets_dir}/")
+		file(GLOB asset_files "${common_assets_abs_dir}/*")
+
+		if(NOT ARG_EMSCRIPTEN_INCLUDE_EXTERNAL)
+			target_link_libraries(${target} PRIVATE "--exclude-file ${common_assets_abs_dir}/external")
+		endif()
 
 		# Add sample-specific assets.
 		get_data_dirs(${target} data_dirs)

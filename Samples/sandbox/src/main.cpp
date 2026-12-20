@@ -8,6 +8,35 @@
 #include <RmlUi_Backend.h>
 #include <Shell.h>
 
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	#include <emscripten.h>
+#endif
+
+struct LoopData {
+	bool& running;
+	SandboxWindow& sandbox_window;
+	Rml::Context*& context;
+};
+
+void main_loop(void* loop_data)
+{
+	auto&& [running, sandbox_window, context] = *static_cast<LoopData*>(loop_data);
+
+	running = Backend::ProcessEvents(context, &Shell::ProcessKeyDownShortcuts, true);
+
+	sandbox_window.Update();
+	context->Update();
+
+	Backend::BeginFrame();
+	context->Render();
+	Backend::PresentFrame();
+
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	if (!running)
+		emscripten_cancel_main_loop();
+#endif
+}
+
 #if defined RMLUI_PLATFORM_WIN32
 	#include <RmlUi_Include_Windows.h>
 int APIENTRY WinMain(HINSTANCE /*instance_handle*/, HINSTANCE /*previous_instance_handle*/, char* /*command_line*/, int /*command_show*/)
@@ -63,17 +92,19 @@ int main(int /*argc*/, char** /*argv*/)
 	}
 
 	bool running = true;
+	LoopData loop_data{running, sandbox_window, context};
+
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	// We implement the recommended callback-style for emscripten in this sample only. It is a bit more invasive code-wise, but allows us to
+	// disable asyncify, which reduces the binary size and should improve performance.
+	emscripten_set_main_loop_arg(main_loop, &loop_data, 0, true);
+#else
 	while (running)
 	{
-		running = Backend::ProcessEvents(context, &Shell::ProcessKeyDownShortcuts, true);
-
-		sandbox_window.Update();
-		context->Update();
-
-		Backend::BeginFrame();
-		context->Render();
-		Backend::PresentFrame();
+		main_loop(&loop_data);
 	}
+
+#endif
 
 	sandbox_window.Shutdown();
 	Rml::Shutdown();
