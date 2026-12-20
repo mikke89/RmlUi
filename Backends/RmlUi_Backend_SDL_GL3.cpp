@@ -218,10 +218,10 @@ void Backend::Shutdown()
 {
 	RMLUI_ASSERT(data);
 
-    SDL_Window* window = data->window;
-    SDL_GLContext glcontext = data->glcontext;
+	SDL_Window* window = data->window;
+	SDL_GLContext glcontext = data->glcontext;
 
-    data.reset();
+	data.reset();
 
 #if SDL_MAJOR_VERSION >= 3
 	SDL_GL_DestroyContext(glcontext);
@@ -259,8 +259,16 @@ bool Backend::ProcessEvents(Rml::Context* context, KeyDownCallback key_down_call
 	//
 	// The above is the recommended approach. However, as we don't control the main loop here we have to make due with another approach. Instead, use
 	// Asyncify to yield by sleeping.
-	// Important: Must be linked with option -sASYNCIFY
-	emscripten_sleep(1);
+	if (emscripten_has_asyncify())
+	{
+		emscripten_sleep(1);
+	}
+	else
+	{
+		// Except some samples do implement the set_main_loop approach, like the sandbox sample. In this case we skip
+		// the sleep and disable power saving since the browser controls the loop here.
+		power_save = false;
+	}
 
 #endif
 

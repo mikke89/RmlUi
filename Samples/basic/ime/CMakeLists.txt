@@ -13,12 +13,6 @@ else()
 	)
 endif()
 
-set_common_target_options(${TARGET_NAME})
-
-target_link_libraries(${TARGET_NAME} PRIVATE rmlui_shell)
-
-install_sample_target(${TARGET_NAME})
-
 if(RMLUI_IME_SAMPLE_USE_NOTO_FONTS)
 	target_compile_definitions(${TARGET_NAME} PRIVATE "RMLUI_IME_SAMPLE_USE_NOTO_FONTS")
 	set(external_assets_dir "${CMAKE_SOURCE_DIR}/Samples/assets/external")
@@ -38,3 +32,9 @@ if(RMLUI_IME_SAMPLE_USE_NOTO_FONTS)
 		EXPECTED_HASH SHA256=63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e
 	)
 endif()
+
+set_common_target_options(${TARGET_NAME} EMSCRIPTEN_INCLUDE_EXTERNAL)
+
+target_link_libraries(${TARGET_NAME} PRIVATE rmlui_shell)
+
+install_sample_target(${TARGET_NAME})
