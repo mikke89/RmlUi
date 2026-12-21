@@ -1755,16 +1755,52 @@ void Element::OnAttributeChange(const ElementAttributes& changed_attributes)
 				StyleSheetParser parser;
 				parser.ParseProperties(properties, value.GetReference<String>());
 
+				// A new style attribute replaces the previous one. Only properties set by the previous attribute
+				// are removed, properties set through the style API are kept.
+				for (const PropertyId id : meta->style_attribute_ids)
+					if (!properties.GetProperty(id))
+						meta->style.RemoveProperty(id);
+				for (const String& name : meta->style_attribute_custom_properties)
+					if (properties.GetCustomProperties().count(name) == 0)
+						meta->style.RemoveCustomProperty(name);
+				for (const ShorthandId id : meta->style_attribute_var_shorthands)
+					if (!properties.GetVarShorthand(id))
+						meta->style.RemoveVarShorthand(id);
+				meta->style_attribute_ids = PropertyIdSet();
+				meta->style_attribute_custom_properties.clear();
+				meta->style_attribute_var_shorthands.clear();
+
 				for (const auto& name_value : properties.GetProperties())
+				{
 					meta->style.SetProperty(name_value.first, name_value.second);
+					meta->style_attribute_ids.Insert(name_value.first);
+				}
 
 				for (const auto& name_value : properties.GetCustomProperties())
+				{
 					meta->style.SetCustomProperty(name_value.first, name_value.second);
+					meta->style_attribute_custom_properties.push_back(name_value.first);
+				}
 
 				for (const auto& [shorthand_id, property] : properties.GetVarShorthands())
+				{
 					meta->style.SetVarShorthand(shorthand_id, property);
+					meta->style_attribute_var_shorthands.push_back(shorthand_id);
+				}
 			}
-			else if (value.GetType() != Variant::NONE)
+			else if (value.GetType() == Variant::NONE)
+			{
+				for (const PropertyId id : meta->style_attribute_ids)
+					meta->style.RemoveProperty(id);
+				for (const String& name : meta->style_attribute_custom_properties)
+					meta->style.RemoveCustomProperty(name);
+				for (const ShorthandId id : meta->style_attribute_var_shorthands)
+					meta->style.RemoveVarShorthand(id);
+				meta->style_attribute_ids = PropertyIdSet();
+				meta->style_attribute_custom_properties.clear();
+				meta->style_attribute_var_shorthands.clear();
+			}
+			else
 				Log::Message(Log::LT_WARNING, "Invalid 'style' attribute, string type required. In element: %s", GetAddress().c_str());
 		}
 		else if (attribute == "lang")
