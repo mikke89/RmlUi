@@ -37,6 +37,8 @@ public:
 	RenderInterface_DX11(ID3D11Device* p_d3d_device);
 	~RenderInterface_DX11() override;
 
+	bool IsValid() const { return m_is_valid; }
+
 	// Set up DirectX 11 state for taking rendering commands from RmlUi.
 	void BeginFrame();
 	// Render the finished result to the render target view and restore DirectX state.
@@ -114,6 +116,7 @@ private:
 	ID3D11Device* m_d3d_device = nullptr;
 	ID3D11Device1* m_d3d_device_1 = nullptr;
 	ID3D11DeviceContext1* m_d3d_context = nullptr;
+	bool m_is_valid = false;
 	bool m_scissor_enabled = false;
 	ID3D11RasterizerState* m_rasterizer_state_scissor_enabled = nullptr;
 	ID3D11RasterizerState* m_rasterizer_state_scissor_disabled = nullptr;
