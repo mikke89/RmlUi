@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>RmlUi Sandbox</title>
+	<style>
+		html, body { height: 100%; margin: 0; background: #222; }
+		#sandbox { height: 100%; }
+	</style>
+</head>
+<body>
+	<div id="sandbox"></div>
+	<script type="module">
+		import { startSandbox } from './sandbox.js';
+		startSandbox(document.getElementById('sandbox'));
+	</script>
+</body>
+</html>

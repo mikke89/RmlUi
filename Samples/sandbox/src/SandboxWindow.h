@@ -2,6 +2,7 @@
 
 #include "SandboxStorage.h"
 #include "SandboxSystemInterface.h"
+#include "SandboxWeb.h"
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Elements/ElementFormControl.h>
 #include <RmlUi/Core/EventListener.h>
@@ -19,6 +20,9 @@ public:
 	void Update();
 	void PostUpdate();
 
+	void SavePendingChanges();
+	double GetNextSaveDelay() const;
+
 	void ProcessEvent(Rml::Event& event) override;
 
 private:
@@ -30,13 +34,19 @@ private:
 	void LoadDocumentFromClipboard();
 	void LoadDocumentFromSource(const Rml::String& rml_source, const std::optional<Rml::String>& rcss_source, bool inject_rcss,
 		const Rml::String& status);
+	void LoadStyleSheetFromSource(const Rml::String& rcss_source, const Rml::String& status);
+	void LoadLinkedDocument(const SandboxWeb::SandboxDocument& source, const Rml::String& status);
 
 	void ListExamples();
 	void LoadExample(Rml::Element* example);
 	void LoadAdjacentExample(int offset);
 	void SetCurrentExample(Rml::Element* example);
 	Rml::Element* FindExample(const Rml::String& name);
+	std::optional<SandboxWeb::SandboxDocument> ReadExample(Rml::Element* example) const;
 
+	SandboxWeb::SandboxDocument GetCurrentDocument() const;
+	void CopyLink();
+	void ProcessWebMessages();
 	void RefreshMessages();
 
 	void SetStatus(const Rml::String& message, bool error);
@@ -45,7 +55,10 @@ private:
 
 	void ApplyWorkingDirectory();
 	void ApplyActiveThemes();
+	void ApplyUiScale();
 	void ApplyDpRatio();
+	float GetUiScale() const;
+	float GetTargetDpRatio() const;
 	void ApplyRcssSourceVisibility();
 	void ClearMessages();
 	void ResetAllSettings();
@@ -58,6 +71,7 @@ private:
 	SandboxSystemInterface* system_interface;
 	SandboxFileInterface* file_interface;
 	float initial_dp_ratio = 0.f;
+	float applied_ui_scale = 0.f;
 
 	Rml::ElementDocument* document = nullptr;
 	Rml::ElementDocument* sandbox_document = nullptr;
