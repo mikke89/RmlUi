@@ -122,7 +122,7 @@ private:
 /**
     A box where table formatting occurs.
 
-    As opposed to a flex container, the table wrapper cannot contain overflow or produce scrollbars.
+    As opposed to a flex container, the table wrapper cannot produce scrollbars.
 */
 class TableWrapper final : public ContainerBox {
 public:

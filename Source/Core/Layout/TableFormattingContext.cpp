@@ -18,16 +18,19 @@ UniquePtr<LayoutBox> TableFormattingContext::Format(ContainerBox* parent_contain
 	RMLUI_ZoneNameElement(element_table);
 
 	auto table_wrapper_box = MakeUnique<TableWrapper>(element_table, parent_container);
-	if (table_wrapper_box->IsScrollContainer())
+	const ComputedValues& computed_table = element_table->GetComputedValues();
+
+	auto supports_overflow = [](Style::Overflow overflow) { return overflow == Style::Overflow::Visible || overflow == Style::Overflow::Hidden; };
+	if (!supports_overflow(computed_table.overflow_x()) || !supports_overflow(computed_table.overflow_y()))
 	{
-		Log::Message(Log::LT_WARNING, "Table elements can only have 'overflow' property values of 'visible'. Table will not be formatted: %s.",
+		Log::Message(Log::LT_WARNING,
+			"Table elements can only have 'overflow' property values of 'visible' or 'hidden'. Table will not be formatted: %s.",
 			element_table->GetAddress().c_str());
 		return table_wrapper_box;
 	}
 
 	const Vector2f containing_block = LayoutDetails::GetContainingBlock(parent_container, element_table->GetPosition()).size;
 	RMLUI_ASSERT(containing_block.x >= 0.f);
-	const ComputedValues& computed_table = element_table->GetComputedValues();
 
 	// Build the initial box as specified by the table's style, as if it was a normal block element.
 	Box& box = table_wrapper_box->GetBox();
@@ -35,6 +38,9 @@ UniquePtr<LayoutBox> TableFormattingContext::Format(ContainerBox* parent_contain
 		box = *override_initial_box;
 	else
 		LayoutDetails::BuildBox(box, containing_block, element_table, BuildBoxMode::Block);
+
+	// Tables never use scrollbars, but they may already be enabled if the element's properties have changed.
+	table_wrapper_box->ResetScrollbars(box);
 
 	TableFormattingContext context;
 	context.element_table = element_table;
