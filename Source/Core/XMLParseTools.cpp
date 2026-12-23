@@ -162,4 +162,21 @@ const char* XMLParseTools::ParseDataBrackets(bool& inside_brackets, bool& inside
 	return nullptr;
 }
 
+StringView XMLParseTools::FindHeader(const String& source)
+{
+	const char* head_start = XMLParseTools::FindTag("head", source.c_str());
+	if (!head_start)
+		return StringView{};
+
+	const char* head_end = XMLParseTools::FindTag("head", head_start, true);
+	if (!head_end)
+		return StringView{};
+
+	head_end = strchr(head_end, '>');
+	if (!head_end)
+		return StringView{};
+
+	return StringView{head_start, head_end + 1};
+}
+
 } // namespace Rml

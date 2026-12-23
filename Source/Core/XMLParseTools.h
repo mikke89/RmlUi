@@ -12,7 +12,7 @@ class Element;
 
 class XMLParseTools {
 public:
-	/// Searchs a string for the specified tag
+	/// Searches a string for the specified tag
 	/// @param tag Tag to find, *must* be in lower case
 	/// @param string String to search
 	/// @param closing_tag Is it the closing tag we're looking for?
@@ -35,6 +35,10 @@ public:
 	/// 'inside_string' should be initialized to false.
 	/// Returns nullptr on success, or an error string on failure.
 	static const char* ParseDataBrackets(bool& inside_brackets, bool& inside_string, char c, char previous);
+
+	/// Find the header in a source string, header tags inclusive.
+	/// Returns a view into 'source' on success, an empty view on failure.
+	static StringView FindHeader(const String& source);
 };
 
 } // namespace Rml

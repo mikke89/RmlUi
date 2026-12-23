@@ -40,6 +40,12 @@ class TransformState;
 struct ElementMeta;
 struct StackingContextChild;
 
+struct GetRMLConfig {
+	bool pretty_rml = false;
+	bool skip_templates = false;
+	bool skip_data_bindings = false;
+};
+
 /**
     A generic element in the DOM tree.
  */
@@ -439,7 +445,8 @@ public:
 
 	/// Gets the markup and content of the element.
 	/// @param[out] content The content of the element.
-	virtual void GetInnerRML(String& content) const;
+	/// @param[in] config Determines how the RML should be serialized.
+	virtual void GetInnerRML(String& content, const GetRMLConfig& config) const;
 	/// Gets the markup and content of the element.
 	/// @return The content of the element.
 	String GetInnerRML() const;
@@ -591,7 +598,7 @@ public:
 	const ComputedValues& GetComputedValues() const;
 
 protected:
-	void Update(float dp_ratio, Vector2f vp_dimensions);
+	void Update(float dp_ratio, Vector2f vp_dimensions, bool force_descendants);
 	void Render();
 
 	/// Updates definition, computed values, and runs OnPropertyChange on this element.
@@ -638,7 +645,8 @@ protected:
 
 	/// Returns the RML of this element and all children.
 	/// @param[out] content The content of this element and those under it, in XML form.
-	virtual void GetRML(String& content);
+	/// @param[in] config Determines how the RML should be serialized.
+	virtual void GetRML(String& content, const GetRMLConfig& config);
 
 	/// Sets or removes an overriding pseudo-class on the element.
 	/// @param[in] target_element The element to set or remove the pseudo class on.
@@ -653,6 +661,8 @@ protected:
 	void SetOwnerDocument(ElementDocument* document, bool force_set);
 
 	void OnStyleSheetChangeRecursive();
+
+	void RefreshOffset();
 
 	void Release() override;
 

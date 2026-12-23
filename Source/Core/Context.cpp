@@ -12,6 +12,7 @@
 #include "../../Include/RmlUi/Core/StreamMemory.h"
 #include "../../Include/RmlUi/Core/SystemInterface.h"
 #include "DataModel.h"
+#include "DocumentHeader.h"
 #include "EventDispatcher.h"
 #include "PluginRegistry.h"
 #include "ScrollController.h"
@@ -194,7 +195,11 @@ bool Context::Update()
 
 	// Update all the data models before updating properties and layout.
 	for (auto& data_model : data_models)
+	{
+		RMLUI_ZoneScopedNC("DataModel::Update", 0xBBCCEE);
+		RMLUI_ZoneName(data_model.first.c_str(), data_model.first.size());
 		data_model.second->Update(true);
+	}
 
 	// The style definition of each document should be independent of each other. By manually resetting these flags we avoid unnecessary definition
 	// lookups in unrelated documents, such as when adding a new document. Adding an element dirties the parent definition, which in this case is the
@@ -202,14 +207,15 @@ bool Context::Update()
 	root->dirty_definition = false;
 	root->dirty_child_definitions = false;
 
-	root->Update(density_independent_pixel_ratio, Vector2f(dimensions));
+	root->Update(density_independent_pixel_ratio, Vector2f(dimensions), false);
 
 	for (int i = 0; i < root->GetNumChildren(); ++i)
 	{
-		if (auto doc = root->GetChild(i)->GetOwnerDocument())
+		auto document = root->GetChild(i)->GetOwnerDocument();
+		if (document && document->GetComputedValues().display() != Style::Display::None)
 		{
-			doc->UpdateLayout();
-			doc->UpdatePosition();
+			document->UpdateLayout();
+			document->UpdatePosition();
 		}
 	}
 
@@ -293,7 +299,7 @@ ElementDocument* Context::LoadDocument(Stream* stream)
 	root->AppendChild(std::move(element));
 
 	// The 'load' event is fired before updating the document, because the user might
-	// need to initalize things before running an update. The drawback is that computed
+	// need to initialize things before running an update. The drawback is that computed
 	// values and layouting are not performed yet, resulting in default values when
 	// querying such information in the event handler.
 	PluginRegistry::NotifyDocumentLoad(document);
@@ -315,7 +321,8 @@ ElementDocument* Context::LoadDocumentFromMemory(const String& string, const Str
 	// Open the stream based on the string contents.
 	auto stream = MakeUnique<StreamMemory>(reinterpret_cast<const byte*>(string.c_str()), string.size());
 
-	stream->SetSourceURL(source_url);
+	String url_safe_path = (source_url.empty() ? DocumentHeader::document_from_memory_source : StringUtilities::Replace(source_url, ':', '|'));
+	stream->SetSourceURL(url_safe_path);
 
 	// Load the document from the stream.
 	ElementDocument* document = LoadDocument(stream.get());
@@ -419,6 +426,11 @@ void Context::ActivateTheme(const String& theme_name, bool activate)
 bool Context::IsThemeActive(const String& theme_name) const
 {
 	return active_themes.count(theme_name);
+}
+
+StringList Context::GetActiveThemes() const
+{
+	return StringList(active_themes.begin(), active_themes.end());
 }
 
 ElementDocument* Context::GetDocument(const String& id)

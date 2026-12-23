@@ -825,6 +825,7 @@ void RenderInterface_GL3::BeginFrame()
 	glGetIntegerv(GL_SCISSOR_BOX, glstate_backup.scissor);
 
 	glGetIntegerv(GL_ACTIVE_TEXTURE, &glstate_backup.active_texture);
+	glGetIntegerv(GL_CURRENT_PROGRAM, &glstate_backup.current_program);
 
 	glGetIntegerv(GL_STENCIL_CLEAR_VALUE, &glstate_backup.stencil_clear_value);
 	glGetFloatv(GL_COLOR_CLEAR_VALUE, glstate_backup.color_clear_value);
@@ -948,6 +949,7 @@ void RenderInterface_GL3::EndFrame()
 	glScissor(glstate_backup.scissor[0], glstate_backup.scissor[1], glstate_backup.scissor[2], glstate_backup.scissor[3]);
 
 	glActiveTexture(glstate_backup.active_texture);
+	glUseProgram(glstate_backup.current_program);
 
 	glClearStencil(glstate_backup.stencil_clear_value);
 	glClearColor(glstate_backup.color_clear_value[0], glstate_backup.color_clear_value[1], glstate_backup.color_clear_value[2],
@@ -1709,7 +1711,7 @@ void RenderInterface_GL3::RenderShader(Rml::CompiledShaderHandle shader_handle, 
 		glUniform2f(GetUniformLocation(UniformId::V), shader.v.x, shader.v.y);
 		glUniform1i(GetUniformLocation(UniformId::NumStops), num_stops);
 		glUniform1fv(GetUniformLocation(UniformId::StopPositions), num_stops, shader.stop_positions.data());
-		glUniform4fv(GetUniformLocation(UniformId::StopColors), num_stops, shader.stop_colors[0]);
+		glUniform4fv(GetUniformLocation(UniformId::StopColors), num_stops, shader.stop_colors.data()->data());
 
 		SubmitTransformUniform(translation);
 		glBindVertexArray(geometry.vao);
@@ -1802,7 +1804,7 @@ void RenderInterface_GL3::RenderFilters(Rml::Span<const Rml::CompiledFilterHandl
 			glDisable(GL_BLEND);
 
 			Rml::Colourf color = ConvertToColorf(filter.color);
-			glUniform4fv(GetUniformLocation(UniformId::Color), 1, &color[0]);
+			glUniform4fv(GetUniformLocation(UniformId::Color), 1, color.data());
 
 			const Gfx::FramebufferData& primary = render_layers.GetPostprocessPrimary();
 			const Gfx::FramebufferData& secondary = render_layers.GetPostprocessSecondary();

@@ -1,8 +1,12 @@
 #include "../Common/Mocks.h"
+#include "../Common/TestsInterface.h"
 #include "../Common/TestsShell.h"
+#include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 #include <RmlUi/Core/Factory.h>
 #include <algorithm>
 #include <doctest.h>
@@ -270,6 +274,181 @@ TEST_CASE("ReloadStyleSheet")
 	TestsShell::ShutdownShell();
 }
 
+TEST_CASE("SerializeDocument")
+{
+	Context* context = TestsShell::GetContext();
+
+	ElementDocument* document = context->LoadDocument("/../Tests/Data/UnitTests/serialize_document.rml");
+	REQUIRE(document);
+	document->Show();
+	context->Update();
+
+	const String source_inner_rml = document->GetInnerRML();
+	const String serialized = document->SerializeDocument();
+	REQUIRE(!serialized.empty());
+
+	// All style sheets should be inlined, so that the result does not depend on any external files.
+	CHECK(serialized.find("<link") == String::npos);
+	CHECK(serialized.find(R"(<style path="/../Tests/Data/UnitTests/serialize_document.rml">)") != String::npos);
+	CHECK(serialized.find("#00ff00") != String::npos);
+
+	// Load the serialized document from an unrelated location, it should not need to resolve anything relative to it.
+	ElementDocument* reloaded = context->LoadDocumentFromMemory(serialized, "unrelated/location.rml");
+	REQUIRE(reloaded);
+	reloaded->Show();
+	context->Update();
+
+	CHECK(reloaded->GetInnerRML() == source_inner_rml);
+	CHECK(reloaded->GetTitle() == document->GetTitle());
+
+	// Both the linked and the inline style sheet should still apply.
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		Element* block = doc->GetElementById("block");
+		Element* red = doc->GetElementById("red");
+		REQUIRE(block);
+		REQUIRE(red);
+		CHECK(block->GetComputedValues().background_color() == Colourb(0, 255, 0));
+		CHECK(red->GetComputedValues().color() == Colourb(255, 0, 0));
+		CHECK(doc->GetElementById("attributes")->GetAttribute<String>("title", "") == "quotes \"here\"");
+		CHECK(doc->GetElementById("attributes")->GetAttribute<String>("equation", "") == "a & b < c");
+	}
+
+	reloaded->Close();
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.WithoutSourceFile")
+{
+	Context* context = TestsShell::GetContext();
+
+	// The style sheets are read from the document's source file during serialization, these documents don't have one.
+	ElementDocument* from_memory = context->LoadDocumentFromMemory("<rml><head><style>body { color: #f00; }</style></head><body></body></rml>");
+	ElementDocument* created = context->CreateDocument();
+	REQUIRE(from_memory);
+	REQUIRE(created);
+
+	TestsShell::SetNumExpectedWarnings(2);
+	CHECK(from_memory->SerializeDocument().empty());
+	CHECK(created->SerializeDocument().empty());
+	TestsShell::SetNumExpectedWarnings(0);
+
+	created->Close();
+	from_memory->Close();
+	TestsShell::ShutdownShell();
+}
+
+static ElementDocument* LoadSerializeDocumentWithContents(Context* context, const String& block_rml)
+{
+	ElementDocument* document = context->LoadDocument("/../Tests/Data/UnitTests/serialize_document.rml");
+	REQUIRE(document);
+	document->GetElementById("block")->SetInnerRML(block_rml);
+	document->Show();
+	context->Update();
+	return document;
+}
+
+static ElementDocument* SerializeAndReload(Context* context, ElementDocument* document)
+{
+	ElementDocument* reloaded = context->LoadDocumentFromMemory(document->SerializeDocument(), "unrelated/location.rml");
+	REQUIRE(reloaded);
+	reloaded->Show();
+	context->Update();
+	return reloaded;
+}
+
+TEST_CASE("SerializeDocument.RuntimeClasses")
+{
+	Context* context = TestsShell::GetContext();
+
+	bool selected = true;
+	DataModelConstructor constructor = context->CreateDataModel("serialize");
+	constructor.Bind("selected", &selected);
+
+	ElementDocument* document = LoadSerializeDocumentWithContents(context, R"(
+		<p id="added">Added</p>
+		<p id="appended" class="tab">Appended</p>
+		<p id="removed" class="tab open">Removed</p>
+		<div data-model="serialize"><p id="bound" class="tab" data-class-selected="selected">Bound</p></div>
+	)");
+	document->GetElementById("added")->SetClass("open", true);
+	document->GetElementById("appended")->SetClass("open", true);
+	document->GetElementById("removed")->SetClass("open", false);
+	context->Update();
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		CAPTURE(doc == reloaded);
+		CHECK(doc->GetElementById("added")->GetClassNames() == "open");
+		CHECK(doc->GetElementById("appended")->GetClassNames() == "tab open");
+		CHECK(doc->GetElementById("removed")->GetClassNames() == "tab");
+		CHECK(doc->GetElementById("bound")->GetClassNames() == "tab selected");
+	}
+
+	reloaded->Close();
+	document->Close();
+	context->RemoveDataModel("serialize");
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.SelectOptions")
+{
+	Context* context = TestsShell::GetContext();
+
+	ElementDocument* document = LoadSerializeDocumentWithContents(context, R"(
+		<select id="select">
+			<option value="a">First</option>
+			<option value="b"><em>Second</em></option>
+			<option value="c">Third</option>
+		</select>
+	)");
+	rmlui_dynamic_cast<ElementFormControlSelect*>(document->GetElementById("select"))->SetSelection(1);
+	context->Update();
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+
+	for (ElementDocument* doc : {document, reloaded})
+	{
+		CAPTURE(doc == reloaded);
+		auto select = rmlui_dynamic_cast<ElementFormControlSelect*>(doc->GetElementById("select"));
+		REQUIRE(select);
+
+		String options;
+		for (int i = 0; i < select->GetNumOptions(); i++)
+			options += select->GetOption(i)->GetAttribute<String>("value", "") + '=' + select->GetOption(i)->GetInnerRML() + ", ";
+
+		CHECK(options == "a=First, b=<em>Second</em>, c=Third, ");
+		CHECK(select->GetSelection() == 1);
+		CHECK(select->GetValue() == "b");
+	}
+
+	reloaded->Close();
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("SerializeDocument.InlineSvg")
+{
+	Context* context = TestsShell::GetContext();
+
+	// The contents are stored differently depending on whether the SVG plugin is enabled, they should be serialized in either case.
+	ElementDocument* document =
+		LoadSerializeDocumentWithContents(context, R"(<svg id="svg" width="10" height="10"><circle cx="5" cy="5" r="4"/></svg>)");
+
+	const String source_svg_rml = document->GetElementById("svg")->GetInnerRML();
+	REQUIRE(source_svg_rml.find("<circle") != String::npos);
+
+	ElementDocument* reloaded = SerializeAndReload(context, document);
+	CHECK(reloaded->GetElementById("svg")->GetInnerRML() == source_svg_rml);
+
+	reloaded->Close();
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
 TEST_CASE("Modal.MultipleDocuments")
 {
 	Context* context = TestsShell::GetContext();
@@ -428,6 +607,89 @@ TEST_CASE("ScrollFlag")
 	TestsShell::ShutdownShell();
 }
 
+TEST_CASE("HideAndShowPreservesScrollOffset")
+{
+	Context* context = TestsShell::GetContext();
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { display: flex; flex-direction: column; width: 400px; height: 300px; }
+		div { display: block; }
+		#list { flex: 1; overflow: hidden auto; }
+		#content { height: 2000px; }
+		scrollbarvertical { width: 10px; }
+	</style>
+</head>
+<body>
+<div id="list">
+	<div id="content"/>
+</div>
+</body>
+</rml>
+)");
+
+	REQUIRE(document);
+	document->Show();
+	context->Update();
+
+	Element* list = document->GetElementById("list");
+	list->SetScrollTop(150);
+	context->Update();
+	REQUIRE(list->GetScrollTop() == 150);
+
+	document->Hide();
+	context->Update();
+	document->Show();
+	context->Update();
+	CHECK(list->GetScrollTop() == 150);
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("VisibilityHiddenStillPerformsLayout")
+{
+	TestsRenderInterface* render_interface = TestsShell::GetTestsRenderInterface();
+	// This test only works with the dummy renderer.
+	if (!render_interface)
+		return;
+
+	Context* context = TestsShell::GetContext();
+	ElementDocument* tooltip = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { display: block; visibility: hidden; width: 200px; background: #333; }
+		div { display: block; height: 20px; }
+	</style>
+</head>
+<body><div/></body>
+</rml>
+)");
+	tooltip->Show();
+	context->Update();
+	REQUIRE(tooltip->GetBox().GetSize().y == 20);
+
+	tooltip->SetInnerRML("<div/><div/><div/>");
+	SUBCASE("ContextUpdate")
+	{
+		context->Update();
+	}
+	SUBCASE("UpdateDocument")
+	{
+		tooltip->UpdateDocument();
+	}
+
+	// Unlike 'display: none', the document should be formatted so that it can be measured, but still not rendered.
+	CHECK(tooltip->GetBox().GetSize().y == 60);
+	context->Render();
+	CHECK(render_interface->GetCounters().render_geometry == 0);
+
+	tooltip->Close();
+	TestsShell::ShutdownShell();
+}
+
 TEST_CASE("DocumentDestruction")
 {
 	// Verify validity of document destruction under UBSAN, ensure no virtual calls during ~Element go back down to ElementDocument.
@@ -451,6 +713,60 @@ TEST_CASE("DocumentDestruction")
 
 	document->Close();
 	context->Update();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("NestedDocumentAnchoredAfterResize")
+{
+	Context* context = TestsShell::GetContext();
+	REQUIRE(context);
+
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { display: block; width: 600px; height: 400px; }
+		div { display: block; }
+		#wrapper { position: relative; width: 400px; height: 300px; }
+		#target { height: 100%; }
+	</style>
+</head>
+<body><div id="wrapper"><div id="target"/></div></body>
+</rml>
+)");
+	REQUIRE(document);
+	document->Show();
+
+	ElementDocument* nested = context->CreateDocument();
+	ElementPtr nested_ptr = nested->GetParentNode()->RemoveChild(nested);
+	nested->SetProperty("display", "block");
+	nested->SetProperty("right", "0px");
+	nested->SetProperty("bottom", "0px");
+	nested->SetProperty("width", "100dp");
+	nested->SetProperty("height", "50dp");
+	document->GetElementById("target")->AppendChild(std::move(nested_ptr));
+	nested->Show(ModalFlag::None, FocusFlag::None);
+
+	auto Update = [&] {
+		nested->UpdateDocument();
+		context->Update();
+	};
+	auto CheckAnchoredToBottomRight = [&] {
+		const Vector2f bottom_right = nested->GetAbsoluteOffset(BoxArea::Border) + nested->GetBox().GetSize(BoxArea::Border);
+		CHECK(bottom_right.x == doctest::Approx(400));
+		CHECK(bottom_right.y == doctest::Approx(300));
+	};
+
+	Update();
+	CheckAnchoredToBottomRight();
+
+	// Resizing the nested document only dirties its own layout, so the parent document won't reposition it.
+	context->SetDensityIndependentPixelRatio(2.f);
+	Update();
+	CheckAnchoredToBottomRight();
+
+	context->SetDensityIndependentPixelRatio(1.f);
+	document->Close();
 	TestsShell::ShutdownShell();
 }
 

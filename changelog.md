@@ -2,18 +2,137 @@
 * [RmlUi 6.2](#rmlui-62)
 * [RmlUi 6.1](#rmlui-61)
 * [RmlUi 6.0](#rmlui-60)
-* [RmlUi 5.1](#rmlui-51)
-* [RmlUi 5.0](#rmlui-50)
-* [RmlUi 4.4](#rmlui-44)
-* [RmlUi 4.3](#rmlui-43)
-* [RmlUi 4.2](#rmlui-42)
-* [RmlUi 4.1](#rmlui-41)
-* [RmlUi 4.0](#rmlui-40)
-* [RmlUi 3.3](#rmlui-33)
-* [RmlUi 3.2](#rmlui-32)
-* [RmlUi 3.1](#rmlui-31)
-* [RmlUi 3.0](#rmlui-30)
-* [RmlUi 2.0](#rmlui-20)
+* [Changelog archive](#changelog-archive)
+
+## RmlUi 6.4 (WIP)
+
+### Context update performance improvements
+
+Invisible elements and their descendants are no longer updated during the call to `Context::Update`. This allows significant performance improvements during `Context::Update` in some common cases.
+
+In a typical but heavy real-world case, the context update duration was reduced by 82 % from this change alone, from 2.74 ms to 0.48 ms. The exact number in each case will be highly variable depending on the document structure, in particular on how many hidden elements there are.
+
+This change has implications that users should be aware of. Make sure to read the breaking changes below for how this may impact existing documents, and suggested workarounds.
+
+### Serialize documents
+
+Added a new document method:
+
+```c++
+/// Serializes the current state of the document into a standalone RML document.
+String ElementDocument::SerializeDocument();
+```
+
+This function serializes the entire current state of the document to a standalone RML. A serialized document includes all external style sheets and resolves any templates, inline into the serialized result. However, any images still need to be accessible. Scripts and data models are not included, the resulting RML is meant to freeze the current state of the document. The serialized output also embeds the active themes and the context's density-independent pixel ratio.
+
+In the included samples, you can use the keyboard shortcut `Ctrl + Shift + C` to serialize the state of the current sample to the clipboard.
+
+The serialized RML output can be directly pasted into the new Sandbox sample.
+
+### Sandbox sample
+
+The Sandbox sample is an interactive playground for RML and RCSS, allowing authors to prototype documents live. One can also load documents from file or from clipboard, for example serialized directly from your application.
+
+The sample is meant as a quick way to:
+
+- Prototype and play with RmlUi.
+- Easily share and test snippets.
+- Build a common environment to reproduce layout issues or bugs.
+
+Reproducing an issue in the sandbox may be helpful to aid others reproduce the same issue, when reporting it to the repository.
+
+The working directory can be set to resolve root-relative URLs. The active themes and DP-ratio will be applied directly from the serialized document, but can also be overridden in the sandbox. All fields and sources will automatically be saved, and restored when restarting the application.
+
+Sandbox playground:
+
+<img width="1352" height="677" alt="Sandbox sample" src="https://github.com/user-attachments/assets/420fa77b-aadb-4a07-8e64-7869a37a56c3" />
+
+From a serialized document (document courtesy of [Beyond All Reason](https://www.beyondallreason.info/)):
+
+<img width="1857" height="889" alt="Sandbox sample - Beyond All Reason" src="https://github.com/user-attachments/assets/8b51159e-1480-43bb-a888-6765e271f12e" />
+
+### Mouse wheel input
+
+- Let mouse wheel find the nearest scroll container based on the scroll direction. #990 (thanks @akn966)
+  - Select scroll containers only on non-zero wheel axes so orthogonal children no longer block a scrollable ancestor.
+
+### Styles and layout
+
+- Fix relative paths in the `src` property of `@font-face` rules, now being relative to the source file they are declared in.
+- Apply `text-transform` to letters beyond ASCII. #1051 (thanks @ghidosoft)
+- Table formatting: Fix flexible column widths declared on first-row cells. #1023 #1028 (thanks @Sallee1)
+
+### Input elements
+
+- Text input: Display bullet points rather than asterisks in password fields. #1034 (thanks @jhasse)
+- Text input: Fix maximum length on password fields replacing long values with mask characters instead of truncating them. #1037 (thanks @jhasse)
+- Text input: Improve performance on text fields with long lines and with non-ascii characters. #1039 (thanks @luckydu-henry)
+
+### Handle element
+
+- Allow handles to be constrained to a single axis.
+  - Usage example:
+    ```html
+    <handle size_target="content" axis="y">Drag me vertically</handle>
+    ```
+
+### Core utilities
+
+- Add `operator[]` to `Colour` and `Vector` types instead of implicit pointer conversion. #1018 (thanks @jhasse)
+- Add `data()` method to `Colour`. #1021 (thanks @nimble0)
+- Simplify and optimize UTF8 string utilities. #1040 (thanks @luckydu-henry)
+- Add unsigned char type converters. #1042 (thanks @h-arvs)
+- Add ElementText benchmark. #1045 (thanks @luckydu-henry)
+- Make `Element::GetRML` output the current classes of the element.
+- Serialize select options and inline SVG during `Element::GetInnerRML`.
+
+### Stability
+
+- Fix box shadow crashes on transparent shadows and shadows on elements with zero area. #1015
+- Fix reloading fonts with variable faces causing memory use-after-free. #1016
+- Fix crash in text input fields for long placeholders. #1031 #1033 (thanks @glitchjay-hub)
+- Fix crashes during document parsing with misplaced RML tags.
+
+### Backends
+
+- OpenGL 3: Restore the active OpenGL program. #1052 (thanks @vxjnc)
+- Vulkan: Added full support for advanced rendering effects. #836 (thanks @wh1t3lord)
+- Vulkan: Fix building on macOS and make compatible with MoltenVK. #1010 #1011 (thanks @nikovacs)
+- Win32 + DirectX 12 backend: Do not use scaling during resize. #1053
+
+### Lua plugin
+
+- Fix undefined behavior on MinGW with mixed CRT implementations, where Lua could lookup the wrong object during the finalizer. #1013 (thanks @Cruel)
+- Add Lua 5.1 compatibility. #1025 #1030 #1032 #1041 (thanks @MjnMixael)
+- Add `Clone`, `SetPseudoClass`, and `IsPseudoClassSet` to Element API. #1044 (thanks @MjnMixael)
+- Add an option to keep the application’s print function. #1046 (thanks @MjnMixael)
+
+### Data binding
+
+- Allow defining free functions `size` and `begin` for data binding arrays. #1022 (thanks @nimble0)
+  - Example definitions:
+    ```c++
+    size_t size(const CustomArray& self) { return self.GetNum(); }
+    int* begin(CustomArray& self) { return self.GetData(); }
+    ```
+
+### Build
+
+- Fix building on Android + Clang 19 due to incomplete data expression types. #1043 (thanks @jpostma)
+
+### Breaking changes
+
+- Descendants of `display: none` elements are no longer updated. Their computed values, animations, transitions, and `Element::OnUpdate()` calls are only processed once the element is displayed. This may affect events being emitted during update. Documents are still updated once during loading.
+- Documents are now hidden using `display: none` instead of `visibility: hidden`. As a consequence:
+  - `ElementDocument::Show()` and `Hide()` now change the inline `display` property of the document body.
+    - When upgrading, ensure the document's `display` value is set in a style sheet rather than inline.
+  - Element sizes and positions are not available until the document is shown.
+    - However, it is possible to `ElementDocument::Show()` the document while setting `visibility: hidden` on it, to have layouting performed without the document actually being rendered. Consistent with normal elements.
+  - `GetTextureSourceList` may list some sources only after their associated element is made visible. However, just after loading the document, the list will be filled like before.
+- `Element::GetInnerRML` and `Element::GetRML` now take an additional `GetRMLConfig` parameter. Overrides in custom elements must be updated. Callers can use the parameter-less `Element::GetInnerRML()` like before.
+- URLs in the `src` property of a `@font-face` rule are now considered relative to the source file where the rule is declared, like other URLs.
+- Contents placed within `<textarea>` in the RML source now decode RML first, e.g. `&amp;` is turned into a literal `&`.
+- Removed the `SDLrenderer`, as announced in the previous version. Consider moving to the `SDL GPU` renderer together with SDL 3, which is still fully supported.
 
 ## RmlUi 6.3
 
@@ -1103,6 +1222,23 @@ The font engine interface has been reworked to encompass new features, to simpli
 
 - Removed the `<datagrid>` and `<dataselect>` elements, related utilities, and associated tutorials. Users are encouraged to replace this functionality by [tables](https://mikke89.github.io/RmlUiDoc/pages/rcss/tables.html), [select boxes](https://mikke89.github.io/RmlUiDoc/pages/rml/forms.html#select), and [data bindings](https://mikke89.github.io/RmlUiDoc/pages/data_bindings.html).
 
+## Changelog archive
+
+<details>
+<summary>Changelog archive (RmlUi 2.0 - RmlUi 5.1)</summary>
+
+* [RmlUi 5.1](#rmlui-51)
+* [RmlUi 5.0](#rmlui-50)
+* [RmlUi 4.4](#rmlui-44)
+* [RmlUi 4.3](#rmlui-43)
+* [RmlUi 4.2](#rmlui-42)
+* [RmlUi 4.1](#rmlui-41)
+* [RmlUi 4.0](#rmlui-40)
+* [RmlUi 3.3](#rmlui-33)
+* [RmlUi 3.2](#rmlui-32)
+* [RmlUi 3.1](#rmlui-31)
+* [RmlUi 3.0](#rmlui-30)
+* [RmlUi 2.0](#rmlui-20)
 
 ## RmlUi 5.1
 
@@ -2586,3 +2722,5 @@ virtual double GetElapsedTime();
 - The `font-size` property no longer accepts a unit-less `<number>`, instead add the `px` unit for equivalent behavior. The new behavior is consistent with CSS.
 - The old functionality for setting and drawing mouse cursors has been replaced by a new function call to the system interface, thereby allowing the user to set the system cursor.
 - Python support has been removed.
+
+</details>

@@ -34,6 +34,86 @@ lua_Integer luaL_len(lua_State* L, int i)
 		luaL_error(L, "object length is not an integer");
 	return res;
 }
+
+	#ifdef RMLUI_LUA_51_COMPAT
+void luaL_setfuncs(lua_State* L, const luaL_Reg* l, int nup)
+{
+	luaL_checkstack(L, nup + 1, "too many upvalues");
+	for (; l->name != nullptr; l++)
+	{
+		for (int i = 0; i < nup; i++)
+			lua_pushvalue(L, -nup);
+		lua_pushcclosure(L, l->func, nup);
+		lua_setfield(L, -(nup + 2), l->name);
+	}
+	lua_pop(L, nup);
+}
+
+void* luaL_testudata(lua_State* L, int i, const char* tname)
+{
+	void* p = lua_touserdata(L, i);
+	luaL_checkstack(L, 2, "not enough stack slots");
+	if (p == nullptr || !lua_getmetatable(L, i))
+		return nullptr;
+	luaL_getmetatable(L, tname);
+	if (!lua_rawequal(L, -1, -2))
+		p = nullptr;
+	lua_pop(L, 2);
+	return p;
+}
+
+void luaL_traceback(lua_State* L, lua_State* L1, const char* msg, int level)
+{
+	// As in Lua 5.1's debug.traceback, deep stacks only show their first and last levels. Otherwise, runaway recursion
+	// would build a huge message.
+	const int levels_first = 12;
+	const int levels_last = 10;
+	bool first_part = true;
+	lua_Debug ar;
+	int top = lua_gettop(L);
+	if (msg)
+		lua_pushfstring(L, "%s\n", msg);
+	lua_pushliteral(L, "stack traceback:");
+	while (lua_getstack(L1, level++, &ar))
+	{
+		if (first_part && level > levels_first)
+		{
+			if (!lua_getstack(L1, level + levels_last, &ar))
+				level--; // Few enough levels remain to show them all.
+			else
+			{
+				lua_pushliteral(L, "\n\t...");
+				while (lua_getstack(L1, level + levels_last, &ar))
+					level++;
+			}
+			first_part = false;
+			continue;
+		}
+		lua_getinfo(L1, "Sln", &ar);
+		lua_pushfstring(L, "\n\t%s:", ar.short_src);
+		if (ar.currentline > 0)
+			lua_pushfstring(L, "%d:", ar.currentline);
+		if (*ar.namewhat != '\0')
+			lua_pushfstring(L, " in function '%s'", ar.name);
+		else if (*ar.what == 'm')
+			lua_pushliteral(L, " in main chunk");
+		else if (*ar.what == 'C' || *ar.what == 't') // C function or tail call
+			lua_pushliteral(L, " ?");
+		else
+			lua_pushfstring(L, " in function <%s:%d>", ar.short_src, ar.linedefined);
+		lua_concat(L, lua_gettop(L) - top);
+	}
+	lua_concat(L, lua_gettop(L) - top);
+}
+
+lua_Integer lua_tointegerx(lua_State* L, int i, int* isnum)
+{
+	lua_Integer n = lua_tointeger(L, i);
+	if (isnum != nullptr)
+		*isnum = (n != 0 || lua_isnumber(L, i));
+	return n;
+}
+	#endif
 #endif
 
 void PushVariant(lua_State* L, const Variant* var)

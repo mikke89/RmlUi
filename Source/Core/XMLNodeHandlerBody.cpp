@@ -13,10 +13,12 @@ XMLNodeHandlerBody::~XMLNodeHandlerBody() {}
 Element* XMLNodeHandlerBody::ElementStart(XMLParser* parser, const String& /*name*/, const XMLAttributes& attributes)
 {
 	Element* element = parser->GetParseFrame()->element;
+	if (!element)
+		return nullptr;
 
 	// Apply any attributes to the document, but only if the current element is the root of the current document,
 	// which should only hold for body elements, but not for inline injected templates.
-	ElementDocument* document = parser->GetParseFrame()->element->GetOwnerDocument();
+	ElementDocument* document = element->GetOwnerDocument();
 	if (document && document == element)
 	{
 		for (auto& pair : attributes)
@@ -52,7 +54,10 @@ bool XMLNodeHandlerBody::ElementEnd(XMLParser* /*parser*/, const String& /*name*
 
 bool XMLNodeHandlerBody::ElementData(XMLParser* parser, const String& data, XMLDataType /*type*/)
 {
-	return Factory::InstanceElementText(parser->GetParseFrame()->element, data);
+	Element* parent = parser->GetParseFrame()->element;
+	if (!parent)
+		return false;
+	return Factory::InstanceElementText(parent, data);
 }
 
 } // namespace Rml

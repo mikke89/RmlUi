@@ -117,7 +117,7 @@ Element::~Element()
 	num_non_dom_children = 0;
 }
 
-void Element::Update(float dp_ratio, Vector2f vp_dimensions)
+void Element::Update(float dp_ratio, Vector2f vp_dimensions, bool force_descendants)
 {
 #ifdef RMLUI_TRACY_PROFILING
 	auto name = GetAddress(false, false);
@@ -145,8 +145,11 @@ void Element::Update(float dp_ratio, Vector2f vp_dimensions)
 
 	meta->effects.InstanceEffects();
 
-	for (size_t i = 0; i < children.size(); i++)
-		children[i]->Update(dp_ratio, vp_dimensions);
+	if (force_descendants || visible || meta->computed_values.display() != Style::Display::None)
+	{
+		for (size_t i = 0; i < children.size(); i++)
+			children[i]->Update(dp_ratio, vp_dimensions, force_descendants);
+	}
 
 	if (!animations.empty() && IsVisible(true))
 	{
@@ -248,9 +251,7 @@ ElementPtr Element::Clone() const
 
 		clone->GetStyle()->SetClassNames(GetStyle()->GetClassNames());
 
-		String inner_rml;
-		GetInnerRML(inner_rml);
-
+		const String inner_rml = GetInnerRML();
 		clone->SetInnerRML(inner_rml);
 	}
 
@@ -328,28 +329,21 @@ void Element::SetOffset(Vector2f offset, Element* _offset_parent, bool _offset_f
 {
 	_offset_fixed |= GetPosition() == Style::Position::Fixed;
 
-	// If our offset has definitely changed, or any of our parenting has, then these are set and
-	// updated based on our left / right / top / bottom properties.
 	if (relative_offset_base != offset || offset_parent != _offset_parent || offset_fixed != _offset_fixed)
 	{
+		// If our offset has definitely changed, or any of our parenting has, then these are set and updated based on
+		// our left / right / top / bottom properties.
 		relative_offset_base = offset;
 		offset_fixed = _offset_fixed;
 		offset_parent = _offset_parent;
 		UpdateOffset();
 		DirtyAbsoluteOffset();
 	}
-
-	// Otherwise, our offset is updated in case left / right / top / bottom will have an impact on
-	// our final position, and our children are dirtied if they do.
 	else
 	{
-		const Vector2f old_base = relative_offset_base;
-		const Vector2f old_position = relative_offset_position;
-
-		UpdateOffset();
-
-		if (old_base != relative_offset_base || old_position != relative_offset_position)
-			DirtyAbsoluteOffset();
+		// Otherwise, our offset is updated in case left / right / top / bottom will have an impact on our final
+		// position, and our children are dirtied if they do.
+		RefreshOffset();
 	}
 }
 
@@ -1151,18 +1145,18 @@ int Element::GetNumChildren(bool include_non_dom_elements) const
 	return (int)children.size() - (include_non_dom_elements ? 0 : num_non_dom_children);
 }
 
-void Element::GetInnerRML(String& content) const
+void Element::GetInnerRML(String& content, const GetRMLConfig& config) const
 {
 	for (int i = 0; i < GetNumChildren(); i++)
 	{
-		children[i]->GetRML(content);
+		children[i]->GetRML(content, config);
 	}
 }
 
 String Element::GetInnerRML() const
 {
 	String result;
-	GetInnerRML(result);
+	GetInnerRML(result, {});
 	return result;
 }
 
@@ -2049,7 +2043,7 @@ const Style::ComputedValues& Element::GetComputedValues() const
 	return meta->computed_values;
 }
 
-void Element::GetRML(String& content)
+void Element::GetRML(String& content, const GetRMLConfig& config)
 {
 	// First we start the open tag, add the attributes then close the open tag.
 	// Then comes the children in order, then we add our close tag.
@@ -2061,6 +2055,12 @@ void Element::GetRML(String& content)
 		const String& name = pair.first;
 		if (name == "style")
 			continue;
+		if (name == "class")
+			continue;
+		if (config.skip_templates && name == "template")
+			continue;
+		if (config.skip_data_bindings && StringUtilities::StartsWith(name, "data-"))
+			continue;
 
 		const Variant& variant = pair.second;
 		String value;
@@ -2069,8 +2069,8 @@ void Element::GetRML(String& content)
 			content += ' ';
 			content += name;
 			content += "=\"";
-			content += value;
-			content += "\"";
+			content += StringUtilities::EncodeRml(value);
+			content += '\"';
 		}
 	}
 
@@ -2106,12 +2106,20 @@ void Element::GetRML(String& content)
 	if (!local_properties.Empty())
 		content.back() = '\"';
 
-	if (HasChildNodes())
+	const String class_names = GetStyle()->GetClassNames();
+	if (!class_names.empty())
+	{
+		content += " class=\"";
+		content += class_names;
+		content += '\"';
+	}
+
+	String inner_rml;
+	GetInnerRML(inner_rml, config);
+	if (!inner_rml.empty())
 	{
 		content += ">";
-
-		GetInnerRML(content);
-
+		content += inner_rml;
 		content += "</";
 		content += tag;
 		content += ">";
@@ -2120,6 +2128,37 @@ void Element::GetRML(String& content)
 	{
 		content += " />";
 	}
+
+	auto LineBreakAffectsLayout = [this]() {
+		// Best-effort heuristic.
+		switch (meta->computed_values.display())
+		{
+		case Style::Display::Block:
+		case Style::Display::FlowRoot:
+		case Style::Display::Flex:
+		case Style::Display::Table:
+		case Style::Display::TableRow:
+		case Style::Display::TableRowGroup:
+		case Style::Display::TableColumn:
+		case Style::Display::TableColumnGroup:
+		case Style::Display::TableCell: break;
+		default: return true;
+		}
+		if (parent)
+		{
+			switch (parent->meta->computed_values.white_space())
+			{
+			case Style::WhiteSpace::Pre:
+			case Style::WhiteSpace::Prewrap:
+			case Style::WhiteSpace::Preline: return true;
+			default: break;
+			}
+		}
+		return false;
+	};
+
+	if (config.pretty_rml && !LineBreakAffectsLayout())
+		content += '\n';
 }
 
 void Element::SetOwnerDocument(ElementDocument* document, bool force_set)
@@ -3058,6 +3097,17 @@ void Element::OnStyleSheetChangeRecursive()
 	const int num_children = GetNumChildren(true);
 	for (int i = 0; i < num_children; ++i)
 		GetChild(i)->OnStyleSheetChangeRecursive();
+}
+
+void Element::RefreshOffset()
+{
+	const Vector2f old_base = relative_offset_base;
+	const Vector2f old_position = relative_offset_position;
+
+	UpdateOffset();
+
+	if (old_base != relative_offset_base || old_position != relative_offset_position)
+		DirtyAbsoluteOffset();
 }
 
 void Element::OnDpRatioChangeRecursive()

@@ -327,6 +327,7 @@ target_sources(rmlui_core PRIVATE
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/StyleSheetTypes.h"
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/StyleTypes.h"
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/SystemInterface.h"
+	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/SystemInterfaceProxy.h"
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/TextInputContext.h"
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/TextInputHandler.h"
 	"${PROJECT_SOURCE_DIR}/Include/RmlUi/Core/TextShapingContext.h"
