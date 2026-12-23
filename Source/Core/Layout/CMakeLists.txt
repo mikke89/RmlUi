@@ -23,6 +23,7 @@ target_sources(rmlui_core PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}/InlineTypes.h"
 	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutBox.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutBox.h"
+	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutConstants.h"
 	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutDetails.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutDetails.h"
 	"${CMAKE_CURRENT_SOURCE_DIR}/LayoutEngine.cpp"

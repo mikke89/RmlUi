@@ -5,6 +5,7 @@
 #include "../../../Include/RmlUi/Core/Profiling.h"
 #include "FlexFormattingContext.h"
 #include "FormattingContext.h"
+#include "LayoutConstants.h"
 #include "LayoutDetails.h"
 #include <algorithm>
 #include <cmath>
@@ -150,7 +151,7 @@ bool ContainerBox::CatchOverflow(const Vector2f visible_overflow_size, const Vec
 
 	// @performance If we have auto-height sizing and the horizontal scrollbar is enabled, then we can in principle
 	// simply add the scrollbar size to the height instead of formatting the element all over again.
-	if (overflow_x == Style::Overflow::Auto && overflow_content_size.x > available_space.x + 0.5f)
+	if (overflow_x == Style::Overflow::Auto && overflow_content_size.x > available_space.x + layout_overflow_tolerance)
 	{
 		if (element_scroll->GetScrollbarSize(ElementScroll::HORIZONTAL) == 0.f)
 		{
@@ -162,7 +163,7 @@ bool ContainerBox::CatchOverflow(const Vector2f visible_overflow_size, const Vec
 	}
 
 	// If we're auto-scrolling and our height is fixed, we have to check if this box has exceeded our client height.
-	if (overflow_y == Style::Overflow::Auto && overflow_content_size.y > available_space.y + 0.5f)
+	if (overflow_y == Style::Overflow::Auto && overflow_content_size.y > available_space.y + layout_overflow_tolerance)
 	{
 		if (element_scroll->GetScrollbarSize(ElementScroll::VERTICAL) == 0.f)
 		{

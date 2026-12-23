@@ -26,6 +26,7 @@
 #include "ElementStyle.h"
 #include "EventDispatcher.h"
 #include "EventSpecification.h"
+#include "Layout/LayoutConstants.h"
 #include "Layout/LayoutEngine.h"
 #include "PluginRegistry.h"
 #include "Pool.h"
@@ -1995,10 +1996,10 @@ Element* Element::GetClosestScrollableContainer(Vector2f scroll_delta)
 
 	const Overflow overflow_x = meta->computed_values.overflow_x();
 	const Overflow overflow_y = meta->computed_values.overflow_y();
-	const bool scrollable_x =
-		(scroll_delta.x != 0.f && (overflow_x == Overflow::Auto || overflow_x == Overflow::Scroll) && GetScrollWidth() > GetClientWidth());
-	const bool scrollable_y =
-		(scroll_delta.y != 0.f && (overflow_y == Overflow::Auto || overflow_y == Overflow::Scroll) && GetScrollHeight() > GetClientHeight());
+	const bool scrollable_x = (scroll_delta.x != 0.f && (overflow_x == Overflow::Auto || overflow_x == Overflow::Scroll) &&
+		GetScrollWidth() > GetClientWidth() + layout_overflow_tolerance);
+	const bool scrollable_y = (scroll_delta.y != 0.f && (overflow_y == Overflow::Auto || overflow_y == Overflow::Scroll) &&
+		GetScrollHeight() > GetClientHeight() + layout_overflow_tolerance);
 
 	if (scrollable_x || scrollable_y || meta->computed_values.overscroll_behavior() == OverscrollBehavior::Contain)
 		return this;

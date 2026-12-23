@@ -410,6 +410,48 @@ TEST_CASE("Element.GetClosestScrollableContainer")
 	TestsShell::ShutdownShell();
 }
 
+TEST_CASE("Element.GetClosestScrollableContainer.SubpixelOverflow")
+{
+	Context* context = TestsShell::GetContext();
+	REQUIRE(context);
+
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<style>
+		body { left: 0; top: 0; width: 200px; height: 200px; }
+		div { display: block; }
+		#container { width: 100px; height: 100px; overflow: auto; }
+	</style>
+</head>
+<body><div id="container"><div id="content"/></div></body>
+</rml>)");
+	REQUIRE(document);
+	document->Show();
+
+	Element* container = document->GetElementById("container");
+	Element* content = document->GetElementById("content");
+	REQUIRE(container);
+	REQUIRE(content);
+
+	context->ProcessMouseMove(50, 50, 0);
+
+	// There is no scrollbar for such a small overflow, thus the mouse wheel should not be consumed.
+	content->SetProperty("height", "100.3px");
+	TestsShell::RenderLoop();
+	CHECK(container->GetScrollHeight() > container->GetClientHeight());
+	CHECK(content->GetClosestScrollableContainer() == nullptr);
+	CHECK(context->ProcessMouseWheel({0.f, 1.f}, 0) == true);
+
+	content->SetProperty("height", "110px");
+	TestsShell::RenderLoop();
+	CHECK(content->GetClosestScrollableContainer() == container);
+	CHECK(context->ProcessMouseWheel({0.f, 1.f}, 0) == false);
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
 TEST_CASE("Element.ScrollIntoView")
 {
 	Context* context = TestsShell::GetContext();

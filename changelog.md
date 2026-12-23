@@ -55,6 +55,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 
 - Let mouse wheel find the nearest scroll container based on the scroll direction. #990 (thanks @akn966)
   - Select scroll containers only on non-zero wheel axes so orthogonal children no longer block a scrollable ancestor.
+- Fix mouse wheel being consumed by elements without any visible scrollbars, due to sub-pixel overflow from rounding errors.
 
 ### Styles and layout
 
