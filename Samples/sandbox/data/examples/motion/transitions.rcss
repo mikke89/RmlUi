@@ -1,0 +1,80 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  color: #dde;
+  background: #15171f;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+}
+
+.scene {
+  position: relative;
+  height: 250dp;
+  max-width: 400dp;
+  overflow: hidden;
+  clip: always;
+  border: 1dp #445;
+  decorator: vertical-gradient(#1b2040 #343a6b);
+}
+.alien {
+  position: absolute;
+  top: -50dp;
+  left: 50%;
+  margin-left: -32dp;
+  opacity: 0;
+  /* Each property can have its own duration, delay, and tweening function. */
+  transition: top left 0.6s back-out, opacity 0.4s, image-color 0.4s 0.3s quadratic-out;
+}
+.scene:hover .alien {
+  top: 50dp;
+  opacity: 1;
+  image-color: #f61;
+}
+.scene:hover .a { left: 30%; top: 75dp; }
+.scene:hover .c { left: 70%; top: 75dp; }
+
+.ray {
+  position: absolute;
+  left: 50%;
+  top: -130dp;
+  width: 40dp;
+  height: 200dp;
+  margin-left: -20dp;
+  opacity: 0;
+  decorator: vertical-gradient(#daf0 #fef6);
+  transition: top 0.4s back-out, opacity 0.4s cubic-in;
+}
+.scene:hover .ray {
+  top: 0;
+  opacity: 1;
+}
+/* Placed at the end of the ray, so that it moves together with it. */
+.defender {
+  position: absolute;
+  left: -44dp;
+  top: 150dp;
+  opacity: 1;
+  transition: image-color 0.3s quadratic-out;
+}
+.scene:hover .defender {
+  image-color: #acf;
+}
+
+.menu div {
+  width: 160dp;
+  padding: 8dp 15dp;
+  margin-bottom: 6dp;
+  background: #262a38;
+  border-left: 3dp #456;
+  transition: padding-left background-color border-left-color 0.25s cubic-out;
+}
+.menu div:hover {
+  padding-left: 35dp;
+  background: #37425f;
+  border-left-color: #fb4;
+}

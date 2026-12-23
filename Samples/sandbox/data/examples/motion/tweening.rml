@@ -1,0 +1,14 @@
+<p>Tweening functions control the speed of animations and transitions over time. Here, using their <em>-out</em>
+variants. Replace them with <em>-in</em> or <em>-in-out</em> to compare.</p>
+
+<div class="track"><span>linear</span><div class="dot linear"/></div>
+<div class="track"><span>sine</span><div class="dot sine"/></div>
+<div class="track"><span>quadratic</span><div class="dot quadratic"/></div>
+<div class="track"><span>cubic</span><div class="dot cubic"/></div>
+<div class="track"><span>quartic</span><div class="dot quartic"/></div>
+<div class="track"><span>quintic</span><div class="dot quintic"/></div>
+<div class="track"><span>exponential</span><div class="dot exponential"/></div>
+<div class="track"><span>circular</span><div class="dot circular"/></div>
+<div class="track"><span>back</span><div class="dot back"/></div>
+<div class="track"><span>elastic</span><div class="dot elastic"/></div>
+<div class="track"><span>bounce</span><div class="dot bounce"/></div>

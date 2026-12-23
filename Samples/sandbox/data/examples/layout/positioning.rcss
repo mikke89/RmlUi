@@ -1,0 +1,90 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #333;
+  background: #fff;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+}
+
+.stage {
+  /* Make this the containing block of absolute descendants. */
+  position: relative;
+  padding: 10dp;
+  background: #eef1f5;
+  border: 1dp #ccd3dc;
+}
+.box {
+  width: 100dp;
+  padding: 8dp;
+  margin: 4dp 0;
+  background: #bcd;
+}
+.relative {
+  position: relative;
+  left: 40dp;
+  top: 5dp;
+  background: #fc8;
+}
+.corner {
+  position: absolute;
+  right: 10dp;
+  bottom: 10dp;
+  padding: 8dp 15dp;
+  color: #fff;
+  background: #c45;
+}
+
+.icons {
+  display: flex;
+  gap: 25dp;
+}
+.icon {
+  position: relative;
+  padding: 12dp 18dp;
+  color: #fff;
+  background: #357;
+  border-radius: 6dp;
+}
+.badge {
+  position: absolute;
+  top: -8dp;
+  right: -8dp;
+  min-width: 22dp;
+  line-height: 22dp;
+  font-size: 13dp;
+  text-align: center;
+  background: #d33;
+  border-radius: 11dp;
+}
+
+.cards {
+  position: relative;
+  height: 130dp;
+}
+.card {
+  position: absolute;
+  top: 15dp;
+  width: 80dp;
+  height: 100dp;
+  padding: 8dp;
+  box-sizing: border-box;
+  font-size: 20dp;
+  color: #fff;
+  border: 2dp #fff;
+  border-radius: 8dp;
+  transition: top 0.15s cubic-out;
+}
+.card:hover {
+  z-index: 1;
+  top: 5dp;
+}
+.a { left: 0dp; background: #385; }
+.b { left: 45dp; background: #38a; }
+.c { left: 90dp; background: #83a; }
+.d { left: 135dp; background: #a53; }

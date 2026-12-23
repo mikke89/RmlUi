@@ -170,7 +170,7 @@ function(set_common_target_options target)
 			set(abs_dir "${CMAKE_CURRENT_SOURCE_DIR}/${source_relative_dir}")
 			file(RELATIVE_PATH root_relative_dir "${PROJECT_SOURCE_DIR}" "${abs_dir}")
 			target_link_libraries(${target} PRIVATE "--preload-file ${abs_dir}/@/${root_relative_dir}/")
-			file(GLOB sample_data_files "${abs_dir}/*")
+			file(GLOB_RECURSE sample_data_files "${abs_dir}/*")
 			list(APPEND asset_files "${sample_data_files}")
 		endforeach()
 

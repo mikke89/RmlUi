@@ -1,0 +1,83 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #456;
+  background: #eceff1;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 20dp 0 12dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18dp;
+}
+.shape {
+  width: 70dp;
+  height: 70dp;
+  line-height: 70dp;
+  text-align: center;
+  background: #fff;
+}
+
+/* border: <width> <color>, borders are always solid. */
+.thin { border: 1dp #48b; }
+.thick { border: 5dp #48b; }
+.sides { border-left: 8dp #e66; border-right: 8dp #e66; }
+.bottom { border-bottom: 5dp #4a7; }
+.inset { border-width: 5dp; border-color: #fff #9ab #9ab #fff; background: #cfd8dc; }
+.translucent { border: 10dp #48b6; }
+
+.rounded { border: 4dp #48b; border-radius: 16dp; }
+.circle { border: 4dp #48b; border-radius: 39dp; }
+.leaf { border: 4dp #4a7; border-radius: 40dp 0; }
+.rainbow {
+  border-width: 12dp 6dp;
+  border-color: #e66 #6ae #fc5 #6c8;
+  border-radius: 20dp;
+}
+.arc {
+  width: 40dp;
+  height: 40dp;
+  border-width: 20dp;
+  border-color: #e94 #e94 #fd8 #fd8;
+  border-radius: 0 40dp;
+}
+
+/* Borders meet at an angle, so an element without any size makes triangles. */
+.arrow { width: 0; height: 0; border: 20dp transparent; }
+.arrow.up { border-bottom-color: #e94; }
+.arrow.down { border-top-color: #48b; }
+.bubble {
+  position: relative;
+  padding: 10dp 18dp;
+  color: #fff;
+  background: #4a7;
+  border-radius: 8dp;
+}
+.bubble .tail {
+  position: absolute;
+  left: 20dp;
+  top: 100%;
+  width: 0;
+  height: 0;
+  border: 10dp transparent;
+  border-top-color: #4a7;
+}
+
+/* Keep it narrow, so that the inline element always wraps. */
+p {
+  max-width: 330dp;
+  line-height: 2.2;
+}
+.inline {
+  padding: 4dp 6dp;
+  background: #fff;
+  border: 2dp #e94;
+  border-radius: 8dp;
+}

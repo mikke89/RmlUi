@@ -1,0 +1,22 @@
+<h2>Relative and absolute</h2>
+<div class="stage">
+  <div class="box">static</div>
+  <div class="box relative">relative</div>
+  <div class="box">static</div>
+  <div class="corner">absolute</div>
+</div>
+
+<h2>Badges</h2>
+<div class="icons">
+  <div class="icon">Mail<span class="badge">3</span></div>
+  <div class="icon">Quests<span class="badge">12</span></div>
+  <div class="icon">Friends</div>
+</div>
+
+<h2>Stacking with z-index, hover the cards</h2>
+<div class="cards">
+  <div class="card a">1</div>
+  <div class="card b">2</div>
+  <div class="card c">3</div>
+  <div class="card d">4</div>
+</div>

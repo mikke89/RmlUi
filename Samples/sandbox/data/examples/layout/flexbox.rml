@@ -1,0 +1,51 @@
+<h2>Columns</h2>
+<div class="columns">
+  <div>
+    <h3>First column</h3>
+    <p>Etiam libero lorem.</p>
+  </div>
+  <div>
+    <h3>Second column</h3>
+    <p>Ut volutpat, odio et facilisis molestie, lacus elit euismod enim.</p>
+  </div>
+  <div class="wide">
+    <h3>Third column</h3>
+    <p>Lorem ipsum dolor sit amet.</p>
+  </div>
+</div>
+
+<h2>justify-content</h2>
+<div class="row"><span>flex-start</span>
+  <div class="lane flex-start"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+<div class="row"><span>center</span>
+  <div class="lane center"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+<div class="row"><span>flex-end</span>
+  <div class="lane flex-end"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+<div class="row"><span>space-between</span>
+  <div class="lane space-between"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+<div class="row"><span>space-around</span>
+  <div class="lane space-around"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+<div class="row"><span>space-evenly</span>
+  <div class="lane space-evenly"><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/><img src="/assets/alien_small.tga"/></div>
+</div>
+
+<h2>flex: <em>default</em> (0 1 auto)</h2>
+<div class="row"><span>wrap</span><div class="lane text wrap"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+<div class="row"><span>nowrap</span><div class="lane text"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+
+<h2>flex: none (0 0 auto)</h2>
+<div class="row"><span>wrap</span><div class="lane text none wrap"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+<div class="row"><span>nowrap</span><div class="lane text none"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+
+<h2>flex: auto (1 1 auto)</h2>
+<div class="row"><span>wrap</span><div class="lane text auto wrap"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+<div class="row"><span>nowrap</span><div class="lane text auto"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+
+<h2>flex: 1 (1 1 0)</h2>
+<div class="row"><span>wrap</span><div class="lane text number wrap"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>
+<div class="row"><span>nowrap</span><div class="lane text number"><div>Hello</div><div>big world!</div><div>LOOOOOOOOOOOOONG</div></div></div>

@@ -1,0 +1,26 @@
+<div class="banner">
+  <div class="eyebrow">SECTOR 7-G</div>
+  <h1>Resupply rendezvous in progress</h1>
+  <p>Convoy ETA two hours. Shields nominal.</p>
+</div>
+
+<div class="surface">
+  <h2>Hold position until the convoy arrives</h2>
+  <p>Enter <em>dark</em> or <em>high-contrast</em> as the active theme to replace the variables. Then,
+  try to change the accent color or radius.</p>
+  <button>Continue mission</button>
+  <button class="ghost">View briefing</button>
+</div>
+
+<div class="surface">
+  <div class="alert info">Convoy ETA 14:00.</div>
+  <div class="alert success">Sector clear.</div>
+  <div class="alert warning">Ion storm in sector 8.</div>
+  <div class="alert danger">Relay 4 intermittent.</div>
+</div>
+
+<div class="stats">
+  <div class="surface"><div class="eyebrow">ENERGY</div><div class="value">87%</div></div>
+  <div class="surface"><div class="eyebrow">SHIELDS</div><div class="value">100%</div></div>
+  <div class="surface"><div class="eyebrow">CREW</div><div class="value">42</div></div>
+</div>

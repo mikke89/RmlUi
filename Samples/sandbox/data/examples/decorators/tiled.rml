@@ -1,0 +1,25 @@
+<h2>Tiled-horizontal</h2>
+<p>Three images side by side. The edges keep their size, while the center is stretched.</p>
+<div class="row">
+  <img sprite="radio"/><div class="radio-wide"/>
+  <img sprite="checkbox"/><div class="checkbox-wide"/>
+</div>
+<div class="row">
+  <div class="field">Text field</div>
+  <div class="field">The right side is mirrored</div>
+</div>
+<div class="title-bar">Title bar</div>
+
+<h2>Tiled-vertical</h2>
+<p>The same in the other direction, commonly used for scrollbars.</p>
+<div class="row">
+  <img sprite="radio"/><div class="radio-tall"/>
+  <img sprite="checkbox"/><div class="checkbox-tall"/>
+  <img sprite="help"/><div class="help-tall"/>
+</div>
+
+<h2>Tiled-box</h2>
+<p>Nine images in a grid. Drag the corner to resize the window, its corners and edges keep their size.</p>
+<div class="stage">
+  <div class="window"><span>Resize me</span><handle size_target="#parent"/></div>
+</div>

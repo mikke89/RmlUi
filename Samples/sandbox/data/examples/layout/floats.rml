@@ -1,0 +1,19 @@
+<div class="content">
+  <h2>The invaders</h2>
+  <img class="left" src="/assets/high_scores_alien_1.tga"/>
+  <p>Floated elements are moved to one side of their container, and the following text wraps around
+  them. The text returns to its full width once it has passed the bottom of the image.</p>
+  <div class="note right">Floats can contain any elements, such as this note.</div>
+  <p>Multiple floats can be placed next to each other. They stack horizontally if there is enough
+  space, and otherwise move further down. Resize the panels to see how the text and the floats
+  adjust to the available space.</p>
+
+  <div class="footer">The clear property moves an element below any preceding floats.</div>
+
+  <div class="gallery">
+    <img src="/assets/high_scores_alien_1.tga"/>
+    <img src="/assets/high_scores_alien_2.tga"/>
+    <img src="/assets/high_scores_alien_3.tga"/>
+    <p>This container uses <em>display: flow-root</em> to grow around its floats.</p>
+  </div>
+</div>

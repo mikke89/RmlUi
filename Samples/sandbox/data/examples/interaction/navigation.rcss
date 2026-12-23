@@ -1,0 +1,56 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  line-height: 1.5;
+  color: #ddd;
+  background: #1f2430;
+  padding: 25dp;
+}
+em {
+  color: #fc6;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12dp;
+  width: 372dp;
+  margin: 20dp 0;
+}
+.bar {
+  display: flex;
+  gap: 12dp;
+}
+button {
+  width: 84dp;
+  height: 60dp;
+  line-height: 56dp;
+  box-sizing: border-box;
+  text-align: center;
+  background: #333b4d;
+  border: 2dp #4a556e;
+  border-radius: 6dp;
+  /* Allow the button to be focused, and navigated from in all directions. */
+  tab-index: auto;
+  nav: auto;
+}
+.bar button {
+  height: 40dp;
+  line-height: 36dp;
+}
+button:hover {
+  background: #3f4a61;
+}
+button:focus {
+  background: #46557a;
+}
+/* Only applies when focused using the keyboard. */
+button:focus-visible {
+  border-color: #fc6;
+}
+button:active {
+  color: #222;
+  background: #fc6;
+}
+.hidden {
+  visibility: hidden;
+}

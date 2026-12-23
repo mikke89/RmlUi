@@ -1,0 +1,40 @@
+body {
+  font-family: LatoLatin;
+  font-size: 14dp;
+  color: #99a;
+  background: #20222b;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  padding-bottom: 4dp;
+  margin: 18dp 0 10dp;
+  border-bottom: 1dp #3a3d4a;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10dp 40dp;
+  font-size: 32dp;
+  color: #e55;
+}
+
+/* glow(<outline width> <blur width> <offset x> <offset y> <color>) */
+.glow { font-effect: glow(3dp #ed5); }
+.glow-soft { font-effect: glow(2dp 7dp #ed5); }
+.glow-shadow { color: #ed5; font-effect: glow(2dp 4dp 2dp 3dp #000); }
+
+.outline { font-effect: outline(2dp #fff); }
+.outline-thick { font-effect: outline(4dp #247); }
+
+.shadow { font-effect: shadow(2dp 2dp #000); }
+.shadow-offset { font-effect: shadow(5dp -5dp #655); }
+
+/* Hide the text itself to only show the blurred effect. */
+.blur { color: transparent; font-effect: blur(2dp #ed5); }
+.blur-wide { color: transparent; font-effect: blur(8dp #ed5); }
+
+.neon {
+  color: #fff;
+  font-effect: glow(1dp 3dp #f5c), glow(4dp 14dp #a2f);
+}

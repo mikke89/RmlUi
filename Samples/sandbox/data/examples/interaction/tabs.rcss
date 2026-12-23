@@ -1,0 +1,64 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  line-height: 1.4;
+  color: #333;
+  background: #dfe5ec;
+  padding: 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-bottom: 8dp;
+}
+
+/* The tabs and panels elements are created by the tab set, to contain each tab and panel element. */
+tabset {
+  display: block;
+  margin-bottom: 30dp;
+}
+tabset tabs {
+  display: flex;
+  gap: 4dp;
+}
+tab {
+  padding: 8dp 18dp;
+  color: #567;
+  background: #c8d2dd;
+  border-radius: 6dp 6dp 0 0;
+  cursor: pointer;
+  tab-index: auto;
+}
+tab:hover {
+  background: #d5dde6;
+}
+tab:selected {
+  color: #222;
+  background: #fff;
+}
+panels {
+  display: block;
+  padding: 20dp;
+  background: #fff;
+  border-radius: 0 6dp 6dp 6dp;
+}
+panel {
+  display: block;
+  min-height: 60dp;
+}
+
+.vertical {
+  display: flex;
+}
+.vertical tabs {
+  flex: none;
+  flex-direction: column;
+  width: 120dp;
+}
+.vertical tab {
+  border-radius: 6dp 0 0 6dp;
+}
+.vertical panels {
+  flex: 1;
+}

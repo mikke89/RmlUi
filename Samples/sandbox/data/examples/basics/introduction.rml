@@ -1,0 +1,12 @@
+<h1>Hello, RmlUi!</h1>
+<p>RmlUi is a C++ user interface library based on the <em>HTML</em> and <em>CSS</em> standards.
+Documents are written in <strong>RML</strong>, and styled with <strong>RCSS</strong>.</p>
+
+<p class="note">The document updates as you edit its sources.
+Press <kbd>F8</kbd> to inspect it with the debugger.</p>
+
+<div class="aliens">
+  <img src="/assets/high_scores_alien_1.tga"/>
+  <img src="/assets/high_scores_alien_2.tga"/>
+  <img src="/assets/high_scores_alien_3.tga"/>
+</div>

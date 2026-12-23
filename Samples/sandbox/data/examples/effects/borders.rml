@@ -1,0 +1,29 @@
+<h2>Borders</h2>
+<div class="row">
+  <div class="shape thin">1dp</div>
+  <div class="shape thick">5dp</div>
+  <div class="shape sides">sides</div>
+  <div class="shape bottom">bottom</div>
+  <div class="shape inset">colors</div>
+  <div class="shape translucent">alpha</div>
+</div>
+
+<h2>Border radius</h2>
+<div class="row">
+  <div class="shape rounded">16dp</div>
+  <div class="shape circle">39dp</div>
+  <div class="shape leaf">corners</div>
+  <div class="shape rainbow"/>
+  <div class="shape arc"/>
+</div>
+
+<h2>Shapes made from borders</h2>
+<div class="row">
+  <div class="arrow up"/>
+  <div class="arrow down"/>
+  <div class="bubble">A speech bubble<div class="tail"/></div>
+</div>
+
+<h2>Inline borders</h2>
+<p>Borders on inline elements <span class="inline">wrap together with the text, so that the border is split
+across each of the lines</span> that the element covers.</p>

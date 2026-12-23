@@ -1,0 +1,44 @@
+body {
+  font-family: LatoLatin;
+  font-size: 18dp;
+  color: #333;
+  background: #f4f1ea;
+  padding: 30dp 40dp;
+}
+h1 {
+  font-size: 2em;
+  font-weight: bold;
+  color: #b33;
+  margin-bottom: 0.5em;
+}
+p {
+  margin: 1em 0;
+  line-height: 1.5em;
+}
+em {
+  color: #369;
+}
+.note {
+  padding: 10dp 15dp;
+  border-left: 5dp #b33;
+  background: #fff;
+}
+kbd {
+  padding: 0 5dp;
+  border: 1dp #aaa;
+  border-radius: 3dp;
+  background: #eee;
+}
+.aliens {
+  margin-top: 30dp;
+  text-align: center;
+}
+.aliens img {
+  margin: 0 15dp;
+  image-color: #e65;
+  transition: image-color transform 0.3s cubic-out;
+}
+.aliens img:hover {
+  image-color: #69c;
+  transform: scale(1.3);
+}

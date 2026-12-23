@@ -43,6 +43,8 @@ Reproducing an issue in the sandbox may be helpful to aid others reproduce the s
 
 The working directory can be set to resolve root-relative URLs. The active themes and DP-ratio will be applied directly from the serialized document, but can also be overridden in the sandbox. All fields and sources will automatically be saved, and restored when restarting the application.
 
+The sandbox comes with a collection of examples, covering text, layout, decorators, effects, motion, and interaction. They can be browsed directly from its menu, and make for good starting points for your own documents.
+
 Sandbox playground:
 
 <img width="1352" height="677" alt="Sandbox sample" src="https://github.com/user-attachments/assets/420fa77b-aadb-4a07-8e64-7869a37a56c3" />

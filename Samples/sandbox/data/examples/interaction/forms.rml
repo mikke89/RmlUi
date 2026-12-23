@@ -1,0 +1,34 @@
+<form>
+  <h2>Sign up</h2>
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" type="text" placeholder="Your name"/>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" type="password"/>
+  </div>
+  <div class="field">
+    <label for="meal">Favorite meal</label>
+    <select id="meal">
+      <option value="pizza">Pizza</option>
+      <option value="pasta" selected>Pasta</option>
+      <option value="lasagne">Lasagne</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Favorite color</label>
+    <label><input name="color" value="red" type="radio"/>Red</label>
+    <label><input name="color" value="blue" type="radio"/>Blue</label>
+    <label><input name="color" value="green" type="radio"/>Green</label>
+  </div>
+  <div class="field">
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="100" value="60"/>
+  </div>
+  <div class="field">
+    <label for="news">Newsletter</label>
+    <input id="news" type="checkbox" checked/>
+  </div>
+  <textarea placeholder="Anything else?"/>
+</form>

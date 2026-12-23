@@ -1,0 +1,79 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #fff;
+  background: #1d2330;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #aab4c8;
+  margin: 18dp 0 10dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15dp;
+}
+.tile {
+  width: 115dp;
+  height: 80dp;
+  line-height: 80dp;
+  font-weight: bold;
+  text-align: center;
+  font-effect: shadow(1dp 1dp #0008);
+  border-radius: 10dp;
+}
+
+/* Supported by all renderers. */
+.vertical { decorator: vertical-gradient(#4b7bec #1b2a5c); }
+.horizontal { decorator: horizontal-gradient(#db6565 #f1b58a); }
+
+/* The remaining gradients require a renderer with support for shaders. */
+.linear { decorator: linear-gradient(135deg, #f6d365, #fda085, #c2457b); }
+.radial { decorator: radial-gradient(circle at 30% 30%, #8fd3f4, #4cbf8f 40%, #2a5298); }
+.conic { decorator: conic-gradient(#f06, #ffd700, #4cf, #f06); }
+
+.stripes { decorator: repeating-linear-gradient(45deg, #345 0dp, #345 10dp, #567 10dp, #567 20dp); }
+.rings { decorator: repeating-radial-gradient(circle, #e94 0dp, #e94 8dp, #c63 8dp, #c63 16dp); }
+.rays { decorator: repeating-conic-gradient(#3a7 0deg, #3a7 15deg, #285 15deg, #285 30deg); }
+
+/* The first decorator is placed on top. */
+.layered { decorator: radial-gradient(circle, #fffa, transparent 70%), linear-gradient(to bottom, #7f53ac, #657ced); }
+
+button {
+  display: block;
+  width: 115dp;
+  padding: 11dp 0;
+  text-align: center;
+  font-size: 18dp;
+  font-weight: bold;
+  font-effect: shadow(0 2dp #0006);
+  transition: transform 0.2s back-out;
+}
+button:hover { transform: scale(1.08); }
+button:active { transform: scale(0.95); }
+.steel {
+  decorator: vertical-gradient(#6f8f9c #35464d);
+  border: 2dp #9fbcc8;
+  border-radius: 5dp;
+}
+.sunset {
+  decorator: horizontal-gradient(#db6565 #f1b58a);
+  border: 2dp #ffd9bd;
+  border-radius: 5dp;
+}
+.candy {
+  decorator: radial-gradient(circle farthest-side at center, #ff6b6b, #fec84d, #4ecdc4);
+  border: 4dp #fff;
+  border-radius: 50dp;
+  box-shadow: #000a 0 4dp 12dp, #000a 0 1dp 3dp;
+}
+.gold {
+  decorator: repeating-conic-gradient(from 90deg, #ffd700, #f06, #ffd700 180deg);
+  border: 3dp #ffd700;
+  border-radius: 15dp;
+}

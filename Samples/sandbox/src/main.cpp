@@ -26,6 +26,7 @@ void main_loop(void* loop_data)
 
 	sandbox_window.Update();
 	context->Update();
+	sandbox_window.PostUpdate();
 
 	Backend::BeginFrame();
 	context->Render();

@@ -1,0 +1,136 @@
+/* All of the tiles are taken from the same texture, given by: x y width height. */
+@spritesheet example {
+  src: /assets/invader.tga;
+
+  radio:   407px 0px 30px 30px;
+  radio-l: 407px 0px 14px 30px;
+  radio-m: 421px 0px 2px 30px;
+  radio-r: 423px 0px 14px 30px;
+  radio-t: 407px 0px 30px 14px;
+  radio-c: 407px 14px 30px 2px;
+  radio-b: 407px 16px 30px 14px;
+
+  checkbox:   407px 60px 30px 30px;
+  checkbox-l: 407px 60px 14px 30px;
+  checkbox-m: 421px 60px 2px 30px;
+  checkbox-r: 423px 60px 14px 30px;
+  checkbox-t: 407px 60px 30px 14px;
+  checkbox-c: 407px 74px 30px 2px;
+  checkbox-b: 407px 76px 30px 14px;
+
+  field-l: 162px 192px 14px 31px;
+  field-c: 176px 192px 1px 31px;
+
+  title-bar-l: 147px 0px 82px 85px;
+  title-bar-c: 229px 0px 1px 85px;
+  title-bar-r: 231px 0px 15px 85px;
+
+  help:   128px 152px 51px 39px;
+  help-t: 128px 152px 51px 6px;
+  help-c: 128px 158px 51px 21px;
+  help-b: 128px 179px 51px 12px;
+
+  window-tl: 0px 0px 133px 140px;
+  window-t:  134px 0px 1px 140px;
+  window-tr: 136px 0px 10px 140px;
+  window-l:  0px 139px 10px 1px;
+  window-c:  11px 139px 1px 1px;
+  window-r:  10px 139px -10px 1px; /* mirrored left */
+  window-bl: 0px 140px 11px 11px;
+  window-b:  11px 140px 1px 11px;
+  window-br: 136px 140px 10px 11px;
+}
+
+.radio-wide {
+  width: 100dp;
+  height: 30dp;
+  decorator: tiled-horizontal(radio-l, radio-m, radio-r);
+}
+.checkbox-wide {
+  width: 100dp;
+  height: 30dp;
+  decorator: tiled-horizontal(checkbox-l, checkbox-m, checkbox-r);
+}
+/* With 'auto', the opposite side is mirrored. */
+.field {
+  height: 31dp;
+  line-height: 34dp;
+  padding: 0 18dp;
+  decorator: tiled-horizontal(field-l, field-c, auto);
+}
+.title-bar {
+  height: 85dp;
+  padding: 11dp 0 0 85dp;
+  box-sizing: border-box;
+  font-size: 20dp;
+  color: #fff;
+  decorator: tiled-horizontal(title-bar-l, title-bar-c, title-bar-r);
+}
+.radio-tall {
+  width: 30dp;
+  height: 90dp;
+  decorator: tiled-vertical(radio-t, radio-c, radio-b);
+}
+.checkbox-tall {
+  width: 30dp;
+  height: 90dp;
+  decorator: tiled-vertical(checkbox-t, checkbox-c, checkbox-b);
+}
+.help-tall {
+  width: 51dp;
+  height: 90dp;
+  decorator: tiled-vertical(help-t, help-c, help-b);
+}
+.window {
+  position: absolute;
+  width: 250dp;
+  height: 180dp;
+  min-width: 170dp;
+  min-height: 160dp;
+  decorator: tiled-box(
+    window-tl, window-t, window-tr,
+    window-l, window-c, window-r,
+    window-bl, window-b, window-br
+  );
+}
+.window span {
+  position: absolute;
+  left: 85dp;
+  top: 12dp;
+  color: #fff;
+}
+.window handle {
+  position: absolute;
+  right: 6dp;
+  bottom: 6dp;
+  width: 18dp;
+  height: 18dp;
+  background: #a33;
+  border-radius: 0 0 5dp 0;
+  cursor: resize;
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #333;
+  background: #c9ccd2;
+  padding: 5dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.2em;
+  font-weight: bold;
+  margin: 18dp 0 5dp;
+}
+p { margin-bottom: 12dp; }
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 15dp;
+  margin-bottom: 15dp;
+}
+.stage {
+  position: relative;
+  height: 260dp;
+}

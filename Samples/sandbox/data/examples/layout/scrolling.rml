@@ -1,0 +1,19 @@
+<div class="columns">
+  <div class="list">
+    <div>Longsword</div><div>Wooden shield</div><div>Health potion</div><div>Mana potion</div>
+    <div>Leather boots</div><div>Iron helmet</div><div>Rope</div><div>Torch</div>
+    <div>Lockpick</div><div>Old map</div><div>Silver ring</div><div>Bread</div>
+    <div>Hunting bow</div><div>Arrows</div><div>Lantern</div><div>Strange egg</div>
+  </div>
+  <div class="map">
+    <div class="terrain">
+      <span style="left: 60dp; top: 50dp">Castle</span>
+      <span style="left: 280dp; top: 130dp">Village</span>
+      <span style="left: 430dp; top: 330dp">Harbor</span>
+      <span style="left: 90dp; top: 390dp">Forest</span>
+    </div>
+  </div>
+</div>
+
+<p>Scroll with the mouse wheel or by dragging the scrollbars. You can also press the middle mouse
+button on the map to scroll it by moving the mouse.</p>

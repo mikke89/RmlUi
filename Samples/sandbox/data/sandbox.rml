@@ -7,48 +7,65 @@
 
 <body>
 <div id="menu">
-	<div id="dropdown_menu">
-		<button id="dropdown_menu_button">···</button>
-		<div id="dropdown_menu_items">
-			<button id="reset_all_settings">Reset all settings</button>
+	<div id="menu_content">
+		<section>
+			<div class="title">RmlUi Sandbox</div>
+		</section>
+
+		<div id="dropdown_menu">
+			<button id="dropdown_menu_button">···</button>
+			<div id="dropdown_menu_items">
+				<button id="toggle_debugger">Toggle debugger (F8)</button>
+				<button id="reset_all_settings">Reset sources and settings</button>
+			</div>
 		</div>
+
+		<section>
+			<h1>Document</h1>
+			<div class="row">
+				<label for="load_file_path">File path</label>
+				<input id="load_file_path" type="text" />
+				<button id="load_file">Load</button>
+			</div>
+			<div class="row">
+				<label>Clipboard</label>
+				<button id="load_from_clipboard">Load from clipboard</button>
+			</div>
+		</section>
+
+		<section id="examples_section">
+			<h1>Examples</h1>
+			<div class="row">
+				<button id="previous_example">‹</button>
+				<button id="browse_examples"><span id="example_title">Browse examples</span><span class="arrow">›</span></button>
+				<button id="next_example">›</button>
+			</div>
+			<!-- Lists all the files in "examples", with one group for each directory. -->
+			<div id="examples"/>
+		</section>
+
+		<section>
+			<h1>Runtime settings</h1>
+			<div class="row">
+				<label for="working_directory">Working directory</label><input id="working_directory" type="text" />
+			</div>
+		</section>
+
+		<section>
+			<h1>Context</h1>
+			<div class="row">
+				<label for="active_themes">Active themes</label><input id="active_themes" type="text" />
+			</div>
+			<div class="row">
+				<label for="dp_ratio">DP-ratio</label><input id="dp_ratio" type="text" />
+			</div>
+		</section>
+
+		<section id="messages_section">
+			<h1>Messages</h1>
+			<div id="messages"/>
+		</section>
 	</div>
-
-	<section>
-		<h1>Load document</h1>
-		<div class="row">
-			<label for="load_file_path">File path</label>
-			<input id="load_file_path" type="text" />
-			<button id="load_file">Load</button>
-		</div>
-		<div class="row">
-			<label>Clipboard</label>
-			<button id="load_from_clipboard">Load from clipboard</button>
-		</div>
-	</section>
-
-	<section>
-		<h1>Runtime settings</h1>
-		<div class="row">
-			<label for="working_directory">Working directory</label><input id="working_directory" type="text" />
-		</div>
-	</section>
-
-	<section>
-		<h1>Context</h1>
-		<div class="row">
-			<label for="active_themes">Active themes</label><input id="active_themes" type="text" />
-		</div>
-		<div class="row">
-			<label for="dp_ratio">DP-ratio</label><input id="dp_ratio" type="text" />
-		</div>
-	</section>
-
-	<section id="messages_section">
-		<h1>Messages</h1>
-		<div id="messages"/>
-	</section>
-
 	<section id="status"></section>
 </div>
 

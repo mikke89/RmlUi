@@ -1,0 +1,13 @@
+<div class="card">
+  <h2>Themes</h2>
+  <p>Enter <em>dark</em> under <em>Active themes</em> to change the look of
+  this card. Applications activate themes on the context.</p>
+</div>
+
+<div class="card">
+  <h2>Media queries</h2>
+  <p>Styles can also depend on the resolution or DP-ratio of the context, here the sandbox itself. The DP-ratio is currently</p>
+  <p class="size low-dpi">lower than 1.5x.</p>
+  <p class="size high-dpi">at least 1.5x.</p>
+  <p>Enter a <em>DP-ratio</em> to scale everything that is given in dp units.</p>
+</div>

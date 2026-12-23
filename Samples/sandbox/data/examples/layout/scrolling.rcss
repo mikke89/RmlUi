@@ -1,0 +1,84 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  line-height: 1.4;
+  color: #ddd;
+  background: #26221e;
+  padding: 25dp;
+}
+.columns {
+  display: flex;
+  gap: 20dp;
+  height: 260dp;
+  margin-bottom: 20dp;
+}
+
+.list {
+  flex: 1;
+  overflow: hidden auto;
+  background: #332d27;
+  border: 1dp #5a4d40;
+}
+.list div {
+  padding: 6dp 12dp;
+}
+.list div:nth-child(even) {
+  background: #3b342d;
+}
+.list div:hover {
+  color: #222;
+  background: #db8;
+}
+
+.map {
+  flex: 2;
+  overflow: auto;
+  border: 1dp #5a4d40;
+}
+.terrain {
+  position: relative;
+  width: 550dp;
+  height: 450dp;
+  decorator: radial-gradient(circle at 30% 30%, #9b6, #685 40%, #367 70%, #245);
+}
+.terrain span {
+  position: absolute;
+  padding: 3dp 10dp;
+  color: #333;
+  background: #fffc;
+  border-radius: 12dp;
+}
+
+/* Scrollbars are made up of elements that can be styled freely. Place them on top of any positioned content. */
+scrollbarvertical {
+  width: 12dp;
+  z-index: 1;
+}
+scrollbarhorizontal {
+  height: 12dp;
+  z-index: 1;
+}
+scrollbarvertical slidertrack, scrollbarhorizontal slidertrack {
+  background: #1c1915;
+}
+scrollbarvertical sliderbar, scrollbarhorizontal sliderbar {
+  background: #86694a;
+  border: 2dp #1c1915;
+  border-radius: 6dp;
+}
+scrollbarvertical sliderbar {
+  width: 8dp;
+  min-height: 30dp;
+}
+scrollbarhorizontal sliderbar {
+  height: 8dp;
+  min-width: 30dp;
+}
+scrollbarvertical sliderbar:hover, scrollbarhorizontal sliderbar:hover,
+scrollbarvertical sliderbar:active, scrollbarhorizontal sliderbar:active {
+  background: #db8;
+}
+scrollbarcorner {
+  background: #1c1915;
+  z-index: 1;
+}

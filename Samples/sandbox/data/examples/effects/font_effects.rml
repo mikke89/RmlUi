@@ -1,0 +1,29 @@
+<h2>Glow</h2>
+<div class="row">
+  <span class="glow">RmlUi 😍</span>
+  <span class="glow-soft">RmlUi 😍</span>
+  <span class="glow-shadow">RmlUi 😍</span>
+</div>
+
+<h2>Outline</h2>
+<div class="row">
+  <span class="outline">RmlUi 😍</span>
+  <span class="outline-thick">RmlUi 😍</span>
+</div>
+
+<h2>Shadow</h2>
+<div class="row">
+  <span class="shadow">RmlUi 😍</span>
+  <span class="shadow-offset">RmlUi 😍</span>
+</div>
+
+<h2>Blur</h2>
+<div class="row">
+  <span class="blur">RmlUi 😍</span>
+  <span class="blur-wide">RmlUi 😍</span>
+</div>
+
+<h2>Combined</h2>
+<div class="row">
+  <span class="neon">Neon lights</span>
+</div>

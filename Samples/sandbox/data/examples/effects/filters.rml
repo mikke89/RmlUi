@@ -1,0 +1,20 @@
+<div class="grid">
+  <div class="item"><img src="/assets/high_scores_alien_1.tga"/>none</div>
+  <div class="item blur"><img src="/assets/high_scores_alien_1.tga"/>blur</div>
+  <div class="item drop-shadow"><img src="/assets/high_scores_alien_1.tga"/>drop-shadow</div>
+  <div class="item hue-rotate"><img src="/assets/high_scores_alien_1.tga"/>hue-rotate</div>
+  <div class="item grayscale"><img src="/assets/high_scores_alien_1.tga"/>grayscale</div>
+  <div class="item sepia"><img src="/assets/high_scores_alien_1.tga"/>sepia</div>
+  <div class="item invert"><img src="/assets/high_scores_alien_1.tga"/>invert</div>
+  <div class="item saturate"><img src="/assets/high_scores_alien_1.tga"/>saturate</div>
+  <div class="item opacity"><img src="/assets/high_scores_alien_1.tga"/>opacity</div>
+  <div class="item brightness"><img src="/assets/high_scores_alien_1.tga"/>brightness</div>
+  <div class="item contrast"><img src="/assets/high_scores_alien_1.tga"/>contrast</div>
+  <div class="item combined"><img src="/assets/high_scores_alien_1.tga"/>combined</div>
+</div>
+
+<div class="glass-demo">
+  <div class="blob a"/>
+  <div class="blob b"/>
+  <div class="glass"><span>backdrop-filter</span></div>
+</div>

@@ -1,0 +1,75 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #eee;
+  background: #262b36;
+  padding: 25dp;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15dp;
+}
+.item {
+  width: 110dp;
+  padding: 12dp 0;
+  text-align: center;
+  background: #343b4a;
+  border-radius: 10dp;
+}
+.item img {
+  display: block;
+  margin: 0 auto 10dp;
+  image-color: #8e8;
+}
+.blur img { filter: blur(3dp); }
+.drop-shadow img { filter: drop-shadow(#000 6dp 6dp 4dp); }
+.hue-rotate img { filter: hue-rotate(150deg); }
+.grayscale img { filter: grayscale(1); }
+.sepia img { filter: sepia(1); }
+.invert img { filter: invert(1); }
+.saturate img { filter: saturate(3); }
+.opacity img { filter: opacity(0.4); }
+.brightness img { filter: brightness(0.5); }
+.contrast img { filter: contrast(0.3); }
+.combined img { filter: hue-rotate(200deg) drop-shadow(#f5a 0 0 8dp); }
+
+.glass-demo {
+  position: relative;
+  height: 200dp;
+  margin-top: 30dp;
+  border-radius: 10dp;
+  overflow: hidden;
+  background: #1b1f28;
+}
+.blob {
+  position: absolute;
+  width: 140dp;
+  height: 140dp;
+  border-radius: 70dp;
+}
+.blob.a {
+  left: 60dp;
+  top: 15dp;
+  background: #e4567b;
+}
+.blob.b {
+  left: 190dp;
+  top: 55dp;
+  background: #4fb3e8;
+}
+.glass {
+  position: absolute;
+  left: 110dp;
+  top: 50dp;
+  width: 220dp;
+  height: 100dp;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18dp;
+  background: #fff2;
+  border: 1dp #fff6;
+  border-radius: 10dp;
+  backdrop-filter: blur(10dp);
+}

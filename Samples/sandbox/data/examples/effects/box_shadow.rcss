@@ -1,0 +1,72 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #456;
+  background: #e4e9ed;
+  padding: 10dp 25dp 35dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 28dp 0 18dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25dp;
+}
+.shape {
+  box-sizing: border-box;
+  width: 75dp;
+  height: 75dp;
+  line-height: 75dp;
+  text-align: center;
+  background: #fff;
+  border-radius: 8dp;
+}
+
+/* box-shadow: <color> <offset x> <offset y> <blur> <spread> inset? */
+.soft { box-shadow: #0005 0 6dp 16dp 0; }
+.hard { box-shadow: #48b 6dp 6dp 0 0; }
+.spread { box-shadow: #48b5 0 0 0 10dp; }
+.glow { box-shadow: #f80a 0 0 20dp 4dp; }
+
+.inset { box-shadow: #0006 0 4dp 12dp 0 inset; }
+.bevel {
+  background: #cfd8dc;
+  box-shadow: #fffc 3dp 3dp 4dp 0 inset, #0005 -3dp -3dp 4dp 0 inset;
+}
+.pressed {
+  background: #cfd8dc;
+  box-shadow: #0005 3dp 3dp 4dp 0 inset, #fffc -3dp -3dp 4dp 0 inset;
+}
+
+/* The first shadow is placed on top. */
+.rings {
+  border-radius: 38dp;
+  box-shadow: #e66 0 0 0 4dp, #fc5 0 0 0 8dp, #6c8 0 0 0 12dp;
+}
+.layers { box-shadow: #48b 6dp 6dp 0 0, #6c8 12dp 12dp 0 0, #fc5 18dp 18dp 0 0; }
+.neon {
+  color: #6ff;
+  background: #123;
+  border: 2dp #6ff;
+  box-shadow: #0cf 0 0 6dp 1dp, #0cf8 0 0 25dp 5dp, #0cf8 0 0 12dp 0 inset;
+}
+
+.card {
+  width: 140dp;
+  padding: 25dp 0;
+  text-align: center;
+  background: #fff;
+  border-radius: 10dp;
+  box-shadow: #0003 0 2dp 4dp 0;
+}
+.card:hover {
+  transform: translateY(-6dp);
+  box-shadow: #0005 0 14dp 24dp 0;
+}
+.card.blue:hover {
+  box-shadow: #48bc 0 0 12dp 4dp;
+}

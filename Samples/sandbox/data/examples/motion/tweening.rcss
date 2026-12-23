@@ -1,0 +1,47 @@
+@keyframes move {
+  from { left: 110dp; }
+  to   { left: 100%; }
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  line-height: 1.4;
+  color: #cde;
+  background: #182430;
+  padding: 20dp 25dp;
+}
+p {
+  margin-bottom: 15dp;
+}
+em {
+  color: #fc6;
+}
+.track {
+  position: relative;
+  max-width: 420dp;
+  height: 26dp;
+  margin-right: 40dp;
+  border-bottom: 1dp #2c3e50;
+}
+.dot {
+  position: absolute;
+  top: 5dp;
+  left: 110dp;
+  width: 16dp;
+  height: 16dp;
+  background: #fc6;
+  border-radius: 8dp;
+}
+
+.linear { animation: 2s linear-in-out infinite alternate move; }
+.sine { animation: 2s sine-out infinite alternate move; }
+.quadratic { animation: 2s quadratic-out infinite alternate move; }
+.cubic { animation: 2s cubic-out infinite alternate move; }
+.quartic { animation: 2s quartic-out infinite alternate move; }
+.quintic { animation: 2s quintic-out infinite alternate move; }
+.exponential { animation: 2s exponential-out infinite alternate move; }
+.circular { animation: 2s circular-out infinite alternate move; }
+.back { animation: 2s back-out infinite alternate move; }
+.elastic { animation: 2s elastic-out infinite alternate move; }
+.bounce { animation: 2s bounce-out infinite alternate move; }

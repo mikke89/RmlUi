@@ -1,0 +1,79 @@
+/* Sprites are given by their rectangles in the image: x y width height. */
+@spritesheet example {
+  src: /assets/invader.tga;
+
+  icon-help:    128px 152px 51px 39px;
+  icon-invader: 179px 152px 51px 39px;
+  icon-game:    230px 152px 51px 39px;
+  icon-hiscore: 281px 152px 51px 39px;
+  icon-waves:   332px 152px 51px 39px;
+  icon-lives:   383px 152px 51px 39px;
+  icon-score:   434px 152px 51px 39px;
+  icon-flag:    336px 191px 51px 39px;
+
+  radio:               407px 0px 30px 30px;
+  radio-hover:         437px 0px 30px 30px;
+  radio-active:        467px 0px 30px 30px;
+  radio-checked:       407px 30px 30px 30px;
+  radio-checked-hover: 437px 30px 30px 30px;
+
+  checkbox:               407px 60px 30px 30px;
+  checkbox-hover:         437px 60px 30px 30px;
+  checkbox-active:        467px 60px 30px 30px;
+  checkbox-checked:       407px 90px 30px 30px;
+  checkbox-checked-hover: 437px 90px 30px 30px;
+}
+
+input.radio, input.checkbox {
+  width: 30dp;
+  height: 30dp;
+  vertical-align: -9dp;
+}
+input.radio { decorator: image(radio); }
+input.radio:hover { decorator: image(radio-hover); }
+input.radio:active { decorator: image(radio-active); }
+input.radio:checked { decorator: image(radio-checked); }
+input.radio:checked:hover { decorator: image(radio-checked-hover); }
+input.checkbox { decorator: image(checkbox); }
+input.checkbox:hover { decorator: image(checkbox-hover); }
+input.checkbox:active { decorator: image(checkbox-active); }
+input.checkbox:checked { decorator: image(checkbox-checked); }
+input.checkbox:checked:hover { decorator: image(checkbox-checked-hover); }
+
+.blink {
+  width: 102dp;
+  height: 78dp;
+  animation: 3s infinite blink;
+}
+@keyframes blink {
+  0%, 24%   { decorator: image(icon-invader); }
+  25%, 49%  { decorator: image(icon-game); }
+  50%, 74%  { decorator: image(icon-lives); }
+  75%, 100% { decorator: image(icon-flag); }
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  line-height: 1.4;
+  color: #333;
+  background: #b9b9b9;
+  padding: 20dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 8dp;
+}
+p { margin-bottom: 10dp; }
+.sheet {
+  width: 100%;
+  max-width: 500dp;
+  background: #8888;
+}
+.icons img { margin-right: 8dp; }
+label {
+  display: inline-block;
+  margin-right: 12dp;
+}

@@ -1,0 +1,148 @@
+/* The perspective applies to the children of the element. */
+.stage { perspective: 800dp; }
+.scene { perspective: 500dp; }
+
+.window { animation: 10s infinite rotate-window; }
+@keyframes rotate-window {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+/* Moves the button away from the window. */
+.window button { transform: translateZ(-40dp); }
+
+.front  { transform: translateZ(50dp); }
+.back   { transform: rotateY(180deg) translateZ(50dp); }
+.right  { transform: rotateY(90deg) translateZ(50dp); }
+.left   { transform: rotateY(-90deg) translateZ(50dp); }
+.top    { transform: rotateX(90deg) translateZ(50dp); }
+.bottom { transform: rotateX(-90deg) translateZ(50dp); }
+
+.cube.spin { animation: 3s back-in-out infinite spin; }
+@keyframes spin {
+  from { transform: rotate3d(1, -1, 0.3, 0deg); }
+  to   { transform: rotate3d(1, -1, 0.3, 360deg); }
+}
+
+/* Here, both sides are converted to their generic forms, such as translate3d, so that they match. */
+.generic { animation: 1.5s sine-in-out infinite alternate generic; }
+@keyframes generic {
+  from { transform: translateX(30dp) rotateZ(70deg) scaleX(1.3); }
+  to   { transform: translateY(20dp) rotate3d(0, 0, 1, -90deg) scaleY(0.8); }
+}
+/* The shorter list is extended to match the longer one. */
+.combine { animation: 8s infinite alternate combine; }
+@keyframes combine {
+  from { transform: rotate(45deg); }
+  to   { transform: translate(20dp, 20dp) rotate(1215deg); }
+}
+/* The rotation axes differ, so the transforms are converted to matrices, which are decomposed and then interpolated. */
+.decompose { animation: 1.3s quadratic-in-out infinite alternate decompose; }
+@keyframes decompose {
+  from { transform: translateX(30dp) rotate3d(1, 0, 1, 0deg); }
+  to   { transform: translateY(20dp) rotate3d(0.8, 0, 1, 110deg); }
+}
+
+.translate:hover { transform: translate(10dp, -10dp); }
+.rotate:hover { transform: rotate(45deg); }
+.scale:hover { transform: scale(1.3); }
+.skew:hover { transform: skewX(-20deg); }
+.origin { transform-origin: left bottom; }
+.origin:hover { transform: rotate(-20deg); }
+/* Hover the container, as the box is not under the mouse when seen from the side. */
+.flip:hover .box { transform: perspective(200dp) rotateY(180deg); }
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #333;
+  background: #f4f4f8;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+}
+.stage {
+  padding: 45dp 0;
+  overflow: hidden;
+  background: #2a3040;
+  border-radius: 8dp;
+}
+.window {
+  width: 280dp;
+  margin: 0 auto;
+  background: #dde2ec;
+}
+.title {
+  padding: 8dp 12dp;
+  color: #fff;
+  background: #a33;
+}
+.title:hover {
+  transform: scale(1.2) skew(-30deg, 0deg);
+  transform-origin: left bottom;
+}
+.content { padding: 10dp 15dp 20dp; }
+.content p { margin-bottom: 15dp; }
+button {
+  display: block;
+  padding: 8dp 0;
+  text-align: center;
+  color: #fff;
+  background: #357;
+}
+button:hover { background: #48a; }
+button:active { background: #a33; }
+
+.scene {
+  width: 200dp;
+  height: 200dp;
+  margin: 0 auto;
+}
+.cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.face {
+  position: absolute;
+  left: 50dp;
+  top: 50dp;
+  width: 100dp;
+  height: 100dp;
+  line-height: 100dp;
+  font-size: 60dp;
+  text-align: center;
+  color: #fff;
+}
+.front  { background: #000a; }
+.back   { background: #0a4; }
+.right  { background: #c00c; }
+.left   { background: #00cc; }
+.top    { background: #cc0c; }
+.bottom { background: #c0cc; }
+.face:hover { background: #ff0c; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15dp;
+}
+.track {
+  width: 115dp;
+  height: 130dp;
+  overflow: hidden;
+  background: #dfe2ea;
+}
+.track .box { margin: 25dp auto; background: #c55; }
+.box {
+  width: 80dp;
+  height: 80dp;
+  line-height: 80dp;
+  text-align: center;
+  color: #fff;
+  background: #57a;
+  transition: transform 0.4s cubic-out;
+}

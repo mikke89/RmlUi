@@ -1,0 +1,108 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #334;
+  background: #f3f4f8;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 8dp;
+}
+
+.first > :first-child,
+.odd > :nth-child(odd),
+.every-third > :nth-child(3n),
+.last-two > :nth-last-child(-n+2),
+.next > .star + div,
+.following > .star ~ div,
+.not > div:not(.star) {
+  background: #e4572e;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8dp;
+}
+.items div {
+  padding: 5dp 12dp;
+  background: #fff;
+  border: 2dp #bbb;
+  border-radius: 6dp;
+}
+[rarity=rare] { border-color: #39c; color: #27a; }
+[rarity^=leg] { border-color: #e90; color: #b60; font-weight: bold; }
+[broken] { text-decoration: line-through; }
+
+.demo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6dp;
+}
+.demo span { width: 160dp; }
+.cells { display: flex; gap: 6dp; }
+.cells div {
+  width: 24dp;
+  height: 24dp;
+  box-sizing: border-box;
+  background-color: #cdd3e2;
+  border-radius: 5dp;
+}
+.cells .star { border: 4dp #456; }
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8dp;
+  margin-bottom: 12dp;
+}
+button {
+  display: inline-block;
+  padding: 7dp 16dp;
+  color: #fff;
+  background: #456;
+  border: 2dp transparent;
+  border-radius: 6dp;
+  tab-index: auto;
+}
+button:hover { background: #57a; }
+button:focus { border-color: #fb4; }
+button:active { background: #e4572e; }
+
+input.text {
+  width: 65dp;
+  padding: 7dp 10dp;
+  background: #fff;
+  border: 2dp #456;
+  border-radius: 6dp;
+}
+input.text:focus { border-color: #fb4; }
+input:disabled { color: #999; background: #dde; border-color: #bbc; }
+
+input.checkbox {
+  width: 14dp;
+  height: 14dp;
+  background: #fff;
+  border: 2dp #456;
+  border-radius: 4dp;
+  margin-right: 5dp;
+  vertical-align: -3dp;
+}
+input:checked {
+  font-size: 14dp;
+  background: #e4572e;
+  decorator: text("✔" #fff);
+}
+
+.secret {
+  display: none;
+  padding: 8dp 12dp;
+  margin-top: 8dp;
+  background: #fff;
+  border-left: 4dp #e4572e;
+}
+input:checked ~ .secret { display: block; }

@@ -1,0 +1,61 @@
+body {
+  font-family: LatoLatin;
+  font-size: 13dp;
+  color: #cdd;
+  background: #233;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 17dp;
+  font-weight: bold;
+  color: #fff;
+  margin: 18dp 0 10dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12dp;
+}
+.item {
+  text-align: center;
+}
+.item div {
+  width: 105dp;
+  height: 70dp;
+  margin-bottom: 3dp;
+}
+.item div, .images img {
+  background: #344;
+  border: 1dp #577;
+}
+
+/* Images can be given by their path, or as a sprite. */
+@spritesheet example {
+  src: /assets/invader.tga;
+  icon-invader: 179px 152px 51px 39px;
+}
+
+.fill { decorator: image(/assets/high_scores_alien_1.tga fill); }
+.contain { decorator: image(/assets/high_scores_alien_1.tga contain); }
+.cover { decorator: image(/assets/high_scores_alien_1.tga cover); }
+.scale-none { decorator: image(/assets/high_scores_alien_1.tga scale-none); }
+.scale-down { decorator: image(/assets/high_scores_alien_1.tga scale-down); }
+.repeat { decorator: image(/assets/alien_small.tga repeat); }
+.repeat-x { decorator: image(/assets/alien_small.tga repeat-x); }
+.repeat-y { decorator: image(/assets/alien_small.tga repeat-y); }
+
+.left { decorator: image(/assets/alien_small.tga scale-none left); }
+.right-bottom { decorator: image(/assets/alien_small.tga scale-none right bottom); }
+.percent { decorator: image(/assets/alien_small.tga scale-none 80% 20%); }
+.pixels { decorator: image(/assets/alien_small.tga scale-none 10px 5px); }
+.flip-horizontal { decorator: image(icon-invader flip-horizontal scale-none); }
+.flip-vertical { decorator: image(icon-invader flip-vertical scale-none); }
+.rotate { decorator: image(icon-invader rotate-180 scale-none); }
+
+.images img {
+  margin-right: 15dp;
+  vertical-align: middle;
+}
+.tinted { image-color: #fc5; }
+.small { height: 32dp; }

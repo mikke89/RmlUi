@@ -1,0 +1,50 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  line-height: 1.5;
+  color: #333;
+  background: #e8ecf1;
+  padding: 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-bottom: 5dp;
+}
+em {
+  color: #05a;
+}
+.card {
+  max-width: 420dp;
+  padding: 15dp 20dp;
+  margin-bottom: 20dp;
+  background: #fff;
+  border-radius: 8dp;
+  transition: background-color color 0.4s;
+}
+.size {
+  font-weight: bold;
+}
+.high-dpi {
+  display: none;
+}
+
+@media (theme: dark) {
+  body {
+    color: #ddd;
+    background: #14161b;
+  }
+  em {
+    color: #fc6;
+  }
+  .card {
+    background: #2a2e38;
+  }
+}
+
+@media (min-resolution: 1.5x) {
+  .low-dpi { display: none; }
+  .high-dpi { display: block; }
+  h2, .size { color: #c70; }
+}

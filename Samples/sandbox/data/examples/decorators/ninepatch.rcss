@@ -1,0 +1,68 @@
+@spritesheet example {
+  src: /assets/invader.tga;
+
+  textarea:       162px 193px 145px 31px;
+  textarea-inner: 173px 206px 127px 10px;
+
+  button:        247px 0px 159px 45px;
+  button-hover:  247px 45px 159px 45px;
+  button-active: 247px 90px 159px 45px;
+  button-inner:        259px 19px 135px 1px;
+  button-inner-hover:  259px 64px 135px 1px;
+  button-inner-active: 259px 109px 135px 1px;
+}
+
+.patch {
+  height: 70dp;
+  line-height: 70dp;
+  padding-left: 20dp;
+  decorator: ninepatch(textarea, textarea-inner);
+}
+/* The rendered size of the edges, relative to the sprite: top, right, bottom, left. */
+.patch.half {
+  decorator: ninepatch(textarea, textarea-inner, 0.5 0.5 0.5 1);
+}
+.patch.image {
+  decorator: image(textarea);
+}
+
+button {
+  display: inline-block;
+  height: 45dp;
+  line-height: 43dp;
+  padding: 0 35dp;
+  color: #fff;
+  decorator: ninepatch(button, button-inner);
+}
+button:hover { decorator: ninepatch(button-hover, button-inner-hover); }
+button:active { decorator: ninepatch(button-active, button-inner-active); }
+button.tall {
+  height: 80dp;
+  line-height: 78dp;
+  padding: 0 60dp;
+}
+
+.source { position: relative; }
+.source .inner {
+  position: absolute;
+  left: 10dp;
+  top: 12dp;
+  width: 127dp;
+  height: 10dp;
+  border: 1dp #f0f;
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #333;
+  background: #c9ccd2;
+  padding: 20dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 20dp 0 8dp;
+}
+p { margin-bottom: 10dp; }

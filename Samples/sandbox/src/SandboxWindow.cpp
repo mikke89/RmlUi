@@ -13,6 +13,8 @@
 #include <RmlUi/Core/StreamMemory.h>
 #include <RmlUi/Core/StringUtilities.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
+#include <RmlUi/Debugger.h>
+#include <PlatformExtensions.h>
 #include <RmlUi_Backend.h>
 #include <algorithm>
 #include <cstdio>
@@ -20,6 +22,8 @@
 #include <optional>
 
 static const Rml::String g_placeholder_key = ".placeholder";
+static const Rml::String g_example_key = "example";
+static const Rml::String g_examples_path = "sandbox/data/examples/";
 static const Rml::String g_options_path = "sandbox_options.ini";
 static const Rml::String g_source_rml_path = "sandbox_source.rml";
 static const Rml::String g_source_rcss_path = "sandbox_source.rcss";
@@ -190,10 +194,13 @@ bool SandboxWindow::Initialize(Rml::Context* context)
 	el_messages = document->GetElementById("messages");
 	el_dropdown_menu = document->GetElementById("dropdown_menu");
 	el_dropdown_menu_button = document->GetElementById("dropdown_menu_button");
+	el_browse_examples = document->GetElementById("browse_examples");
+	el_example_title = document->GetElementById("example_title");
+	el_examples = document->GetElementById("examples");
 
 	if (!el_rml_source || !el_rcss_source || !el_file_path || !el_working_directory || !el_themes || !el_dp_ratio || !el_inject_rcss ||
 		!el_override_font_family || !el_target || !el_status || !el_menu || !el_sources || !el_messages || !el_dropdown_menu ||
-		!el_dropdown_menu_button)
+		!el_dropdown_menu_button || !el_browse_examples || !el_example_title || !el_examples)
 	{
 		Rml::Log::Message(Rml::Log::LT_ERROR, "Sandbox document is missing one or more of its required elements.");
 		return false;
@@ -210,6 +217,7 @@ bool SandboxWindow::Initialize(Rml::Context* context)
 	el_rml_source->SetValue(g_default_rml_source);
 	el_rcss_source->SetValue(g_default_rcss_source);
 
+	ListExamples();
 	LoadFromStorage();
 
 	ApplyWorkingDirectory();
@@ -239,6 +247,7 @@ void SandboxWindow::Shutdown()
 	fragment_style_sheet.reset();
 	sandbox_style_sheet.reset();
 	sandbox_document = nullptr;
+	current_example = nullptr;
 
 	if (document)
 	{
@@ -266,6 +275,14 @@ void SandboxWindow::Update()
 	RefreshMessages();
 }
 
+void SandboxWindow::PostUpdate()
+{
+	// Custom shaders are commonly animated by the renderer, without the library knowing about it. Thus, keep rendering
+	// even when nothing else changes.
+	if (uses_shader)
+		document->GetContext()->RequestNextUpdate(0);
+}
+
 void SandboxWindow::ProcessEvent(Rml::Event& event)
 {
 	Rml::Element* element = event.GetCurrentElement();
@@ -283,6 +300,8 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 		{
 			if (el_dropdown_menu->IsClassSet("open"))
 				el_dropdown_menu->SetClass("open", false);
+			else if (el_menu->IsClassSet("browse_examples"))
+				el_menu->SetClass("browse_examples", false);
 			else
 				Backend::RequestExit();
 		}
@@ -299,6 +318,10 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 		const bool open_dropdown_menu = (target == el_dropdown_menu_button && !el_dropdown_menu->IsClassSet("open"));
 		el_dropdown_menu->SetClass("open", open_dropdown_menu);
 
+		// Ignore clicks within the sandboxed document, whose elements could otherwise match our own commands.
+		if (!el_menu->Contains(target))
+			break;
+
 		if (target->GetId() == "load_file")
 		{
 			LoadDocumentFromFile();
@@ -307,9 +330,29 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 		{
 			LoadDocumentFromClipboard();
 		}
+		else if (target->GetId() == "toggle_debugger")
+		{
+			Rml::Debugger::SetVisible(!Rml::Debugger::IsVisible());
+		}
 		else if (target->GetId() == "reset_all_settings")
 		{
 			ResetAllSettings();
+		}
+		else if (target == el_browse_examples)
+		{
+			el_menu->SetClass("browse_examples", !el_menu->IsClassSet("browse_examples"));
+		}
+		else if (target->GetId() == "previous_example")
+		{
+			LoadAdjacentExample(-1);
+		}
+		else if (target->GetId() == "next_example")
+		{
+			LoadAdjacentExample(1);
+		}
+		else if (target->HasAttribute("example"))
+		{
+			LoadExample(target);
 		}
 	}
 	break;
@@ -380,16 +423,14 @@ void SandboxWindow::ReloadSandboxDocument()
 	const Rml::String rml_source = el_rml_source->GetValue();
 	const bool is_complete_document = IsCompleteDocument(rml_source);
 
-	Rml::ElementPtr new_element = nullptr;
+	Rml::String new_dp_ratio;
+	Rml::String new_active_themes;
+	Rml::String meta_source_field;
 	if (is_complete_document)
 	{
 		meta_handler->ClearMetaList();
 		ParseHeadMeta(rml_source);
 		system_interface->PopMessages();
-
-		Rml::String new_dp_ratio;
-		Rml::String new_active_themes;
-		Rml::String meta_source_field;
 
 		for (const auto& [name, content] : meta_handler->GetMetaList())
 		{
@@ -400,7 +441,17 @@ void SandboxWindow::ReloadSandboxDocument()
 			else if (name == "source")
 				meta_source_field = content;
 		}
+	}
 
+	// Also applied to fragments, which have no meta tags, so that they don't inherit the settings of a previous document.
+	if (SetPlaceholderAndCompare(el_dp_ratio, new_dp_ratio))
+		el_dp_ratio->DispatchEvent(Rml::EventId::Change, Rml::Dictionary{{"value", Rml::Variant{Rml::String()}}});
+	if (SetPlaceholderAndCompare(el_themes, new_active_themes))
+		el_themes->DispatchEvent(Rml::EventId::Change, Rml::Dictionary{{"value", Rml::Variant{Rml::String()}}});
+
+	Rml::ElementPtr new_element = nullptr;
+	if (is_complete_document)
+	{
 		Rml::String source_url = file_interface->GetWorkingDirectory() + "sandbox.rml";
 		if (!meta_source_field.empty())
 			source_url = meta_source_field;
@@ -409,11 +460,6 @@ void SandboxWindow::ReloadSandboxDocument()
 
 		Rml::StreamMemory stream((const Rml::byte*)rml_source.data(), rml_source.size());
 		stream.SetSourceURL(Rml::StringUtilities::Replace(source_url, ':', '|'));
-
-		if (SetPlaceholderAndCompare(el_dp_ratio, new_dp_ratio))
-			el_dp_ratio->DispatchEvent(Rml::EventId::Change, Rml::Dictionary{{"value", Rml::Variant{Rml::String()}}});
-		if (SetPlaceholderAndCompare(el_themes, new_active_themes))
-			el_themes->DispatchEvent(Rml::EventId::Change, Rml::Dictionary{{"value", Rml::Variant{Rml::String()}}});
 
 		// Instance the document directly to avoid the document being formatted before we apply the proper styles.
 		new_element = Rml::Factory::InstanceDocumentStream(context, &stream, context->GetDocumentsBaseTag());
@@ -429,19 +475,22 @@ void SandboxWindow::ReloadSandboxDocument()
 			base_style_sheet = defaults->CombineStyleSheetContainer(*document_style_sheet);
 		else
 			base_style_sheet = std::move(defaults);
+
+		sandbox_document = rmlui_static_cast<Rml::ElementDocument*>(new_element.get());
+		UpdateSandboxStylesheet();
 	}
 	else
 	{
-		Rml::ElementDocument* document = context->CreateDocument();
-		new_element = document->GetParentNode()->RemoveChild(document);
+		sandbox_document = context->CreateDocument();
+		new_element = sandbox_document->GetParentNode()->RemoveChild(sandbox_document);
 		base_style_sheet = fragment_style_sheet;
-		new_element->SetInnerRML(rml_source);
+
+		// Images look for their sprites as they are parsed, thus the styles must be applied first.
+		UpdateSandboxStylesheet();
+		sandbox_document->SetInnerRML(rml_source);
 	}
 
-	sandbox_document = rmlui_static_cast<Rml::ElementDocument*>(new_element.get());
 	el_target->AppendChild(std::move(new_element));
-
-	UpdateSandboxStylesheet();
 
 	sandbox_document->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
 }
@@ -455,10 +504,16 @@ void SandboxWindow::UpdateSandboxStylesheet()
 
 	auto new_style = base_style_sheet;
 
+	const auto contains_shader = [](const Rml::String& source) { return source.find("shader(") != Rml::String::npos; };
+	uses_shader = contains_shader(el_rml_source->GetValue());
+
 	if (el_inject_rcss->HasAttribute("checked"))
 	{
+		const Rml::String rcss_source = el_rcss_source->GetValue();
+		uses_shader |= contains_shader(rcss_source);
+
 		const Rml::String rcss_url = Rml::StringUtilities::Replace(file_interface->GetWorkingDirectory() + "sandbox.rcss", ':', '|');
-		auto user_style_sheet = MakeStyleSheet(el_rcss_source->GetValue(), rcss_url);
+		auto user_style_sheet = MakeStyleSheet(rcss_source, rcss_url);
 		new_style = new_style->CombineStyleSheetContainer(*user_style_sheet);
 	}
 
@@ -510,6 +565,7 @@ void SandboxWindow::LoadDocumentFromFile()
 	ApplyRcssSourceVisibility();
 
 	sandbox_source_url = path;
+	SetCurrentExample(nullptr);
 	SetRmlSource(rml_source);
 	DirtyStorage();
 
@@ -518,8 +574,6 @@ void SandboxWindow::LoadDocumentFromFile()
 
 void SandboxWindow::LoadDocumentFromClipboard()
 {
-	ClearCaches();
-
 	Rml::String rml_source;
 	Rml::GetSystemInterface()->GetClipboardText(rml_source);
 
@@ -529,18 +583,120 @@ void SandboxWindow::LoadDocumentFromClipboard()
 		return;
 	}
 
-	SetPlaceholder(el_working_directory, "");
-	const Rml::String working_directory = GetValueOrPlaceholder(el_working_directory);
-	file_interface->SetWorkingDirectory(working_directory);
+	LoadDocumentFromSource(rml_source, std::nullopt, !IsCompleteDocument(rml_source), "Successfully loaded from clipboard.");
+}
 
-	SetChecked(el_inject_rcss, !IsCompleteDocument(rml_source));
+void SandboxWindow::LoadDocumentFromSource(const Rml::String& rml_source, const std::optional<Rml::String>& rcss_source, bool inject_rcss,
+	const Rml::String& status)
+{
+	ClearCaches();
+
+	SetPlaceholder(el_working_directory, "");
+	file_interface->SetWorkingDirectory(GetValueOrPlaceholder(el_working_directory));
+
+	if (rcss_source)
+		el_rcss_source->SetValue(*rcss_source);
+
+	SetChecked(el_inject_rcss, inject_rcss);
 	ApplyRcssSourceVisibility();
 
 	sandbox_source_url.clear();
+	SetCurrentExample(nullptr);
 	SetRmlSource(rml_source);
 	DirtyStorage();
 
-	SetStatus("Successfully loaded from clipboard.", false);
+	SetStatus(status, false);
+}
+
+void SandboxWindow::ListExamples()
+{
+	const Rml::String root = PlatformExtensions::FindSamplesRoot() + g_examples_path;
+
+	auto GetSorted = [](Rml::StringList list) {
+		std::sort(list.begin(), list.end());
+		return list;
+	};
+	auto GetTitle = [](const Rml::String& name) {
+		Rml::String title = Rml::StringUtilities::Replace(name, '_', ' ');
+		title[0] = Rml::StringUtilities::ToUpper(title.substr(0, 1))[0];
+		return title;
+	};
+
+	Rml::String rml;
+	for (const Rml::String& category : GetSorted(PlatformExtensions::ListDirectories(root)))
+	{
+		rml += "<div class=\"group\"><h2>" + GetTitle(category) + "</h2><div>";
+		for (const Rml::String& file_name : GetSorted(PlatformExtensions::ListFiles(root + category, "rml")))
+		{
+			const Rml::String name = file_name.substr(0, file_name.rfind('.'));
+			rml += "<button example=\"" + name + "\" category=\"" + category + "\">" + GetTitle(name) + "</button>";
+		}
+		rml += "</div></div>";
+	}
+	el_examples->SetInnerRML(rml);
+}
+
+void SandboxWindow::LoadExample(Rml::Element* example)
+{
+	const Rml::String title = example->GetInnerRML();
+	const Rml::String path =
+		g_examples_path + example->GetAttribute<Rml::String>("category", "") + '/' + example->GetAttribute<Rml::String>("example", "");
+
+	Rml::String rml, rcss;
+	if (!file_interface->LoadFile(path + ".rml", rml) || !file_interface->LoadFile(path + ".rcss", rcss))
+	{
+		SetStatus("Could not open example '" + title + "'.", true);
+		return;
+	}
+
+	// Don't let the settings of the previous document affect the example.
+	SetChecked(el_override_font_family, true);
+	el_themes->SetValue("");
+	el_dp_ratio->SetValue("");
+
+	// Text fields only submit a change event on user input.
+	ApplyActiveThemes();
+	ApplyDpRatio();
+
+	rml = Rml::StringUtilities::Replace(rml, "\r\n", "\n");
+	rcss = Rml::StringUtilities::Replace(rcss, "\r\n", "\n");
+	LoadDocumentFromSource(rml, rcss, true, "Loaded example '" + title + "'.");
+	SetCurrentExample(example);
+}
+
+void SandboxWindow::LoadAdjacentExample(int offset)
+{
+	Rml::ElementList examples;
+	el_menu->QuerySelectorAll(examples, "#examples button");
+	if (examples.empty())
+		return;
+
+	const int num_examples = (int)examples.size();
+	const int current_index = int(std::find(examples.begin(), examples.end(), current_example) - examples.begin());
+
+	// Without any current example, start from the first or last one.
+	const int index = (current_index < num_examples ? current_index + offset : (offset > 0 ? 0 : num_examples - 1));
+	LoadExample(examples[(index + num_examples) % num_examples]);
+}
+
+void SandboxWindow::SetCurrentExample(Rml::Element* example)
+{
+	if (current_example)
+		current_example->SetClass("current", false);
+	if (example)
+		example->SetClass("current", true);
+
+	current_example = example;
+	el_example_title->SetInnerRML(example ? example->GetInnerRML() : "Browse examples");
+}
+
+Rml::Element* SandboxWindow::FindExample(const Rml::String& name)
+{
+	Rml::ElementList examples;
+	el_menu->QuerySelectorAll(examples, "#examples button");
+	const auto it = std::find_if(examples.begin(), examples.end(),
+		[&](Rml::Element* example) { return example->GetAttribute<Rml::String>("example", "") == name; });
+	return it == examples.end() ? nullptr : *it;
 }
 
 void SandboxWindow::RefreshMessages()
@@ -662,6 +818,8 @@ void SandboxWindow::LoadFromStorage()
 
 	if (auto value = GetIfOption("source_url"))
 		sandbox_source_url = *value;
+	if (auto value = GetIfOption(g_example_key); value && !value->empty())
+		SetCurrentExample(FindExample(*value));
 
 	for (Rml::Element* element : GetFormControls())
 	{
@@ -696,6 +854,7 @@ void SandboxWindow::SaveToStorage()
 
 	Rml::UnorderedMap<Rml::String, Rml::String> options;
 	options["source_url"] = sandbox_source_url;
+	options[g_example_key] = (current_example ? current_example->GetAttribute<Rml::String>("example", "") : "");
 
 	for (Rml::Element* element : GetFormControls())
 	{

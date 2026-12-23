@@ -1,0 +1,26 @@
+<tabset>
+  <tab>Character</tab>
+  <panel>
+    <h2>Gimli</h2>
+    <p>Level 12 warrior, carrying his trusty axe.</p>
+  </panel>
+  <tab>Inventory</tab>
+  <panel>
+    <h2>Inventory</h2>
+    <p>One axe, a helmet, and half a loaf of bread.</p>
+  </panel>
+  <tab>Quests</tab>
+  <panel>
+    <h2>Quests</h2>
+    <p>Walk to the mountain. Do not look into any wells along the way.</p>
+  </panel>
+</tabset>
+
+<tabset class="vertical">
+  <tab>Video</tab>
+  <panel>Resolution, brightness, and frame rate.</panel>
+  <tab>Audio</tab>
+  <panel>Master, music, and dialog volumes.</panel>
+  <tab>Controls</tab>
+  <panel>Mouse, keyboard, and gamepad.</panel>
+</tabset>

@@ -1,0 +1,129 @@
+/* Custom properties are inherited, thus declaring them on the body makes them available to all elements. */
+body {
+  --bg:          #f0ebd8;
+  --surface:     #ffffff;
+  --surface-alt: #e6dfc6;
+  --fg:          #1d1d1d;
+  --muted:       #6a6a6a;
+  --primary:     #b73a2a;
+  --secondary:   #1c8a73;
+  --accent:      #d35400;
+  --border:      #c8c2a8;
+
+  --info:        #1d4ed8;
+  --success:     #15803d;
+  --warning:     #ca8a04;
+  --danger:      #b91c1c;
+
+  --radius:      10dp;
+  --gap:         16dp;
+  --gap-sm:      8dp;
+}
+@media (theme: dark) {
+  body {
+    --bg:          #18181b;
+    --surface:     #27272a;
+    --surface-alt: #3f3f46;
+    --fg:          #f4f4f5;
+    --muted:       #a1a1aa;
+    --primary:     #f87171;
+    --secondary:   #2dd4bf;
+    --accent:      #fbbf24;
+    --border:      #52525b;
+
+    --info:        #60a5fa;
+    --success:     #4ade80;
+    --warning:     #f59e0b;
+    --danger:      #ef4444;
+  }
+}
+@media (theme: high-contrast) {
+  body {
+    --bg:          #000000;
+    --surface:     #0a0a0a;
+    --surface-alt: #1a1a1a;
+    --fg:          #ffffff;
+    --muted:       #cccccc;
+    --primary:     #ffff00;
+    --secondary:   #00ffff;
+    --accent:      #ff00ff;
+    --border:      #ffffff;
+
+    --info:        #4488ff;
+    --success:     #00ff00;
+    --warning:     #ffaa00;
+    --danger:      #ff4444;
+
+    --radius:      0;
+  }
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: var(--fg);
+  background: var(--bg);
+  padding: var(--gap);
+}
+.banner {
+  color: var(--bg);
+  background: var(--primary);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  margin-bottom: var(--gap);
+}
+h1 { font-size: 26dp; font-weight: bold; margin: 5dp 0; }
+h2 { font-size: 20dp; font-weight: bold; }
+em { color: var(--accent); }
+.eyebrow { font-size: 12dp; font-weight: bold; }
+
+.surface {
+  background: var(--surface);
+  border: 1dp var(--border);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  margin-bottom: var(--gap);
+}
+.surface p { color: var(--muted); margin: var(--gap-sm) 0 var(--gap); }
+.surface .eyebrow { color: var(--secondary); }
+
+button {
+  display: inline-block;
+  color: var(--bg);
+  background: var(--primary);
+  border: 2dp var(--primary);
+  border-radius: var(--radius);
+  font-weight: bold;
+  padding: var(--gap-sm) var(--gap);
+  margin-right: var(--gap-sm);
+  transition: background-color color border-color 0.18s quadratic-in-out;
+}
+button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+button.ghost {
+  color: var(--fg);
+  background: transparent;
+  border-color: var(--border);
+}
+button.ghost:hover {
+  background: var(--surface-alt);
+  border-color: var(--secondary);
+}
+
+/* Each alert only selects its color, which is then used by the common rule. */
+.info    { --color: var(--info); }
+.success { --color: var(--success); }
+.warning { --color: var(--warning); }
+.danger  { --color: var(--danger); }
+.alert {
+  background: var(--surface-alt);
+  border-left: 5dp var(--color);
+  padding: var(--gap-sm);
+  margin: 4dp 0;
+}
+
+.stats { display: flex; gap: var(--gap); }
+.stats .surface { flex: 1; }
+.value { font-size: 30dp; font-weight: bold; color: var(--accent); }

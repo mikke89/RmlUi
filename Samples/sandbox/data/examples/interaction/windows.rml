@@ -1,0 +1,18 @@
+<div class="window a">
+  <handle class="title" move_target="#parent">Move this window</handle>
+  <div class="content">
+    <p>Handles can move or resize any element. Drag the title to move this window, or its
+    corner to resize it.</p>
+  </div>
+  <handle class="corner" size_target="#parent"/>
+</div>
+
+<div class="window b">
+  <handle class="title" move_target="#parent" edge_margin="20dp">Edge margin</handle>
+  <div class="content">
+    <p>This window stays 20 dp from the edges.</p>
+  </div>
+  <handle class="corner" size_target="#parent" edge_margin="20dp"/>
+</div>
+
+<handle class="ball" move_target="#self">Drag me</handle>

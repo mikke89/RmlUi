@@ -1,0 +1,50 @@
+<h2>Perspective</h2>
+<div class="stage">
+  <div class="window">
+    <div class="title">Perspective transform</div>
+    <div class="content">
+      <div class="scene">
+        <div class="cube">
+          <div class="face back">6</div>
+          <div class="face top">5</div>
+          <div class="face left">4</div>
+          <div class="face bottom">3</div>
+          <div class="face right">2</div>
+          <div class="face front">1</div>
+        </div>
+      </div>
+      <p>The window and everything inside it rotates in three dimensions. Elements remain interactive while they
+      are transformed, try to click the button.</p>
+      <button>A wild button appears!</button>
+    </div>
+  </div>
+</div>
+
+<h2>Spinning cube</h2>
+<div class="scene">
+  <div class="cube spin">
+    <div class="face back">6</div>
+    <div class="face top">5</div>
+    <div class="face left">4</div>
+    <div class="face bottom">3</div>
+    <div class="face right">2</div>
+    <div class="face front">1</div>
+  </div>
+</div>
+
+<h2>Interpolation</h2>
+<div class="row">
+  <div class="track"><div class="box generic">generic</div></div>
+  <div class="track"><div class="box combine">combine</div></div>
+  <div class="track"><div class="box decompose">decompose</div></div>
+</div>
+
+<h2>Hover the boxes</h2>
+<div class="row">
+  <div class="box translate">translate</div>
+  <div class="box rotate">rotate</div>
+  <div class="box scale">scale</div>
+  <div class="box skew">skew</div>
+  <div class="box origin">origin</div>
+  <div class="flip"><div class="box">3D</div></div>
+</div>

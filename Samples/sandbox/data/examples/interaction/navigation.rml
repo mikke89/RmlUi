@@ -1,0 +1,13 @@
+<p>Click a button, then move between them with the <em>arrow keys</em> or <em>tab</em>.</p>
+
+<div class="grid">
+  <button>Sword</button><button>Shield</button><button>Helmet</button><button>Potion</button>
+  <button>Rope</button><button>Map</button><button class="hidden">Torch</button><button>Key</button>
+  <button>Ring</button><button>Scroll</button><button>Bread</button><button>Gem</button>
+</div>
+
+<div class="bar">
+  <button>Use</button>
+  <button>Drop</button>
+  <button>Close</button>
+</div>

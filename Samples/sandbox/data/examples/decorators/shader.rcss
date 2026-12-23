@@ -1,0 +1,50 @@
+.creation {
+  height: 200dp;
+  border-radius: 20dp;
+  border: 3dp #ddd;
+  decorator: shader("creation");
+}
+.circle {
+  width: 110dp;
+  height: 110dp;
+  border-radius: 60dp;
+}
+.hue {
+  width: 110dp;
+  height: 110dp;
+  filter: hue-rotate(140deg);
+}
+/* The shader is only visible where the mask is opaque, here inside the text. */
+.title {
+  width: 230dp;
+  height: 110dp;
+  font-size: 80dp;
+  font-weight: bold;
+  border-width: 0;
+  mask-image: text("RmlUi");
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  line-height: 1.4;
+  color: #dde;
+  background: #14161c;
+  padding: 20dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 20dp 0 12dp;
+}
+p { margin-bottom: 15dp; }
+em { color: #fc6; }
+.row {
+  padding: 15dp;
+  background: #ccd5e0;
+  border-radius: 10dp;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15dp;
+}

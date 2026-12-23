@@ -1,0 +1,59 @@
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  line-height: 1.4;
+  color: #333;
+  background: #fbfaf6;
+  padding: 15dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #a33;
+  margin: 15dp 0 8dp;
+}
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10dp;
+}
+.columns p {
+  flex: 1 1 110dp;
+  padding: 8dp 10dp;
+  background: #fff;
+  border: 1dp #ddd6c8;
+  border-radius: 4dp;
+}
+
+.left { text-align: left; }
+.center { text-align: center; }
+.right { text-align: right; }
+.justify { text-align: justify; }
+
+.underline { text-decoration: underline; }
+.overline { text-decoration: overline; }
+.line-through { text-decoration: line-through; }
+.uppercase { text-transform: uppercase; }
+.spacing { letter-spacing: 3dp; }
+.super, .sub { font-size: 0.7em; }
+.super { vertical-align: super; }
+.sub { vertical-align: sub; }
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ellipsis:hover {
+  white-space: normal;
+}
+.break {
+  word-break: break-word;
+}
+.break:hover {
+  word-break: normal;
+}
+.pre {
+  white-space: pre;
+}

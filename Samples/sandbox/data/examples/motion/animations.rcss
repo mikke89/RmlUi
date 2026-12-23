@@ -1,0 +1,128 @@
+/* animation: <duration> <delay>? <tween>? <repetitions>|infinite? alternate? paused? <keyframes> */
+
+.start-game {
+  transform-origin: 30% 80%;
+  animation: 3.1s elastic-in-out infinite alternate start-game;
+}
+@keyframes start-game {
+  from { transform: rotate(370deg) translateX(40dp) scale(1.1); }
+  60%  { transform: rotate(10deg) translateX(40dp) scale(1); }
+  to   { transform: rotate(0deg) translateX(0dp) scale(1.6); }
+}
+
+.high-scores { animation: 3.3s sine-in-out infinite alternate high-scores; }
+@keyframes high-scores {
+  from { margin-left: -80dp; }
+  15%  { margin-left: 0dp; }
+  to   { margin-left: 160dp; }
+}
+
+.options { animation: 2.1s infinite options; }
+.options:hover { animation: 1s infinite spinner; }
+@keyframes options {
+  0%, 100% { background-color: #36c; }
+  20%      { background-color: #83c; }
+  40%      { background-color: #088; }
+  70%      { background-color: #48f2; }
+}
+@keyframes spinner {
+  from { transform: scale(1.0) rotate(0deg); }
+  25%  { transform: scale(1.2) rotate(90deg); }
+  50%  { transform: scale(1.3) rotate(180deg); }
+  75%  { transform: scale(1.2) rotate(270deg); }
+  to   { transform: scale(1.0) rotate(360deg); }
+}
+
+.help { animation: 5s infinite help; }
+@keyframes help {
+  0%        { opacity: 0; text-align: left; }
+  20%, 30%  { opacity: 1; text-align: left; }
+  45%, 55%  { text-align: center; }
+  70%, 80%  { opacity: 1; text-align: right; }
+  100%      { opacity: 0; text-align: right; }
+}
+
+.exit { animation: 3s bounce-out infinite alternate exit; }
+@keyframes exit {
+  from { transform: rotate(45deg); }
+  to   { transform: translate(180dp, 80dp) rotate(1215deg); }
+}
+
+.acrobat {
+  width: 130dp;
+  margin: 0 auto;
+  padding: 8dp 0;
+  text-align: center;
+  color: #fff;
+  background: #c55;
+  animation: 5s bounce-out infinite acrobat;
+}
+@keyframes acrobat {
+  25%  { transform: rotate(180deg); }
+  40%  { transform: rotate(180deg) translateX(110dp); }
+  60%  { transform: rotate(180deg) translateX(-110dp); }
+  75%  { transform: rotate(180deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.grow {
+  width: 25dp;
+  height: 25dp;
+  background: #e94;
+  animation: 2s cubic-in-out infinite alternate grow;
+}
+@keyframes grow {
+  0%, 30% { background-color: #d99; }
+  50%     { background-color: #5b8; }
+  to      { background-color: #a5e; width: 100%; }
+}
+
+.invaders img { animation: 1.2s sine-in-out infinite alternate march; }
+.invaders img:nth-child(even) { animation: 1.2s 0.6s sine-in-out infinite alternate march; }
+@keyframes march {
+  from { transform: translateX(-20dp); image-color: #e65; }
+  to   { transform: translateX(20dp) translateY(-15dp); image-color: #69c; }
+}
+
+body {
+  font-family: LatoLatin;
+  font-size: 16dp;
+  color: #333;
+  background: #f7f7f2;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+}
+.menu {
+  height: 400dp;
+  max-width: 400dp;
+  padding: 25dp 30dp;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #223;
+  border-radius: 8dp;
+}
+.menu button {
+  display: block;
+  width: 130dp;
+  padding: 8dp 15dp;
+  margin-bottom: 20dp;
+  color: #fff;
+  background: #36c;
+  border-radius: 6dp;
+  transition: background-color 0.35s cubic-out;
+}
+.menu button:hover {
+  background: #e6d460;
+}
+.stage {
+  padding: 20dp 0;
+  margin-bottom: 8dp;
+  overflow: hidden;
+  background: #e6e6dc;
+}
+.invaders { text-align: center; }

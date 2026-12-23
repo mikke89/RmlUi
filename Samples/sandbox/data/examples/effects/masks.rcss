@@ -1,0 +1,75 @@
+body {
+  font-family: LatoLatin;
+  font-size: 14dp;
+  color: #dcd6ea;
+  background: #241d33;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 17dp;
+  font-weight: bold;
+  margin: 18dp 0 12dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15dp;
+}
+.item {
+  text-align: center;
+}
+.art {
+  width: 100dp;
+  height: 80dp;
+  decorator: repeating-linear-gradient(45deg, #fff2 0, #fff2 8dp, transparent 8dp, transparent 16dp), linear-gradient(135deg, #f36, #63f);
+}
+
+/* Any decorator can be used as a mask, the element is shown where the mask is opaque. */
+.fade { mask-image: linear-gradient(to right, black 30%, transparent); }
+.spotlight { mask-image: radial-gradient(circle closest-side, black 60%, transparent); }
+.alien { mask-image: image(/assets/high_scores_alien_2.tga contain); }
+.sweep { mask-image: conic-gradient(black, transparent); }
+
+.porthole {
+  position: relative;
+  width: 100dp;
+  height: 100dp;
+  margin: 0 10dp 5dp;
+  background: #aef;
+  border: 6dp #854;
+  border-radius: 56dp;
+}
+.porthole.hidden {
+  overflow: hidden;
+}
+.sun {
+  position: absolute;
+  left: 60dp;
+  top: 10dp;
+  width: 60dp;
+  height: 60dp;
+  background: #fc3;
+  border-radius: 30dp;
+}
+.sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40dp;
+  background: #27a;
+}
+
+.reveal {
+  width: 260dp;
+  background: #3a3050;
+}
+.reveal .art {
+  width: 40dp;
+  overflow: hidden;
+  transition: width 0.6s cubic-out;
+}
+.reveal:hover .art {
+  width: 260dp;
+}

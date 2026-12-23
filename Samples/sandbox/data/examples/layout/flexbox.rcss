@@ -1,0 +1,88 @@
+.columns {
+  display: flex;
+  gap: 6dp;
+  padding: 6dp;
+  background: #66806a;
+}
+.columns div {
+  flex: 1;
+  padding: 10dp;
+  background-color: #fff1af;
+  transition: flex background-color 0.2s cubic-out;
+}
+.columns .wide { flex: 2; }
+.columns div:hover {
+  flex: 1.5;
+  background-color: #f4cd75;
+}
+.columns .wide:hover { flex: 2.5; }
+
+.flex-start    { justify-content: flex-start; }
+.center        { justify-content: center; }
+.flex-end      { justify-content: flex-end; }
+.space-between { justify-content: space-between; }
+.space-around  { justify-content: space-around; }
+.space-evenly  { justify-content: space-evenly; }
+
+.auto div   { flex: auto; }
+.none div   { flex: none; }
+.number div { flex: 1; }
+
+.wrap { flex-wrap: wrap; }
+
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #ccd;
+  background: #22242e;
+  padding: 10dp 15% 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  color: #fff;
+  margin: 30dp 0 10dp;
+}
+h3 {
+  display: block;
+  font-size: 1.3em;
+  text-align: center;
+  color: #243434;
+  border-bottom: 1dp #666;
+}
+p {
+  color: #444;
+  margin: 0.6em 0;
+}
+em {
+  font-style: italic;
+}
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4dp;
+}
+.row span { width: 115dp; }
+.lane {
+  display: flex;
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 32dp;
+  background: #343847;
+}
+.lane img { image-color: #fc6; }
+.text {
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 4dp;
+  padding: 4dp;
+  overflow: hidden;
+}
+.text div {
+  padding: 3dp 8dp;
+  text-align: center;
+  color: #243434;
+  background: #fff1af;
+  overflow: hidden;
+}

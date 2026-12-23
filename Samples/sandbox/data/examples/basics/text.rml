@@ -1,0 +1,25 @@
+<h2>Alignment</h2>
+<div class="columns">
+  <p class="left">Left aligned text, wrapping down to the next lines.</p>
+  <p class="center">Centered text, wrapping down to the next lines.</p>
+  <p class="right">Right aligned text, wrapping down to the next lines.</p>
+  <p class="justify">Justified text, where spaces expand to fill each line.</p>
+</div>
+
+<h2>Styles</h2>
+<p>
+  <span class="underline">Underline</span>, <span class="overline">overline</span>,
+  <span class="line-through">line-through</span>, <span class="uppercase">uppercase</span>,
+  <span class="spacing">letter spacing</span>, <strong>bold</strong>, <em>italic</em>,
+  mc<span class="super">2</span>, H<span class="sub">2</span>O, 😍🚀🎉
+</p>
+
+<h2>Overflow, hover to change</h2>
+<div class="columns">
+  <p class="ellipsis">This text is too long to fit on a single line, so that it is cut off with an ellipsis.</p>
+  <p class="break">Pneumonoultramicroscopicsilicovolcanoconiosis</p>
+</div>
+
+<h2>White space</h2>
+<p class="pre">Keeps    spaces
+  and new lines.</p>
