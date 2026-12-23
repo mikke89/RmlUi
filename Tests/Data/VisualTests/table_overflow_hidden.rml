@@ -1,0 +1,50 @@
+<rml>
+<head>
+	<title>Table with hidden overflow</title>
+	<link type="text/rcss" href="../style.rcss"/>
+	<link rel="help" href="https://www.w3.org/TR/css-tables-3/#global-style-overrides" />
+	<meta name="Description" content="Tables with hidden overflow should clip cells to within the rounded borders." />
+	<style>
+		.item {
+			box-sizing: border-box;
+			width: 200dp;
+			margin-bottom: 20dp;
+			border: 5dp #c33;
+			border-radius: 40dp;
+			background: #cc8;
+			color: #fff;
+			overflow: hidden;
+		}
+		td {
+			height: 40dp;
+			background: #246;
+		}
+		.wide {
+			width: 300dp;
+			height: 10dp;
+			background: #fa0;
+		}
+	</style>
+</head>
+
+<body>
+<table class="item">
+	<tr><td/><td/></tr>
+	<tr><td/><td/></tr>
+</table>
+
+<table class="item" style="padding: 5dp; gap: 5dp">
+	<tr><td/><td/></tr>
+	<tr><td/><td/></tr>
+</table>
+
+<table class="item">
+	<tr><td><div class="wide"/></td></tr>
+</table>
+
+<table class="item">
+	<tr><td>LOOOOOOOOOOOOOOOOOOOOONG</td></tr>
+</table>
+<handle size_target="#document"/>
+</body>
+</rml>

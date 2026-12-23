@@ -62,6 +62,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 - Fix relative paths in the `src` property of `@font-face` rules, now being relative to the source file they are declared in.
 - Apply `text-transform` to letters beyond ASCII. #1051 (thanks @ghidosoft)
 - Table formatting: Fix flexible column widths declared on first-row cells. #1023 #1028 (thanks @Sallee1)
+- Table formatting: Support `overflow: hidden` on table elements.
 
 ### Input elements
 

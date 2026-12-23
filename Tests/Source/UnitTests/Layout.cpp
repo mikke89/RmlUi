@@ -3,6 +3,7 @@
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/ElementUtilities.h>
 #include <doctest.h>
 
 using namespace Rml;
@@ -270,6 +271,82 @@ TEST_CASE("Layout.ScrollableOverflow.ChildMarginTriggersScrollbar")
 		CHECK(e->GetScrollHeight() == doctest::Approx(95.f + 20.f)); // Child height (w/margin) + container padding
 		CHECK(e->GetClientWidth() == doctest::Approx(100.f - 15.f)); // Container width - Scrollbar width
 	}
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("Layout.Table.OverflowHidden")
+{
+	const String document_rml = R"(
+<rml>
+<head>
+	<link type="text/rcss" href="/../Tests/Data/style.rcss"/>
+	<style>
+		scrollbarvertical { width: 15px; }
+		scrollbarhorizontal { height: 15px; }
+		#wrapper { width: 300px; height: 200px; overflow: auto; }
+		#table { width: 100px; border: 5px #c33; border-radius: 10px; }
+		#cell { height: 50px; border: 0; padding: 0; }
+		#content { width: 400px; height: 20px; }
+	</style>
+</head>
+<body>
+	<div id="wrapper"><table id="table"><tr id="row"><td id="cell"><div id="content"/></td></tr></table></div>
+</body>
+</rml>
+)";
+
+	Context* context = TestsShell::GetContext();
+	REQUIRE(context);
+
+	ElementDocument* document = context->LoadDocumentFromMemory(document_rml);
+	REQUIRE(document);
+	document->Show();
+	TestsShell::RenderLoop();
+
+	Element* wrapper = document->GetElementById("wrapper");
+	Element* table = document->GetElementById("table");
+	Element* row = document->GetElementById("row");
+	Element* cell = document->GetElementById("cell");
+	Element* content = document->GetElementById("content");
+
+	auto num_clip_masks = [&] {
+		Rectanglei clip_region;
+		ClipMaskGeometryList clip_mask_list;
+		ElementUtilities::GetClippingRegion(content, clip_region, &clip_mask_list);
+		return clip_mask_list.size();
+	};
+
+	// By default, the overflow of the table is visible and caught by the wrapper.
+	const Vector2f table_size = table->GetBox().GetSize();
+	const Vector2f cell_size = cell->GetBox().GetSize();
+	CHECK(cell_size.y == doctest::Approx(50.f));
+	CHECK(wrapper->GetScrollWidth() > 400.f);
+	CHECK(num_clip_masks() == 0);
+
+	// Hidden overflow should only affect clipping and the overflow, not the layout of the table.
+	table->SetProperty("overflow", "hidden");
+	TestsShell::RenderLoop();
+	CHECK(table->GetBox().GetSize() == table_size);
+	CHECK(cell->GetBox().GetSize() == cell_size);
+	CHECK(wrapper->GetScrollWidth() == doctest::Approx(300.f));
+	CHECK(table->GetScrollWidth() >= 400.f);
+	CHECK(num_clip_masks() == 1);
+
+	// Tables don't have any scrollbars, including when they were previously enabled on the same element.
+	const float client_width = table->GetClientWidth();
+	table->SetProperty("display", "block");
+	table->SetProperty("overflow", "scroll");
+	row->SetProperty("display", "none");
+	TestsShell::RenderLoop();
+	CHECK(table->GetClientWidth() == doctest::Approx(client_width - 15.f));
+	table->SetProperty("overflow", "hidden");
+	table->RemoveProperty("display");
+	row->RemoveProperty("display");
+	TestsShell::RenderLoop();
+	CHECK(table->GetClientWidth() == doctest::Approx(client_width));
+	CHECK(table->GetBox().GetSize() == table_size);
 
 	document->Close();
 	TestsShell::ShutdownShell();
