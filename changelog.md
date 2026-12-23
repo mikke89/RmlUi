@@ -101,6 +101,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 - Vulkan: Added full support for advanced rendering effects. #836 (thanks @wh1t3lord)
 - Vulkan: Fix building on macOS and make compatible with MoltenVK. #1010 #1011 (thanks @nikovacs)
 - Win32 + DirectX 12 backend: Do not use scaling during resize. #1053
+- SDL + OpenGL 3: Use and require SDL 3 when building for Emscripten, use native SDL image loader instead of SDL_image.
 
 ### Lua plugin
 
@@ -134,6 +135,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 - `Element::GetInnerRML` and `Element::GetRML` now take an additional `GetRMLConfig` parameter. Overrides in custom elements must be updated. Callers can use the parameter-less `Element::GetInnerRML()` like before.
 - URLs in the `src` property of a `@font-face` rule are now considered relative to the source file where the rule is declared, like other URLs.
 - Contents placed within `<textarea>` in the RML source now decode RML first, e.g. `&amp;` is turned into a literal `&`.
+- 'SDL_GL3' backend with Emscripten: Now requires Emscripten with SDL version 3.4.0 or newer.
 - Removed the `SDLrenderer`, as announced in the previous version. Consider moving to the `SDL GPU` renderer together with SDL 3, which is still fully supported.
 
 ## RmlUi 6.3

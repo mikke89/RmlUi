@@ -96,28 +96,28 @@ if(RMLUI_BACKEND MATCHES "^Wayland")
 	file(MAKE_DIRECTORY "${rmlui_wayland_generated_dir}")
 	add_custom_command(
 		OUTPUT
-			"${rmlui_wayland_cursor_shape_header}"
-			"${rmlui_wayland_cursor_shape_code}"
-			"${rmlui_wayland_tablet_code}"
+		"${rmlui_wayland_cursor_shape_header}"
+		"${rmlui_wayland_cursor_shape_code}"
+		"${rmlui_wayland_tablet_code}"
 		COMMAND
-			"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" client-header
-			"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}" "${rmlui_wayland_cursor_shape_header}"
+		"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" client-header
+		"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}" "${rmlui_wayland_cursor_shape_header}"
 		COMMAND
-			"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" private-code
-			"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}" "${rmlui_wayland_cursor_shape_code}"
+		"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" private-code
+		"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}" "${rmlui_wayland_cursor_shape_code}"
 		COMMAND
-			"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" private-code
-			"${RMLUI_WAYLAND_TABLET_PROTOCOL}" "${rmlui_wayland_tablet_code}"
+		"${RMLUI_WAYLAND_SCANNER_EXECUTABLE}" private-code
+		"${RMLUI_WAYLAND_TABLET_PROTOCOL}" "${rmlui_wayland_tablet_code}"
 		DEPENDS
-			"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}"
-			"${RMLUI_WAYLAND_TABLET_PROTOCOL}"
+		"${RMLUI_WAYLAND_CURSOR_SHAPE_PROTOCOL}"
+		"${RMLUI_WAYLAND_TABLET_PROTOCOL}"
 		VERBATIM
 	)
 	add_custom_target(rmlui_backend_Wayland_protocols
 		DEPENDS
-			"${rmlui_wayland_cursor_shape_header}"
-			"${rmlui_wayland_cursor_shape_code}"
-			"${rmlui_wayland_tablet_code}"
+		"${rmlui_wayland_cursor_shape_header}"
+		"${rmlui_wayland_cursor_shape_code}"
+		"${rmlui_wayland_tablet_code}"
 	)
 	add_dependencies(rmlui_backend_Wayland_GL3 rmlui_backend_Wayland_protocols)
 	target_sources(rmlui_backend_Wayland_GL3 INTERFACE
@@ -167,7 +167,12 @@ target_sources(rmlui_backend_SDL_GL3 INTERFACE
 	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Renderer_GL3.h"
 	"${CMAKE_CURRENT_LIST_DIR}/RmlUi_Include_GL3.h"
 )
-target_link_libraries(rmlui_backend_SDL_GL3 INTERFACE rmlui_backend_common_headers SDL::SDL SDL_image::SDL_image)
+target_link_libraries(rmlui_backend_SDL_GL3 INTERFACE rmlui_backend_common_headers SDL::SDL)
+if(TARGET SDL_image::SDL_image)
+	target_link_libraries(rmlui_backend_SDL_GL3 INTERFACE SDL_image::SDL_image)
+else()
+	target_compile_definitions(rmlui_backend_SDL_GL3 INTERFACE RMLUI_SDL_NATIVE_IMAGE_LOADER)
+endif()
 if(UNIX)
 	# The OpenGL 3 renderer implementation uses dlopen/dlclose
 	# This is required in some UNIX and UNIX-like operating systems to load shared object files at runtime

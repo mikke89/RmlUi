@@ -6,23 +6,35 @@
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi/Core/Log.h>
 #include <RmlUi/Core/Profiling.h>
-
-#if SDL_MAJOR_VERSION >= 3
-	#include <SDL3_image/SDL_image.h>
-#else
-	#include <SDL_image.h>
-#endif
+#include <RmlUi/Core/StringUtilities.h>
 
 #if defined RMLUI_PLATFORM_EMSCRIPTEN
+	#if SDL_MAJOR_VERSION < 3 || !SDL_VERSION_ATLEAST(3, 4, 0)
+		#error "Building with Emscripten requires SDL 3.4 or newer."
+	#endif
+	#ifndef RMLUI_SDL_NATIVE_IMAGE_LOADER
+		#define RMLUI_SDL_NATIVE_IMAGE_LOADER
+	#endif
 	#include <emscripten.h>
 #elif SDL_MAJOR_VERSION == 2 && !(SDL_VIDEO_RENDER_OGL)
 	#error "Only the OpenGL SDL backend is supported."
 #endif
 
+#if defined RMLUI_SDL_NATIVE_IMAGE_LOADER
+	#if SDL_MAJOR_VERSION < 3 || !SDL_VERSION_ATLEAST(3, 4, 0)
+		#error "Building with SDL 3 native image loading requires SDL 3.4 or newer."
+	#endif
+#elif SDL_MAJOR_VERSION >= 3
+	#include <SDL3_image/SDL_image.h>
+#else
+	#include <SDL_image.h>
+#endif
+
 /**
     Custom render interface example for the SDL/GL3 backend.
 
-    Overloads the OpenGL3 render interface to load textures through SDL_image's built-in texture loading functionality.
+    Overloads the OpenGL3 render interface to load textures through SDL_image's built-in texture loading functionality,
+    or through SDL itself when SDL_image is not available.
  */
 class RenderInterface_GL3_SDL : public RenderInterface_GL3 {
 public:
@@ -30,6 +42,14 @@ public:
 
 	Rml::TextureHandle LoadTexture(Rml::Vector2i& texture_dimensions, const Rml::String& source) override
 	{
+		const size_t i_ext = source.rfind('.');
+		const Rml::String extension = Rml::StringUtilities::ToLower(i_ext == Rml::String::npos ? Rml::String() : source.substr(i_ext + 1));
+
+#if defined RMLUI_SDL_NATIVE_IMAGE_LOADER
+		if (extension == "tga")
+			return RenderInterface_GL3::LoadTexture(texture_dimensions, source);
+#endif
+
 		Rml::FileInterface* file_interface = Rml::GetFileInterface();
 		Rml::FileHandle file_handle = file_interface->Open(source);
 		if (!file_handle)
@@ -44,10 +64,12 @@ public:
 		file_interface->Read(buffer.get(), buffer_size, file_handle);
 		file_interface->Close(file_handle);
 
-		const size_t i_ext = source.rfind('.');
-		Rml::String extension = (i_ext == Rml::String::npos ? Rml::String() : source.substr(i_ext + 1));
-
-#if SDL_MAJOR_VERSION >= 3
+#if defined RMLUI_SDL_NATIVE_IMAGE_LOADER
+		auto CreateSurface = [&]() { return SDL_LoadSurface_IO(SDL_IOFromMem(buffer.get(), buffer_size), true); };
+		auto GetSurfaceFormat = [](SDL_Surface* surface) { return surface->format; };
+		auto ConvertSurface = [](SDL_Surface* surface, SDL_PixelFormat format) { return SDL_ConvertSurface(surface, format); };
+		auto DestroySurface = [](SDL_Surface* surface) { SDL_DestroySurface(surface); };
+#elif SDL_MAJOR_VERSION >= 3
 		auto CreateSurface = [&]() { return IMG_LoadTyped_IO(SDL_IOFromMem(buffer.get(), int(buffer_size)), 1, extension.c_str()); };
 		auto GetSurfaceFormat = [](SDL_Surface* surface) { return surface->format; };
 		auto ConvertSurface = [](SDL_Surface* surface, SDL_PixelFormat format) { return SDL_ConvertSurface(surface, format); };

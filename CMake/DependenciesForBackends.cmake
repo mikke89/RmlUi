@@ -13,15 +13,17 @@ if(RMLUI_BACKEND MATCHES "^SDL")
 	mark_as_advanced(RMLUI_SDL_VERSION_MAJOR)
 
 	# List of SDL backends that require SDL_image to work with samples
-	set(RMLUI_SDL_BACKENDS_WITH_SDLIMAGE "SDL_GL2" "SDL_GL3" "SDL_DX12" "SDL_GPU")
+	set(RMLUI_SDL_BACKENDS_WITH_SDL_IMAGE "SDL_GL2" "SDL_GL3" "SDL_DX12" "SDL_GPU")
 
 	# Determine if the selected SDL backend requires SDL_image
-	if(RMLUI_BACKEND IN_LIST RMLUI_SDL_BACKENDS_WITH_SDLIMAGE)
-		set(RMLUI_SDLIMAGE_REQUIRED TRUE)
+	if(EMSCRIPTEN)
+		set(RMLUI_SDL_IMAGE_REQUIRED FALSE)
+	elseif(RMLUI_BACKEND IN_LIST RMLUI_SDL_BACKENDS_WITH_SDL_IMAGE)
+		set(RMLUI_SDL_IMAGE_REQUIRED TRUE)
 	else()
-		set(RMLUI_SDLIMAGE_REQUIRED FALSE)
+		set(RMLUI_SDL_IMAGE_REQUIRED FALSE)
 	endif()
-	unset(RMLUI_SDL_BACKENDS_WITH_SDLIMAGE)
+	unset(RMLUI_SDL_BACKENDS_WITH_SDL_IMAGE)
 endif()
 
 # SDL 3
@@ -42,7 +44,7 @@ if(RMLUI_BACKEND MATCHES "^SDL" AND (RMLUI_SDL_VERSION_MAJOR EQUAL "3" OR RMLUI_
 		target_link_libraries(SDL::SDL INTERFACE SDL3::SDL3)
 		target_compile_definitions(SDL::SDL INTERFACE RMLUI_SDL_VERSION_MAJOR=3)
 
-		if(RMLUI_SDLIMAGE_REQUIRED)
+		if(RMLUI_SDL_IMAGE_REQUIRED)
 			find_package("SDL3_image")
 			report_dependency_found_or_error("SDL3_image" "SDL3_image" SDL3_image::SDL3_image)
 			add_library(SDL_image::SDL_image INTERFACE IMPORTED)
@@ -53,6 +55,10 @@ endif()
 
 # SDL 2
 if(RMLUI_BACKEND MATCHES "^SDL" AND NOT TARGET SDL::SDL AND (RMLUI_SDL_VERSION_MAJOR EQUAL "2" OR RMLUI_SDL_VERSION_MAJOR STREQUAL ""))
+	if(EMSCRIPTEN)
+		message(FATAL_ERROR "RmlUi Emscripten support is only compatible with SDL 3. Please set RMLUI_SDL_VERSION_MAJOR=3 or upgrade your Emscripten version.")
+	endif()
+
 	# Although the official CMake find module is called FindSDL.cmake, the official config module provided by the SDL
 	# package for its version 2 is called SDL2Config.cmake. Following this trend, the official SDL config files change
 	# their name according to their major version number
@@ -87,7 +93,7 @@ if(RMLUI_BACKEND MATCHES "^SDL" AND NOT TARGET SDL::SDL AND (RMLUI_SDL_VERSION_M
 		message(FATAL_ERROR "SDL GPU backend (${RMLUI_BACKEND}) requires SDL3 (found ${SDL2_VERSION}).")
 	endif()
 
-	if(RMLUI_SDLIMAGE_REQUIRED)
+	if(RMLUI_SDL_IMAGE_REQUIRED)
 		find_package("SDL2_image")
 		report_dependency_found_or_error("SDL2_image" "SDL2_image" SDL2_image::SDL2_image)
 		add_library(SDL_image::SDL_image INTERFACE IMPORTED)
