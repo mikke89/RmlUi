@@ -101,6 +101,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 - Vulkan: Added full support for advanced rendering effects. #836 (thanks @wh1t3lord)
 - Vulkan: Fix building on macOS and make compatible with MoltenVK. #1010 #1011 (thanks @nikovacs)
 - Win32 + DirectX 12 backend: Do not use scaling during resize. #1053
+- SDL + OpenGL 3: Add support for SDL 3 when building for Emscripten, now used by default unless SDL 2 is selected with `RMLUI_SDL_VERSION_MAJOR=2`. SDL_image is not available in this configuration, instead images are loaded using SDL itself with support for PNG, BMP, and TGA files.
 
 ### Lua plugin
 

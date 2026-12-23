@@ -191,7 +191,7 @@ The provided backends on the other hand are not intended to be used directly by 
 | GLFW                | ✅<br>`GLFW_GL2`  |  ✅<br>`GLFW_GL3`   | ✅<br>`GLFW_VK`  |                 | ✅<br>`GLFW_DX11`  | ✅<br>`GLFW_DX12`  |
 | SDL¹                |  ✅<br>`SDL_GL2`  |  ✅²<br>`SDL_GL3`   |  ✅<br>`SDL_VK`  | ✅<br>`SDL_GPU` |                    |  ✅<br>`SDL_DX12`  |
 
-¹ SDL backends extend their respective renderers to provide image support based on SDL_image.\
+¹ SDL backends extend their respective renderers to provide image support based on SDL_image. With SDL 3 on Emscripten, SDL's built-in image support is used instead.\
 ² Supports Emscripten compilation target.
 
 When building the samples, the backend can be selected by setting the CMake option `RMLUI_BACKEND` to a combination of a platform and renderer, according to the above table.

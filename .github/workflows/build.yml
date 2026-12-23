@@ -226,6 +226,11 @@ jobs:
     env:
       EMSDK_VERSION: 7.0.0
 
+    strategy:
+      fail-fast: false
+      matrix:
+        sdl_version: [2, 3]
+
     steps:
     - uses: actions/checkout@v6
 
@@ -246,7 +251,7 @@ jobs:
         emcmake cmake -B Build --preset samples -Wdev -Werror=dev -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_SHARED_LIBS=OFF -DRMLUI_WARNINGS_AS_ERRORS=ON \
         -DCMAKE_MODULE_PATH=$GITHUB_WORKSPACE/CMake/Modules/Emscripten \
-        -DRMLUI_SDL_VERSION_MAJOR=2
+        -DRMLUI_SDL_VERSION_MAJOR=${{ matrix.sdl_version }}
 
     - name: Build
       run: |-

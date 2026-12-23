@@ -6,8 +6,13 @@
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi/Core/Log.h>
 #include <RmlUi/Core/Profiling.h>
+#include <RmlUi/Core/StringUtilities.h>
 
-#if SDL_MAJOR_VERSION >= 3
+#if defined RMLUI_SDL_WITHOUT_SDL_IMAGE
+	#if SDL_MAJOR_VERSION < 3 || !SDL_VERSION_ATLEAST(3, 4, 0)
+		#error "Building without SDL_image requires SDL 3.4 or newer."
+	#endif
+#elif SDL_MAJOR_VERSION >= 3
 	#include <SDL3_image/SDL_image.h>
 #else
 	#include <SDL_image.h>
@@ -22,7 +27,8 @@
 /**
     Custom render interface example for the SDL/GL3 backend.
 
-    Overloads the OpenGL3 render interface to load textures through SDL_image's built-in texture loading functionality.
+    Overloads the OpenGL3 render interface to load textures through SDL_image's built-in texture loading functionality,
+    or through SDL itself when SDL_image is not available.
  */
 class RenderInterface_GL3_SDL : public RenderInterface_GL3 {
 public:
@@ -30,6 +36,16 @@ public:
 
 	Rml::TextureHandle LoadTexture(Rml::Vector2i& texture_dimensions, const Rml::String& source) override
 	{
+		const size_t i_ext = source.rfind('.');
+		Rml::String extension = (i_ext == Rml::String::npos ? Rml::String() : source.substr(i_ext + 1));
+
+#if defined RMLUI_SDL_WITHOUT_SDL_IMAGE
+		// Without SDL_image we are limited to the formats supported by SDL itself, and TGA through the base renderer.
+		extension = Rml::StringUtilities::ToLower(std::move(extension));
+		if (extension == "tga")
+			return RenderInterface_GL3::LoadTexture(texture_dimensions, source);
+#endif
+
 		Rml::FileInterface* file_interface = Rml::GetFileInterface();
 		Rml::FileHandle file_handle = file_interface->Open(source);
 		if (!file_handle)
@@ -44,10 +60,15 @@ public:
 		file_interface->Read(buffer.get(), buffer_size, file_handle);
 		file_interface->Close(file_handle);
 
-		const size_t i_ext = source.rfind('.');
-		Rml::String extension = (i_ext == Rml::String::npos ? Rml::String() : source.substr(i_ext + 1));
-
-#if SDL_MAJOR_VERSION >= 3
+#if defined RMLUI_SDL_WITHOUT_SDL_IMAGE
+		auto CreateSurface = [&]() {
+			SDL_IOStream* stream = SDL_IOFromMem(buffer.get(), buffer_size);
+			return extension == "bmp" ? SDL_LoadBMP_IO(stream, true) : SDL_LoadPNG_IO(stream, true);
+		};
+		auto GetSurfaceFormat = [](SDL_Surface* surface) { return surface->format; };
+		auto ConvertSurface = [](SDL_Surface* surface, SDL_PixelFormat format) { return SDL_ConvertSurface(surface, format); };
+		auto DestroySurface = [](SDL_Surface* surface) { SDL_DestroySurface(surface); };
+#elif SDL_MAJOR_VERSION >= 3
 		auto CreateSurface = [&]() { return IMG_LoadTyped_IO(SDL_IOFromMem(buffer.get(), int(buffer_size)), 1, extension.c_str()); };
 		auto GetSurfaceFormat = [](SDL_Surface* surface) { return surface->format; };
 		auto ConvertSurface = [](SDL_Surface* surface, SDL_PixelFormat format) { return SDL_ConvertSurface(surface, format); };
@@ -206,6 +227,18 @@ bool Backend::Initialize(const char* window_name, int width, int height, bool al
 
 	data->window = window;
 	data->glcontext = glcontext;
+
+#if defined RMLUI_PLATFORM_EMSCRIPTEN && SDL_MAJOR_VERSION >= 3
+	// The canvas may be sized by the web page, in which case the window does not take on the requested size. Submit the
+	// actual size so that the context is also resized during the first call to ProcessEvents().
+	SDL_GetWindowSizeInPixels(window, &width, &height);
+	SDL_Event size_event = {};
+	size_event.type = SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED;
+	size_event.window.windowID = SDL_GetWindowID(window);
+	size_event.window.data1 = width;
+	size_event.window.data2 = height;
+	SDL_PushEvent(&size_event);
+#endif
 
 	data->render_interface.SetViewport(width, height);
 

@@ -42,7 +42,12 @@ if(RMLUI_BACKEND MATCHES "^SDL" AND (RMLUI_SDL_VERSION_MAJOR EQUAL "3" OR RMLUI_
 		target_link_libraries(SDL::SDL INTERFACE SDL3::SDL3)
 		target_compile_definitions(SDL::SDL INTERFACE RMLUI_SDL_VERSION_MAJOR=3)
 
-		if(RMLUI_SDLIMAGE_REQUIRED)
+		if(RMLUI_SDLIMAGE_REQUIRED AND EMSCRIPTEN)
+			# The Emscripten SDK provides no SDL3_image port, instead the backend uses SDL's built-in image loaders.
+			if(NOT RMLUI_BACKEND STREQUAL "SDL_GL3")
+				message(FATAL_ERROR "SDL backend ${RMLUI_BACKEND} requires SDL3_image, which is not available on Emscripten.")
+			endif()
+		elseif(RMLUI_SDLIMAGE_REQUIRED)
 			find_package("SDL3_image")
 			report_dependency_found_or_error("SDL3_image" "SDL3_image" SDL3_image::SDL3_image)
 			add_library(SDL_image::SDL_image INTERFACE IMPORTED)
