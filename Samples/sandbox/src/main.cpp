@@ -1,5 +1,6 @@
 #include "SandboxStorage.h"
 #include "SandboxSystemInterface.h"
+#include "SandboxWeb.h"
 #include "SandboxWindow.h"
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -22,6 +23,8 @@ void main_loop(void* loop_data)
 {
 	auto&& [running, sandbox_window, context] = *static_cast<LoopData*>(loop_data);
 
+	SandboxWeb::BeginFrame();
+
 	running = Backend::ProcessEvents(context, &Shell::ProcessKeyDownShortcuts, true);
 
 	sandbox_window.Update();
@@ -35,6 +38,8 @@ void main_loop(void* loop_data)
 #ifdef RMLUI_PLATFORM_EMSCRIPTEN
 	if (!running)
 		emscripten_cancel_main_loop();
+	else
+		SandboxWeb::EndFrame(Rml::Math::Min(context->GetNextUpdateDelay(), sandbox_window.GetNextUpdateDelay()));
 #endif
 }
 
@@ -51,6 +56,8 @@ int main(int /*argc*/, char** /*argv*/)
 	const Rml::String samples_root = PlatformExtensions::FindSamplesRoot();
 	if (samples_root.empty())
 		return -1;
+
+	SandboxWeb::PreInitialize();
 
 	// Constructs the system and render interfaces, creates a window, and attaches the renderer.
 	if (!Backend::Initialize("RmlUi Sandbox", width, height, true))
@@ -95,6 +102,8 @@ int main(int /*argc*/, char** /*argv*/)
 	bool running = true;
 	LoopData loop_data{running, sandbox_window, context};
 
+	SandboxWeb::Initialize(context, [&] { main_loop(&loop_data); }, [&] { sandbox_window.SaveChanges(); });
+
 #ifdef RMLUI_PLATFORM_EMSCRIPTEN
 	// We implement the recommended callback-style for emscripten in this sample only. It is a bit more invasive code-wise, but allows us to
 	// disable asyncify, which reduces the binary size and should improve performance.
@@ -108,6 +117,7 @@ int main(int /*argc*/, char** /*argv*/)
 #endif
 
 	sandbox_window.Shutdown();
+	SandboxWeb::Shutdown();
 	Rml::Shutdown();
 	Backend::Shutdown();
 

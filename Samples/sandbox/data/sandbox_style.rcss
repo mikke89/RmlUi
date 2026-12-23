@@ -28,6 +28,20 @@ body > * {
 
 p { margin: 0.8em 0; }
 
+body.web #menu .desktop-only, body:not(.web) #menu .web-only {
+	display: none;
+}
+
+/* The viewer only shows the sandboxed document. */
+body.viewer > #menu, body.viewer > #sources, body.viewer > handle {
+	display: none;
+}
+body.viewer #sandbox_wrapper {
+	min-width: 0;
+	border-width: 0;
+	background-color: #fff;
+}
+
 scrollbarvertical
 {
 	width: 16rem;
@@ -285,6 +299,11 @@ textarea scrollbarcorner {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+}
+#menu .hint {
+	margin-left: 0.6em;
+	color: #999;
+	font-size: 0.9em;
 }
 #examples_section .row {
 	margin-top: 0;

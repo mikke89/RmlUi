@@ -45,6 +45,13 @@ The working directory can be set to resolve root-relative URLs. The active theme
 
 The sandbox comes with a collection of examples, covering text, layout, decorators, effects, motion, and interaction. They can be browsed directly from its menu, and make for good starting points for your own documents.
 
+The sandbox can also target Emscripten and SDL 3. This version is integrated into the RmlUi documentation:
+
+- [Live Sandbox web application](https://mikke89.github.io/RmlUiDoc/sandbox). Supports loading from files, clipboard, and also sharing links. There are also a lot of examples to browse here.
+- Live preview for code snippets, see e.g. [the flexbox documentation](https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#basic-example). These can be opened in the full sandbox to play with.
+
+This should provide a good foundation for some future improvements. The plan is to move more examples and snippets into the live preview. Also, some of the separate RmlUi samples will be moved into the sandbox. In particular, those that mainly demonstrate RCSS + RML features. Instead, leaving separate samples for things that demonstrate C++ features as well.
+
 Sandbox playground:
 
 <img width="1352" height="677" alt="Sandbox sample" src="https://github.com/user-attachments/assets/420fa77b-aadb-4a07-8e64-7869a37a56c3" />

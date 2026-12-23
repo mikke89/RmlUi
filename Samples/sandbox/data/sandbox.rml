@@ -17,19 +17,29 @@
 			<div id="dropdown_menu_items">
 				<button id="toggle_debugger">Toggle debugger (F8)</button>
 				<button id="reset_all_settings">Reset sources and settings</button>
+				<button id="open_licenses" class="web-only">Licenses</button>
 			</div>
 		</div>
 
 		<section>
 			<h1>Document</h1>
-			<div class="row">
+			<div class="row desktop-only">
 				<label for="load_file_path">File path</label>
 				<input id="load_file_path" type="text" />
 				<button id="load_file">Load</button>
 			</div>
+			<div class="row web-only">
+				<label>File</label>
+				<button id="open_file">Open file</button>
+				<span class="hint">or drop here</span>
+			</div>
 			<div class="row">
 				<label>Clipboard</label>
 				<button id="load_from_clipboard">Load from clipboard</button>
+			</div>
+			<div class="row web-only">
+				<label>Share</label>
+				<button id="share_document">Copy link</button>
 			</div>
 		</section>
 
@@ -44,7 +54,7 @@
 			<div id="examples"/>
 		</section>
 
-		<section>
+		<section class="desktop-only">
 			<h1>Runtime settings</h1>
 			<div class="row">
 				<label for="working_directory">Working directory</label><input id="working_directory" type="text" />

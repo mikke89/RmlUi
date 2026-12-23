@@ -23,8 +23,10 @@ private:
 	Rml::String working_directory;
 };
 
-Rml::String LoadFile(const Rml::String& path);
-bool SaveFile(const Rml::String& path, const Rml::String& content);
+// Persistent storage of named items, as files in the working directory or in the browser's local storage.
+Rml::String LoadStorage(const Rml::String& name);
+void SaveStorage(const Rml::String& name, const Rml::String& content);
+void RemoveStorage(const Rml::String& name);
 
-Rml::UnorderedMap<Rml::String, Rml::String> LoadOptions(const Rml::String& path);
-void SaveOptions(const Rml::String& path, const Rml::UnorderedMap<Rml::String, Rml::String>& options);
+Rml::UnorderedMap<Rml::String, Rml::String> LoadOptions(const Rml::String& name);
+void SaveOptions(const Rml::String& name, const Rml::UnorderedMap<Rml::String, Rml::String>& options);

@@ -17,8 +17,8 @@
 #include <PlatformExtensions.h>
 #include <RmlUi_Backend.h>
 #include <algorithm>
-#include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <optional>
 
 static const Rml::String g_placeholder_key = ".placeholder";
@@ -49,6 +49,12 @@ scrollbarhorizontal slidertrack:active { background: #ddd; }
 scrollbarhorizontal sliderbar { height: 15dp; min-width: 30dp; background: #aaa; }
 scrollbarhorizontal sliderbar:hover { background: #888; }
 scrollbarhorizontal sliderbar:active { background: #666; }
+)";
+
+// The viewer is fitted to the height of the document. If the viewer is not tall enough, the document is limited to its
+// height instead, so that it can be scrolled.
+static const Rml::String g_viewer_fragment_rcss = R"(
+body { bottom: auto; max-height: 100%; }
 )";
 
 static const Rml::String g_default_rml_source = R"(<!-- Write your RML here, or load a document from file. -->
@@ -173,9 +179,9 @@ bool SandboxWindow::Initialize(Rml::Context* context)
 	if (!document)
 		return false;
 
-	// We use 'rem' like a custom 'dp' for  the built-in styles, since 'dp' is set globally for the target document. We
-	// fix this to the initial dp-ratio on document load, we won't get adaptive 'dp' like we would a normal document.
-	document->SetProperty(Rml::PropertyId::FontSize, Rml::Property{initial_dp_ratio, Rml::Unit::PX});
+	document->SetClass("web", SandboxWeb::is_browser);
+	document->SetClass("viewer", SandboxWeb::IsViewer());
+	ApplyUiScale();
 
 	auto GetFormControl = [this](const char* id) { return rmlui_dynamic_cast<Rml::ElementFormControl*>(document->GetElementById(id)); };
 
@@ -211,7 +217,8 @@ bool SandboxWindow::Initialize(Rml::Context* context)
 		if (!file_interface->LoadFile("assets/rml.rcss", rml_rcss))
 			Rml::Log::Message(Rml::Log::LT_WARNING, "Could not load the basic RML style sheet, sandboxed RML fragments will be unstyled.");
 
-		fragment_style_sheet = MakeStyleSheet(rml_rcss + g_sandbox_fragment_rcss, "sandbox://fragment_rcss");
+		const Rml::String viewer_rcss = (SandboxWeb::IsViewer() ? g_viewer_fragment_rcss : Rml::String());
+		fragment_style_sheet = MakeStyleSheet(rml_rcss + g_sandbox_fragment_rcss + viewer_rcss, "sandbox://fragment_rcss");
 	}
 
 	el_rml_source->SetValue(g_default_rml_source);
@@ -258,6 +265,18 @@ void SandboxWindow::Shutdown()
 
 void SandboxWindow::Update()
 {
+	if (SandboxWeb::is_browser)
+	{
+		ProcessWebMessages();
+
+		// The device pixel ratio changes when zooming the page. In this case, the backend may also change the context's
+		// dp-ratio, ensure that our own setting takes precedence.
+		if (GetUiScale() != applied_ui_scale)
+			ApplyUiScale();
+		if (document->GetContext()->GetDensityIndependentPixelRatio() != GetTargetDpRatio())
+			ApplyDpRatio();
+	}
+
 	if (sandbox_document)
 	{
 		// A somewhat hacky way just to dirty the media queries in the sandbox document, since the context only dirties them for root documents.
@@ -281,6 +300,31 @@ void SandboxWindow::PostUpdate()
 	// even when nothing else changes.
 	if (uses_shader)
 		document->GetContext()->RequestNextUpdate(0);
+
+	if (!SandboxWeb::IsViewer() || !sandbox_document)
+		return;
+
+	// Include any overflow, the document is limited to the height of the viewer when its content does not fit.
+	const Rml::Box& box = sandbox_document->GetBox();
+	const float offset_top = sandbox_document->GetAbsoluteOffset(Rml::BoxArea::Border).y - el_target->GetAbsoluteOffset(Rml::BoxArea::Border).y;
+	const float scrollbar_height = box.GetSize(Rml::BoxArea::Padding).y - sandbox_document->GetClientHeight();
+	const float height = offset_top + box.GetEdge(Rml::BoxArea::Border, Rml::BoxEdge::Top) + sandbox_document->GetScrollHeight() + scrollbar_height +
+		box.GetEdge(Rml::BoxArea::Border, Rml::BoxEdge::Bottom) + box.GetEdge(Rml::BoxArea::Margin, Rml::BoxEdge::Bottom);
+
+	SandboxWeb::SetDocumentHeight(height);
+}
+
+void SandboxWindow::SaveChanges()
+{
+	if (storage_dirty)
+		SaveToStorage();
+}
+
+double SandboxWindow::GetNextUpdateDelay() const
+{
+	if (!storage_dirty)
+		return std::numeric_limits<double>::infinity();
+	return Rml::Math::Max(next_storage_save_time - system_interface->GetElapsedTime(), 0.0);
 }
 
 void SandboxWindow::ProcessEvent(Rml::Event& event)
@@ -302,7 +346,7 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 				el_dropdown_menu->SetClass("open", false);
 			else if (el_menu->IsClassSet("browse_examples"))
 				el_menu->SetClass("browse_examples", false);
-			else
+			else if (!SandboxWeb::is_browser)
 				Backend::RequestExit();
 		}
 		else if (key_identifier == Rml::Input::KI_R && shift && ctrl && !alt)
@@ -326,9 +370,17 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 		{
 			LoadDocumentFromFile();
 		}
+		else if (target->GetId() == "open_file")
+		{
+			SandboxWeb::RequestOpenFile();
+		}
 		else if (target->GetId() == "load_from_clipboard")
 		{
 			LoadDocumentFromClipboard();
+		}
+		else if (target->GetId() == "share_document")
+		{
+			ShareDocument();
 		}
 		else if (target->GetId() == "toggle_debugger")
 		{
@@ -337,6 +389,10 @@ void SandboxWindow::ProcessEvent(Rml::Event& event)
 		else if (target->GetId() == "reset_all_settings")
 		{
 			ResetAllSettings();
+		}
+		else if (target->GetId() == "open_licenses")
+		{
+			SandboxWeb::OpenLicenses();
 		}
 		else if (target == el_browse_examples)
 		{
@@ -574,6 +630,13 @@ void SandboxWindow::LoadDocumentFromFile()
 
 void SandboxWindow::LoadDocumentFromClipboard()
 {
+	if (SandboxWeb::is_browser)
+	{
+		// The browser only provides asynchronous access to the clipboard, the text is later received as a web message.
+		SandboxWeb::RequestClipboardText();
+		return;
+	}
+
 	Rml::String rml_source;
 	Rml::GetSystemInterface()->GetClipboardText(rml_source);
 
@@ -608,6 +671,34 @@ void SandboxWindow::LoadDocumentFromSource(const Rml::String& rml_source, const 
 	SetStatus(status, false);
 }
 
+void SandboxWindow::LoadStyleSheetFromSource(const Rml::String& rcss_source, const Rml::String& status)
+{
+	ClearCaches();
+
+	el_rcss_source->SetValue(rcss_source);
+	SetChecked(el_inject_rcss, true);
+	ApplyRcssSourceVisibility();
+	ClearMessages();
+	UpdateSandboxStylesheet();
+	DirtyStorage();
+
+	SetStatus(status, false);
+}
+
+void SandboxWindow::LoadSharedDocument(const SandboxWeb::SandboxDocument& source, const Rml::String& status)
+{
+	SetChecked(el_override_font_family, source.override_font_family);
+	el_themes->SetValue(source.active_themes);
+	el_dp_ratio->SetValue(source.dp_ratio);
+
+	// Text fields only submit a change event on user input.
+	ApplyActiveThemes();
+	ApplyDpRatio();
+
+	// Without any RCSS the document was not using it, so don't apply the user's own either.
+	LoadDocumentFromSource(source.rml, source.rcss, source.rcss.has_value(), status);
+}
+
 void SandboxWindow::ListExamples()
 {
 	const Rml::String root = PlatformExtensions::FindSamplesRoot() + g_examples_path;
@@ -639,28 +730,15 @@ void SandboxWindow::ListExamples()
 void SandboxWindow::LoadExample(Rml::Element* example)
 {
 	const Rml::String title = example->GetInnerRML();
-	const Rml::String path =
-		g_examples_path + example->GetAttribute<Rml::String>("category", "") + '/' + example->GetAttribute<Rml::String>("example", "");
 
-	Rml::String rml, rcss;
-	if (!file_interface->LoadFile(path + ".rml", rml) || !file_interface->LoadFile(path + ".rcss", rcss))
+	const std::optional<SandboxWeb::SandboxDocument> source = ReadExample(example);
+	if (!source)
 	{
 		SetStatus("Could not open example '" + title + "'.", true);
 		return;
 	}
 
-	// Don't let the settings of the previous document affect the example.
-	SetChecked(el_override_font_family, true);
-	el_themes->SetValue("");
-	el_dp_ratio->SetValue("");
-
-	// Text fields only submit a change event on user input.
-	ApplyActiveThemes();
-	ApplyDpRatio();
-
-	rml = Rml::StringUtilities::Replace(rml, "\r\n", "\n");
-	rcss = Rml::StringUtilities::Replace(rcss, "\r\n", "\n");
-	LoadDocumentFromSource(rml, rcss, true, "Loaded example '" + title + "'.");
+	LoadSharedDocument(*source, "Loaded example '" + title + "'.");
 	SetCurrentExample(example);
 }
 
@@ -697,6 +775,87 @@ Rml::Element* SandboxWindow::FindExample(const Rml::String& name)
 	const auto it = std::find_if(examples.begin(), examples.end(),
 		[&](Rml::Element* example) { return example->GetAttribute<Rml::String>("example", "") == name; });
 	return it == examples.end() ? nullptr : *it;
+}
+
+std::optional<SandboxWeb::SandboxDocument> SandboxWindow::ReadExample(Rml::Element* example) const
+{
+	const Rml::String path =
+		g_examples_path + example->GetAttribute<Rml::String>("category", "") + '/' + example->GetAttribute<Rml::String>("example", "");
+	Rml::String rml, rcss;
+	if (!file_interface->LoadFile(path + ".rml", rml) || !file_interface->LoadFile(path + ".rcss", rcss))
+		return std::nullopt;
+
+	SandboxWeb::SandboxDocument result;
+	result.rml = Rml::StringUtilities::Replace(rml, "\r\n", "\n");
+	result.rcss = Rml::StringUtilities::Replace(rcss, "\r\n", "\n");
+	return result;
+}
+
+SandboxWeb::SandboxDocument SandboxWindow::GetSharedDocument() const
+{
+	SandboxWeb::SandboxDocument result;
+	result.rml = el_rml_source->GetValue();
+	if (el_inject_rcss->HasAttribute("checked"))
+		result.rcss = el_rcss_source->GetValue();
+	result.override_font_family = el_override_font_family->HasAttribute("checked");
+	result.active_themes = el_themes->GetValue();
+	result.dp_ratio = el_dp_ratio->GetValue();
+	return result;
+}
+
+void SandboxWindow::ShareDocument()
+{
+	// The page detects any later changes by comparing to the saved state.
+	SaveChanges();
+
+	const SandboxWeb::SandboxDocument shared_document = GetSharedDocument();
+	const bool is_unmodified_example = (current_example && ReadExample(current_example) == shared_document);
+
+	if (is_unmodified_example)
+		SandboxWeb::ShareExample(current_example->GetAttribute<Rml::String>("example", ""));
+	else
+		SandboxWeb::ShareDocument(shared_document);
+}
+
+void SandboxWindow::ProcessWebMessages()
+{
+	using Type = SandboxWeb::Message::Type;
+
+	for (const SandboxWeb::Message& message : SandboxWeb::PopMessages())
+	{
+		switch (message.type)
+		{
+		case Type::OpenedFile:
+		{
+			const Rml::String status = "Loaded '" + message.file_name + "'.";
+			const Rml::String file_name = Rml::StringUtilities::ToLower(message.file_name);
+			if (Rml::StringUtilities::EndsWith(file_name, ".rcss") || Rml::StringUtilities::EndsWith(file_name, ".css"))
+				LoadStyleSheetFromSource(message.text, status);
+			else
+				LoadDocumentFromSource(message.text, std::nullopt, !IsCompleteDocument(message.text), status);
+		}
+		break;
+		case Type::ClipboardText:
+		{
+			if (message.text.empty())
+				SetStatus("No clipboard text available.", true);
+			else
+				LoadDocumentFromSource(message.text, std::nullopt, !IsCompleteDocument(message.text), "Successfully loaded from clipboard.");
+		}
+		break;
+		case Type::SharedDocument: LoadSharedDocument(message.document, "Loaded shared document."); break;
+		case Type::SharedExample:
+		{
+			if (Rml::Element* example = FindExample(message.text))
+				LoadExample(example);
+			else
+				SetStatus("The linked example does not exist.", true);
+		}
+		break;
+		case Type::Status: SetStatus(message.text, false); break;
+		case Type::StatusError: SetStatus(message.text, true); break;
+		}
+	}
 }
 
 void SandboxWindow::RefreshMessages()
@@ -757,14 +916,36 @@ void SandboxWindow::ApplyActiveThemes()
 		context->ActivateTheme(theme, true);
 }
 
+void SandboxWindow::ApplyUiScale()
+{
+	applied_ui_scale = GetUiScale();
+	document->SetProperty(Rml::PropertyId::FontSize, Rml::Property{applied_ui_scale, Rml::Unit::PX});
+}
+
 void SandboxWindow::ApplyDpRatio()
 {
-	const Rml::String value = GetValueOrPlaceholder(el_dp_ratio);
-	float dp_ratio = 1.f;
-	if (!value.empty() && Rml::TypeConverter<Rml::String, float>::Convert(value, dp_ratio))
-		dp_ratio = Rml::Math::Clamp(dp_ratio, 0.5f, 4.f);
+	document->GetContext()->SetDensityIndependentPixelRatio(GetTargetDpRatio());
+}
 
-	document->GetContext()->SetDensityIndependentPixelRatio(Rml::Math::Clamp(dp_ratio, 0.5f, 4.f));
+float SandboxWindow::GetUiScale() const
+{
+	// We use 'rem' like a custom 'dp' for the built-in styles, since 'dp' is set globally for the target document. On
+	// desktop, we fix this to the initial dp-ratio. In the browser, we follow the device pixel ratio so that the interface
+	// is scaled when zooming the page.
+	return SandboxWeb::is_browser ? SandboxWeb::GetDevicePixelRatio() : initial_dp_ratio;
+}
+
+float SandboxWindow::GetTargetDpRatio() const
+{
+	// In the browser, the document defaults to the same scale as the rest of the page.
+	float dp_ratio = (SandboxWeb::is_browser ? SandboxWeb::GetDevicePixelRatio() : 1.f);
+
+	const Rml::String value = GetValueOrPlaceholder(el_dp_ratio);
+	float value_dp_ratio = 0.f;
+	if (!value.empty() && Rml::TypeConverter<Rml::String, float>::Convert(value, value_dp_ratio))
+		dp_ratio = value_dp_ratio;
+
+	return Rml::Math::Clamp(dp_ratio, 0.5f, 4.f);
 }
 
 void SandboxWindow::ApplyRcssSourceVisibility()
@@ -783,8 +964,8 @@ void SandboxWindow::ResetAllSettings()
 	Rml::Context* context = document->GetContext();
 
 	Shutdown();
-	for (const Rml::String& path : {g_options_path, g_source_rml_path, g_source_rcss_path})
-		std::remove(path.c_str());
+	for (const Rml::String& name : {g_options_path, g_source_rml_path, g_source_rcss_path})
+		RemoveStorage(name);
 
 	sandbox_source_url.clear();
 	InitializeOrAbort(context);
@@ -842,9 +1023,9 @@ void SandboxWindow::LoadFromStorage()
 		}
 	}
 
-	if (Rml::String source = LoadFile(g_source_rml_path); !source.empty())
+	if (Rml::String source = LoadStorage(g_source_rml_path); !source.empty())
 		el_rml_source->SetValue(source);
-	if (Rml::String source = LoadFile(g_source_rcss_path); !source.empty())
+	if (Rml::String source = LoadStorage(g_source_rcss_path); !source.empty())
 		el_rcss_source->SetValue(source);
 }
 
@@ -876,6 +1057,6 @@ void SandboxWindow::SaveToStorage()
 
 	SaveOptions(g_options_path, options);
 
-	SaveFile(g_source_rml_path, el_rml_source->GetValue());
-	SaveFile(g_source_rcss_path, el_rcss_source->GetValue());
+	SaveStorage(g_source_rml_path, el_rml_source->GetValue());
+	SaveStorage(g_source_rcss_path, el_rcss_source->GetValue());
 }

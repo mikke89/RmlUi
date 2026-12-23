@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SandboxWeb.h"
 #include <RmlUi/Core/SystemInterfaceProxy.h>
 
 /**
@@ -25,6 +26,12 @@ public:
 	}
 
 	Rml::Vector<Message> PopMessages() { return std::exchange(messages, {}); }
+
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	// The browser's clipboard can only be accessed by the page during user interaction, see 'SandboxWeb'.
+	void SetClipboardText(const Rml::String& text) override { SandboxWeb::SetClipboardText(text); }
+	void GetClipboardText(Rml::String& text) override { SandboxWeb::GetClipboardText(text); }
+#endif
 
 private:
 	static constexpr size_t max_messages = 200;

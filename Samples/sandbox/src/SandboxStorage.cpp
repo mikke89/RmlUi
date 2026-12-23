@@ -1,7 +1,12 @@
 #include "SandboxStorage.h"
+#include "SandboxWeb.h"
 #include <RmlUi/Core/Log.h>
 #include <RmlUi/Core/StringUtilities.h>
 #include <cstdio>
+
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	#include <sys/stat.h>
+#endif
 
 SandboxFileInterface::SandboxFileInterface(const Rml::String& root) : ShellFileInterface(root) {}
 
@@ -30,6 +35,17 @@ Rml::FileHandle SandboxFileInterface::OpenFile(const Rml::String& path)
 
 	// Check for non-regular files that can be opened, but which fail when reading from them.
 	FILE* fp = (FILE*)handle;
+
+#ifdef RMLUI_PLATFORM_EMSCRIPTEN
+	// Emscripten's device files can open browser prompts or halt the program, don't let shared documents refer to them.
+	struct stat file_info = {};
+	if (fstat(fileno(fp), &file_info) != 0 || !S_ISREG(file_info.st_mode))
+	{
+		Close(handle);
+		return {};
+	}
+#endif
+
 	if (std::fgetc(fp) == EOF && std::ferror(fp))
 	{
 		Close(handle);
@@ -40,29 +56,48 @@ Rml::FileHandle SandboxFileInterface::OpenFile(const Rml::String& path)
 	return handle;
 }
 
-Rml::String LoadFile(const Rml::String& path)
+Rml::String LoadStorage(const Rml::String& name)
 {
+	if (SandboxWeb::is_browser)
+		return SandboxWeb::LoadStorageItem(name);
+
 	ShellFileInterface file_interface{""};
 	Rml::String content;
-	if (!file_interface.LoadFile(path, content))
+	if (!file_interface.LoadFile(name, content))
 		return {};
 	return content;
 }
 
-bool SaveFile(const Rml::String& path, const Rml::String& content)
+void SaveStorage(const Rml::String& name, const Rml::String& content)
 {
-	FILE* file_handle = std::fopen(path.c_str(), "wb");
-	if (!file_handle)
-		return false;
+	if (SandboxWeb::is_browser)
+	{
+		SandboxWeb::SaveStorageItem(name, content);
+		return;
+	}
 
-	size_t written_bytes = std::fwrite(content.c_str(), 1, content.size(), file_handle);
-	std::fclose(file_handle);
-	return written_bytes == content.size();
+	bool success = false;
+	if (FILE* file_handle = std::fopen(name.c_str(), "wb"))
+	{
+		success = (std::fwrite(content.c_str(), 1, content.size(), file_handle) == content.size());
+		std::fclose(file_handle);
+	}
+
+	if (!success)
+		Rml::Log::Message(Rml::Log::LT_WARNING, "Failed to write sandbox storage to file '%s'", name.c_str());
 }
 
-Rml::UnorderedMap<Rml::String, Rml::String> LoadOptions(const Rml::String& path)
+void RemoveStorage(const Rml::String& name)
 {
-	Rml::String content = LoadFile(path);
+	if (SandboxWeb::is_browser)
+		SandboxWeb::RemoveStorageItem(name);
+	else
+		std::remove(name.c_str());
+}
+
+Rml::UnorderedMap<Rml::String, Rml::String> LoadOptions(const Rml::String& name)
+{
+	Rml::String content = LoadStorage(name);
 	if (content.empty())
 		return {};
 
@@ -95,7 +130,7 @@ Rml::UnorderedMap<Rml::String, Rml::String> LoadOptions(const Rml::String& path)
 	return result;
 }
 
-void SaveOptions(const Rml::String& path, const Rml::UnorderedMap<Rml::String, Rml::String>& options)
+void SaveOptions(const Rml::String& name, const Rml::UnorderedMap<Rml::String, Rml::String>& options)
 {
 	Rml::String content;
 	for (const auto& option : options)
@@ -106,6 +141,5 @@ void SaveOptions(const Rml::String& path, const Rml::UnorderedMap<Rml::String, R
 		content += '\n';
 	}
 
-	if (!SaveFile(path, content))
-		Rml::Log::Message(Rml::Log::LT_WARNING, "Failed to write options to file '%s'", path.c_str());
+	SaveStorage(name, content);
 }

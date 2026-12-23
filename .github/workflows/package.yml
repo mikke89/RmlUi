@@ -146,6 +146,46 @@ jobs:
             !${{github.workspace}}/Install/include/
           if-no-files-found: error
 
+  # The web build of the sandbox sample, also used by the documentation for its sandbox page, see RmlUiDoc.
+  Sandbox:
+    runs-on: ubuntu-26.04
+
+    env:
+      # Pinned so that the published sandbox is only built with a tested version.
+      EMSDK_VERSION: 7.0.5
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Dependencies
+        run: |-
+          sudo apt-get update
+          sudo apt-get install cmake
+          wget -q https://github.com/emscripten-core/emsdk/archive/refs/tags/${EMSDK_VERSION}.zip
+          unzip ${EMSDK_VERSION}.zip
+          mv emsdk-${EMSDK_VERSION} emsdk-source
+          emsdk-source/emsdk install ${EMSDK_VERSION}
+          emsdk-source/emsdk activate ${EMSDK_VERSION}
+
+      - name: Configure CMake
+        run: |-
+          source emsdk-source/emsdk_env.sh
+          emcmake cmake -B Build --preset samples -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_SHARED_LIBS=OFF -DRMLUI_WARNINGS_AS_ERRORS=ON \
+          -DCMAKE_MODULE_PATH=$GITHUB_WORKSPACE/CMake/Modules/Emscripten \
+          -DRMLUI_SDL_VERSION_MAJOR=3
+
+      - name: Build
+        run: |-
+          source emsdk-source/emsdk_env.sh
+          cmake --build Build --target rmlui_sample_sandbox --parallel
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RmlUi-sandbox-web
+          path: Build/sandbox_web/
+          if-no-files-found: error
+
   Package:
     needs: [Build, Samples]
     runs-on: windows-2025
@@ -183,7 +223,7 @@ jobs:
           path: ./
 
   Release:
-    needs: [Package]
+    needs: [Package, Sandbox]
     runs-on: windows-2025
     if: ${{ github.ref_type == 'tag' }}
     permissions:
@@ -191,7 +231,7 @@ jobs:
     steps:
       - name: Download release artifacts
         run: |
-          $release_artifacts = "RmlUi-vs2026-win64", "RmlUi-vs2026-win32", "samples-win64"
+          $release_artifacts = "RmlUi-vs2026-win64", "RmlUi-vs2026-win32", "samples-win64", "RmlUi-sandbox-web"
           $headers = @{ "Authorization" = "token ${{ secrets.GITHUB_TOKEN }}" }
           $response = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts" -Headers $headers
           foreach ($name in $release_artifacts) {

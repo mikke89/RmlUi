@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>RmlUi Sandbox - Licenses</title>
+	<style>
+		:root { color-scheme: light dark; }
+		body { max-width: 46rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; font: 1rem/1.5 sans-serif; }
+		h2 { margin-top: 3rem; }
+		pre { padding: 1rem; border: 1px solid #8886; border-radius: 0.3rem; background: #8881; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+	</style>
+</head>
+<body>
+	<h1>Sandbox licenses</h1>
+	<p>The web version of the RmlUi sandbox includes the following software and fonts, listed together with their licenses.</p>
+	<ul>
+@contents@	</ul>
+@licenses@</body>
+</html>
