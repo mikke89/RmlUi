@@ -1,0 +1,28 @@
+<div class="window defender">
+  <handle class="title" move_target="#parent"><img sprite="icon-game"/>The X-42</handle>
+  <div class="frame">
+    <div class="content">
+      <img src="/assets/high_scores_defender.tga"/>
+      <p>The X-42 'Defender' is the finest weapon mankind has to fight the alien menace. Equipped with the dual-layer
+        ablative tridranium armour, low-velocity depleted-narconium chain-fed belt gun and state-of-the-art
+        liquid-hydrangea turbo-thrusters, it is still going to be nearly impossible for its pilot to secure the safety
+        of mankind.</p>
+    </div>
+  </div>
+  <handle class="corner" size_target="#parent"/>
+</div>
+
+<div class="window invaders">
+  <handle class="title" move_target="#parent"><img sprite="icon-invader"/>The Invaders</handle>
+  <div class="frame">
+    <div class="content">
+      <img src="/assets/high_scores_alien_1.tga"/>
+      <p>Destroy all the invaders in each wave before any get past your ship to invade Earth, unleash their deadly toxin
+        and wipe out all of humanity!</p>
+      <p>Occasionally one of the invasion motherships will drop into low-orbit to provide the Martian Overbrain with a
+        close look at the progress of the battle; this is when they are most vulnerable, destroy them if you can! The loss
+        of even a single mothership will be keenly felt by the fleet.</p>
+    </div>
+  </div>
+  <handle class="corner" size_target="#parent"/>
+</div>

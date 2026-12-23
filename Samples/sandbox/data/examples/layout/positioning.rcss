@@ -1,0 +1,120 @@
+body {
+  color: #433;
+  background: #f8f3e8;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+}
+
+.stage {
+  max-width: 600dp;
+  position: relative;
+  padding: 10dp;
+  background: #fff;
+  border: 1dp #cba;
+  border-radius: 4dp;
+}
+.box {
+  width: 100dp;
+  padding: 8dp;
+  margin: 4dp 0;
+  background: #efe3cf;
+}
+.relative {
+  position: relative;
+  left: 40dp;
+  top: 5dp;
+  color: #433;
+  background: #e8ae45;
+}
+.corner {
+  position: absolute;
+  right: 10dp;
+  bottom: 10dp;
+  padding: 8dp 15dp;
+  color: #433;
+  background: #6cb0d6;
+}
+.stage, .box, .corner { border-radius: 4dp; }
+
+.window {
+  position: relative;
+  max-width: 320dp;
+  margin-top: 25dp;
+  padding: 22dp 15dp 15dp;
+  background: #fff;
+  border: 1dp #6cb0d6;
+}
+.title {
+  position: absolute;
+  top: -13dp;
+  left: 15dp;
+  padding: 3dp 12dp;
+  color: #433;
+  background: #6cb0d6;
+}
+.close {
+  position: absolute;
+  top: -11dp;
+  right: -11dp;
+  width: 22dp;
+  line-height: 22dp;
+  text-align: center;
+  color: #fff;
+  background: #c53;
+}
+.close:hover { background: #e0694a; }
+.window, .title, .close { border-radius: 4dp; }
+
+p { margin-bottom: 45dp; }
+.term {
+  position: relative;
+  display: inline-block;
+  border-bottom: 2dp #e8ae45;
+}
+.tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  visibility: hidden;
+  width: 120dp;
+  margin: 6dp 0 0 -60dp;
+  padding: 5dp 0;
+  text-align: center;
+  color: #433;
+  background: #6cb0d6;
+  border-radius: 4dp;
+}
+.term:hover .tooltip { visibility: visible; }
+
+.cards {
+  position: relative;
+  height: 130dp;
+}
+.card {
+  position: absolute;
+  top: 15dp;
+  width: 80dp;
+  height: 100dp;
+  padding: 8dp;
+  box-sizing: border-box;
+  font-size: 20dp;
+  color: #c53;
+  background: #fff;
+  border: 1dp #433;
+  border-radius: 4dp;
+  transition: top 0.15s cubic-out;
+}
+.card:hover {
+  z-index: 1;
+  top: 5dp;
+  background: #fff1cd;
+}
+.a { left: 0dp; }
+.b { left: 45dp; }
+.c { left: 90dp; }
+.d { left: 135dp; }

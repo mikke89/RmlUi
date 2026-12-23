@@ -1,0 +1,68 @@
+<h2>Window</h2>
+<div class="windows">
+  <div class="stage">
+    <div class="window">
+      <div class="title">Orthographic transform</div>
+      <div class="content">
+        <div class="scene">
+          <div class="cube">
+            <div class="face back">6</div>
+            <div class="face top">5</div>
+            <div class="face left">4</div>
+            <div class="face bottom">3</div>
+            <div class="face right">2</div>
+            <div class="face front">1</div>
+          </div>
+        </div>
+        <p>The window rotates in three dimensions. Elements remain interactive while they
+        are transformed, try to click the button.</p>
+        <button>A wild button appears!</button>
+      </div>
+    </div>
+  </div>
+  <div class="stage perspective">
+    <div class="window">
+      <div class="title">Perspective transform</div>
+      <div class="content">
+        <div class="scene">
+          <div class="cube">
+            <div class="face back">6</div>
+            <div class="face top">5</div>
+            <div class="face left">4</div>
+            <div class="face bottom">3</div>
+            <div class="face right">2</div>
+            <div class="face front">1</div>
+          </div>
+        </div>
+        <p>The window rotates in three dimensions. Elements remain interactive while they
+        are transformed, try to click the button</p>
+        <button>A wild button appears!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Transform functions</h2>
+<div class="functions">
+  <div class="item clear"><div class="box translate"/>translate</div>
+  <div class="item"><div class="box translateX"/>translateX</div>
+  <div class="item"><div class="box translateY"/>translateY</div>
+  <div class="item"><div class="box translateZ"/>translateZ</div>
+  <div class="item"><div class="box translate3d"/>translate3d</div>
+  <div class="item clear"><div class="box scale"/>scale</div>
+  <div class="item"><div class="box scaleX"/>scaleX</div>
+  <div class="item"><div class="box scaleY"/>scaleY</div>
+  <div class="item"><div class="box scaleZ"/>scaleZ</div>
+  <div class="item"><div class="box scale3d"/>scale3d</div>
+  <div class="item clear"><div class="box rotate"/>rotate</div>
+  <div class="item"><div class="box rotateX"/>rotateX</div>
+  <div class="item"><div class="box rotateY"/>rotateY</div>
+  <div class="item"><div class="box rotateZ"/>rotateZ</div>
+  <div class="item"><div class="box rotate3d"/>rotate3d</div>
+  <div class="item clear"><div class="box skew"/>skew</div>
+  <div class="item"><div class="box skewX"/>skewX</div>
+  <div class="item"><div class="box skewY"/>skewY</div>
+  <div class="item clear"><div class="box matrix"/>matrix</div>
+  <div class="item"><div class="box matrix3d"/>matrix3d</div>
+  <div class="item perspective-none"><div class="box perspective"/>perspective</div>
+</div>

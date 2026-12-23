@@ -1,0 +1,15 @@
+<h2>Hover the scene</h2>
+<div class="scene">
+  <img class="alien a" src="/assets/high_scores_alien_1.tga"/>
+  <img class="alien b" src="/assets/high_scores_alien_2.tga"/>
+  <img class="alien c" src="/assets/high_scores_alien_3.tga"/>
+  <div class="ray"><img class="defender" src="/assets/high_scores_defender.tga"/></div>
+</div>
+
+<h2>Hover the menu</h2>
+<div class="menu">
+  <div>Continue</div>
+  <div>New game</div>
+  <div>Settings</div>
+  <div>Exit</div>
+</div>

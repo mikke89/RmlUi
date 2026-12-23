@@ -1,0 +1,27 @@
+<h2>Outer shadows</h2>
+<div class="row">
+  <div class="shape soft">soft</div>
+  <div class="shape hard">hard</div>
+  <div class="shape spread">spread</div>
+  <div class="shape glow">glow</div>
+</div>
+
+<h2>Inset shadows</h2>
+<div class="row">
+  <div class="shape inset">inset</div>
+  <div class="shape bevel">bevel</div>
+  <div class="shape pressed">pressed</div>
+</div>
+
+<h2>Multiple shadows</h2>
+<div class="row">
+  <div class="shape rings">rings</div>
+  <div class="shape layers">layers</div>
+  <div class="shape neon">neon</div>
+</div>
+
+<h2>Hover the cards</h2>
+<div class="row">
+  <div class="card">Lift</div>
+  <div class="card blue">Highlight</div>
+</div>

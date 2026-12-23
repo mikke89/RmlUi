@@ -1,0 +1,21 @@
+<h2>Main menu</h2>
+<div class="stage menu">
+  <button class="start-game">Start Game</button>
+  <button class="high-scores">High Scores</button>
+  <button class="options">Options</button>
+  <button class="help">Help</button>
+  <button class="exit">Exit</button>
+</div>
+
+<h2>Keyframes</h2>
+<div class="stage"><button class="acrobat">Hello world!</button></div>
+<div class="stage"><div class="grow"/></div>
+
+<h2>Invaders</h2>
+<div class="invaders">
+  <img src="/assets/high_scores_alien_1.tga"/>
+  <img src="/assets/high_scores_alien_2.tga"/>
+  <img src="/assets/high_scores_alien_3.tga"/>
+  <img src="/assets/high_scores_alien_2.tga"/>
+  <img src="/assets/high_scores_alien_1.tga"/>
+</div>

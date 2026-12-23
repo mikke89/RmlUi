@@ -1,0 +1,88 @@
+body {
+  color: #333;
+  background: #f2f3f5;
+  padding: 20dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 20dp 0 10dp;
+}
+
+.row { display: flex; gap: 12dp; }
+.box {
+  width: 80dp;
+  height: 80dp;
+  font-size: 28dp;
+  background: #fff;
+  border: 1dp #ccd;
+}
+.center { decorator: text("🚀"); }
+.top-left { decorator: text("🚀" #e63 top left); }
+.bottom-right { decorator: text("🚀" #38c right bottom); }
+.percent { decorator: text("🚀" #3a6 30% 70%); }
+
+input {
+  background: #fff;
+  border: 1dp #999;
+  border-radius: 4dp;
+}
+.search {
+  width: 220dp;
+  padding: 7dp 10dp 7dp 34dp;
+  decorator: text("🔍" #999 9dp center);
+  cursor: text;
+}
+.stars { margin: 10dp 0; }
+.star {
+  display: inline-block;
+  width: 28dp;
+  height: 28dp;
+  font-size: 24dp;
+  decorator: text("⭐" #ccc);
+}
+.star.on { decorator: text("⭐" #f0a010); }
+
+label { margin-right: 15dp; }
+input.checkbox {
+  width: 18dp;
+  height: 18dp;
+  font-size: 16dp;
+  vertical-align: -4dp;
+}
+input.checkbox:hover { border-color: #c1b101; }
+input.checkbox:active { border-color: #d19706; background-color: #eee; }
+/* Characters can also be given by their code. */
+input.checkbox:checked { decorator: text("&#x2714;" #38c -1dp 2dp); }
+
+.list {
+  width: 240dp;
+  height: 90dp;
+  overflow: hidden scroll;
+  background: #fff;
+  border: 1dp #ccd;
+}
+.list div { padding: 6dp 10dp; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc {
+  width: 15dp;
+  height: 15dp;
+  font-size: 13dp;
+  color: #555;
+  background: #ddd;
+}
+scrollbarvertical sliderarrowdec { decorator: text("⬆"); }
+scrollbarvertical sliderarrowinc { decorator: text("⬇"); }
+scrollbarvertical sliderarrowdec:hover, scrollbarvertical sliderarrowinc:hover { color: #e63; }
+
+.watermark {
+  height: 100dp;
+  padding: 10dp 15dp;
+  color: #fff;
+  font-size: 80dp;
+  border-radius: 8dp;
+  line-height: 0dp;
+  decorator: text("RmlUi" #fff3 right bottom), horizontal-gradient(#357 #48a);
+}
+/* The decorator uses the font of the element, so set the size of the content separately. */
+.watermark span { font-size: 15dp; }

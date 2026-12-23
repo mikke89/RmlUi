@@ -1,0 +1,91 @@
+body {
+  color: #3a352c;
+  background: #efebe0;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 22dp 0 8dp;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+.row span { width: 165dp; }
+.row div { display: flex; }
+
+invader, leader {
+  display: inline-block;
+  width: 32dp;
+  height: 32dp;
+  decorator: image(/assets/alien_small.tga);
+  image-color: #a39c8c77;
+}
+leader { image-color: #ffe615; }
+.first invader:first-child,
+.odd invader:nth-child(odd),
+.third invader:nth-child(3n),
+.last-two invader:nth-last-child(-n+2),
+.next leader + invader,
+.following leader ~ invader,
+.not div > :not(leader) {
+  image-color: #d6614f;
+}
+
+.ranks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10dp 25dp;
+}
+.ranks div {
+  width: 80dp;
+  padding-top: 66dp;
+  text-align: center;
+}
+[rank] { decorator: image(/assets/high_scores_alien_1.tga scale-none center top); image-color: #ffe615; }
+[rank=berserker] { decorator: image(/assets/high_scores_alien_2.tga scale-none center top); }
+[rank^=com] { decorator: image(/assets/high_scores_alien_3.tga scale-none center top); }
+[rank$=ship] { image-color: #d2361e; }
+[destroyed] { text-decoration: line-through; opacity: 0.5; }
+
+.controls {
+  display: flex;
+  gap: 8dp;
+  margin-bottom: 15dp;
+}
+button, input.text {
+  padding: 6dp 12dp;
+  border: 1dp #3a352c;
+}
+button {
+  color: #fff;
+  background: #3a352c;
+  tab-index: auto;
+}
+button:hover { background: #d2361e; }
+button:active { background: #8c2010; }
+input.text {
+  width: 100dp;
+  background: #fff;
+  cursor: text;
+}
+button:focus, input.text:focus { border-color: #d2361e; }
+input.checkbox {
+  width: 14dp;
+  height: 14dp;
+  margin-right: 4dp;
+  vertical-align: -3dp;
+  background: #fff;
+  border: 1dp #3a352c;
+}
+input:checked { decorator: text("✔" #d2361e); }
+input:disabled { color: #a39c8c; border-color: #cfc8b8; cursor: unavailable; }
+
+p {
+  display: none;
+  margin-top: 10dp;
+}
+input:checked ~ p { display: block; }

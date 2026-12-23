@@ -1,0 +1,31 @@
+body {
+  line-height: 1.4;
+  color: #456;
+  background: #e4e9ed;
+  padding: 20dp 25dp;
+  perspective: 500dp;
+}
+.box {
+  width: 80%;
+  height: 300dp;
+  margin: 30dp auto;
+  background: #c3ced6;
+  border-radius: 12dp;
+  position: relative;
+}
+
+.present {
+  width: 100dp;
+  height: 100dp;
+  background: #48b;
+  decorator: image(/assets/present.tga);
+  border-radius: 12dp;
+  drag: clone;
+  cursor: move;
+}
+.present.position { position: absolute; top: 30dp; left: 35%; }
+.present.transform-l { margin: 0 auto; transform: translate(-100dp, 150dp) rotate(5deg) scale(0.85); }
+.present.transform-r { margin: 0 auto; transform: translate(100dp, 50dp) rotate(-18deg) scale(0.7); }
+.present:hover { background: #6ad; }
+.present:active { background: #fc5; }
+.present:drag { background: #e66; }

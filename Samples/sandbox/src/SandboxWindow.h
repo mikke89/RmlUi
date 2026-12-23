@@ -5,6 +5,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Elements/ElementFormControl.h>
 #include <RmlUi/Core/EventListener.h>
+#include <optional>
 
 class XMLNodeHandlerSandboxMeta;
 
@@ -16,6 +17,7 @@ public:
 	void Shutdown();
 
 	void Update();
+	void PostUpdate();
 
 	void ProcessEvent(Rml::Event& event) override;
 
@@ -26,6 +28,15 @@ private:
 
 	void LoadDocumentFromFile();
 	void LoadDocumentFromClipboard();
+	void LoadDocumentFromSource(const Rml::String& rml_source, const std::optional<Rml::String>& rcss_source, bool inject_rcss,
+		const Rml::String& status);
+
+	void ListExamples();
+	void LoadExample(Rml::Element* example);
+	void LoadAdjacentExample(int offset);
+	void SetCurrentExample(Rml::Element* example);
+	Rml::Element* FindExample(const Rml::String& name);
+
 	void RefreshMessages();
 
 	void SetStatus(const Rml::String& message, bool error);
@@ -41,7 +52,7 @@ private:
 	void InitializeOrAbort(Rml::Context* context);
 
 	void DirtyStorage();
-	void LoadFromStorage();
+	bool LoadFromStorage();
 	void SaveToStorage();
 
 	SandboxSystemInterface* system_interface;
@@ -72,8 +83,14 @@ private:
 	Rml::Element* el_messages = nullptr;
 	Rml::Element* el_dropdown_menu = nullptr;
 	Rml::Element* el_dropdown_menu_button = nullptr;
+	Rml::Element* el_browse_examples = nullptr;
+	Rml::Element* el_example_title = nullptr;
+	Rml::Element* el_examples = nullptr;
+
+	Rml::Element* current_example = nullptr;
 
 	bool storage_dirty = false;
+	bool disable_power_saving = false;
 	double next_storage_save_time = 0;
 
 	Rml::SharedPtr<XMLNodeHandlerSandboxMeta> meta_handler;

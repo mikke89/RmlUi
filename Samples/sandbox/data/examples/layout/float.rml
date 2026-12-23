@@ -1,0 +1,19 @@
+<div class="content">
+  <h2>Floating Invaders from Mars</h2>
+  <img class="left" src="/assets/high_scores_alien_1.tga"/>
+  <p>One day, without warning, they came for us; endless waves of the invaders, numbers too vast to count, fresh from
+    the Martian foundries. Earth's orbital defenses took a heavy toll, but were inevitably overrun, buying enough time
+    only for a single rmlui ship to launch.</p>
+  <p>The prototype X-42 'Defender'-class, not yet tested but piloted by the finest astronaut the Space Corps had to offer.</p>
+  <div class="note right">Do you have what it takes to defeat the invaders and save Earth?</div>
+  <p>Being the culmination of decades of research and the pinnacle of Earth's technology, the X-42 'Defender' is the finest
+    weapon mankind has to fight the alien menace.</p>
+  <div class="footer">This footer uses the 'clear' property to place itself below any preceding floats.</div>
+
+  <div class="gallery">
+    <img src="/assets/high_scores_alien_1.tga"/>
+    <img src="/assets/high_scores_alien_2.tga"/>
+    <img src="/assets/high_scores_alien_3.tga"/>
+    <p>This container uses <em>display: flow-root</em> to contain floats and to grow around them.</p>
+  </div>
+</div>

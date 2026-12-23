@@ -1,0 +1,75 @@
+@spritesheet example {
+  src: /assets/invader.tga;
+
+  track-t: 70px 199px 27px 2px;
+  track-c: 70px 201px 27px 1px;
+  track-b: 70px 202px 27px 2px;
+
+  bar-t:       56px 152px 23px 23px;
+  bar-c:       56px 175px 23px 1px;
+  bar-b:       56px 176px 23px 22px;
+  bar-hover-t: 80px 152px 23px 23px;
+  bar-hover-c: 80px 175px 23px 1px;
+  bar-hover-b: 80px 176px 23px 22px;
+
+  arrow-up:         0px 152px 27px 24px;
+  arrow-up-hover:   0px 177px 27px 24px;
+  arrow-down:       28px 152px 27px 24px;
+  arrow-down-hover: 28px 177px 27px 24px;
+}
+
+body {
+  line-height: 1.4;
+  color: #3a2f25;
+  background: #f4f1ea;
+  padding: 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+}
+.columns {
+  display: flex;
+  gap: 20dp;
+  max-width: 700dp;
+  height: 300dp;
+  margin-bottom: 15dp;
+}
+
+.manual {
+  flex: 1;
+  overflow: hidden auto;
+  background: #fff;
+}
+.manual h2, .manual p { margin: 12dp 15dp; }
+/* Scrollbars are built from elements, first styled here using sprites. */
+.manual scrollbarvertical { width: 27dp; }
+.manual scrollbarvertical slidertrack { background: transparent; decorator: tiled-vertical(track-t, track-c, track-b); }
+.manual scrollbarvertical sliderbar {
+  width: 23dp;
+  min-height: 46dp;
+  margin-left: 4dp;
+  background: transparent;
+  decorator: tiled-vertical(bar-t, bar-c, bar-b);
+}
+.manual sliderbar:hover, .manual sliderbar:active { decorator: tiled-vertical(bar-hover-t, bar-hover-c, bar-hover-b); }
+.manual sliderarrowdec, .manual sliderarrowinc { width: 27dp; height: 24dp; }
+.manual sliderarrowdec { decorator: image(arrow-up); }
+.manual sliderarrowdec:hover { decorator: image(arrow-up-hover); }
+.manual sliderarrowinc { decorator: image(arrow-down); }
+.manual sliderarrowinc:hover { decorator: image(arrow-down-hover); }
+
+.texture {
+  flex: 1;
+  overflow: auto;
+  background: #5e5146;
+}
+/* And then with plain colors. */
+.texture scrollbarvertical { width: 10dp; }
+.texture scrollbarhorizontal { height: 10dp; }
+.texture slidertrack, .texture scrollbarcorner { background: #362d26; }
+.texture sliderbar { background: #a8947c; }
+.texture scrollbarvertical sliderbar { width: 10dp; }
+.texture scrollbarhorizontal sliderbar { height: 10dp; }
+.texture sliderbar:hover, .texture sliderbar:active { background: #d33; }

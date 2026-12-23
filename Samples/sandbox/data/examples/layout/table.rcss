@@ -1,0 +1,40 @@
+body {
+  color: #333;
+  background: #fff;
+  padding: 25dp;
+}
+table {
+  width: 100%;
+  max-width: 520dp;
+  border: 1dp #ccc;
+  border-radius: 6dp;
+  overflow: hidden;
+  gap: 1dp;
+  background: #ccc;
+}
+td {
+  padding: 8dp 12dp;
+  background: #fff;
+}
+col.wave {
+  width: 80dp;
+}
+col.score {
+  width: 110dp;
+}
+thead td {
+  font-weight: bold;
+  color: #fff;
+  background: #ca624a;
+}
+tbody tr:nth-child(even) td {
+  background: #f8efea;
+}
+tbody tr:hover td {
+  background: #fff4d6;
+}
+tfoot td {
+  font-style: italic;
+  color: #666;
+  background: #f8f8f8;
+}

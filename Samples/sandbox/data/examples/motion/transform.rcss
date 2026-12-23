@@ -1,0 +1,161 @@
+body {
+  color: #333;
+  background: #f4f1ea;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 10dp;
+  clear: both;
+}
+
+.windows { display: flow-root; }
+.stage {
+  float: left;
+  width: 40%;
+  padding: 45dp 0;
+  overflow: hidden;
+  background: #2a3040;
+  border-radius: 8dp;
+  position: relative;
+}
+.stage:first-child { margin-right: 30dp; }
+.stage.perspective { perspective: 800dp; }
+
+@keyframes rotate-window {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+.window {
+  width: 280dp;
+  margin: 0 auto;
+  background: #dde2ec;
+  overflow: hidden;
+  border-radius: 10dp 10dp 0 0;
+  animation: 10s infinite rotate-window;
+}
+.title {
+  padding: 8dp 12dp;
+  color: #fff;
+  background: #a33;
+}
+.title:hover {
+  transform: rotateX(30deg);
+  transform-origin: left bottom;
+}
+.content { padding: 10dp 15dp 20dp; }
+.content p { margin-bottom: 15dp; }
+button {
+  display: block;
+  padding: 8dp 0;
+  text-align: center;
+  color: #fff;
+  background: #357;
+  transform: translateZ(-40dp);
+}
+button:hover { background: #48a; }
+button:active { background: #a33; }
+
+.scene {
+  width: 200dp;
+  height: 200dp;
+  margin: 0 auto;
+  perspective: 500dp;
+}
+.cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 450dp;
+}
+.face {
+  position: absolute;
+  left: 50dp;
+  top: 50dp;
+  width: 100dp;
+  height: 100dp;
+  line-height: 100dp;
+  font-size: 60dp;
+  text-align: center;
+  color: #fff;
+}
+.front {
+  background: #000a;
+  transform: translateZ(50dp);
+}
+.back {
+  background: #0a4;
+  transform: rotateY(180deg) translateZ(50dp);
+}
+.right {
+  background: #c00c;
+  transform: rotateY(90deg) translateZ(50dp);
+}
+.left {
+  background: #00cc;
+  transform: rotateY(-90deg) translateZ(50dp);
+}
+.top {
+  background: #cc0c;
+  transform: rotateX(90deg) translateZ(50dp);
+}
+.bottom {
+  background: #c0cc;
+  transform: rotateX(-90deg) translateZ(50dp);
+}
+.face:hover { background: #ff0c; }
+
+.functions {
+  display: flow-root;
+  margin-top: 20dp;
+}
+.item {
+  float: left;
+  width: 80dp;
+  height: 80dp;
+  margin: 0 20dp 50dp 20dp;
+  font-size: 13dp;
+  text-align: center;
+  background: #ccd1dd;
+  perspective: 200dp;
+}
+.item .box {
+  width: 100%;
+  height: 100%;
+  margin-bottom: 15dp;
+  background: #57ac;
+  transition: transform 0.4s cubic-out;
+  pointer-events: none;
+}
+.item.clear { clear: left; }
+.item:hover .box { transform: none; }
+.item.perspective-none { perspective: none; }
+
+.translate { transform: translate(15dp, -10dp); }
+.translateX { transform: translateX(15dp); }
+.translateY { transform: translateY(-10dp); }
+.translateZ { transform: translateZ(50dp); }
+.translate3d { transform: translate3d(15dp, -10dp, -50dp); }
+
+.scale { transform: scale(0.6); }
+.scaleX { transform: scaleX(1.3); }
+.scaleY { transform: scaleY(0.6); }
+.scaleZ { transform: scaleZ(2) rotateY(40deg); }
+.scale3d { transform: scale3d(1.2, 0.7, 2) rotateY(40deg); }
+
+.rotate { transform: rotate(30deg); }
+.rotateX { transform: rotateX(50deg); }
+.rotateY { transform: rotateY(50deg); }
+.rotateZ { transform: rotateZ(-30deg); }
+.rotate3d { transform: rotate3d(1, 1, 0, 60deg); }
+
+.skew { transform: skew(-15deg, 10deg); }
+.skewX { transform: skewX(-20deg); }
+.skewY { transform: skewY(15deg); }
+
+.matrix { transform: matrix(0.9, 0.3, -0.5, 0.8, 0, 0); }
+.matrix3d { transform: matrix3d(0.7, 0.5, 0.5, 0,  -0.7, 0.5, 0.5, 0,  0, -0.7, 0.7, 0,  0, 0, 0, 1); }
+
+.box.perspective { transform: perspective(100dp) rotateY(50deg); }

@@ -1,0 +1,35 @@
+<h2>Straight gradients</h2>
+<div class="row">
+  <div class="tile vertical">vertical</div>
+  <div class="tile horizontal">horizontal</div>
+</div>
+
+<h2>Linear, radial, and conic gradients</h2>
+<div class="row">
+  <div class="tile linear">linear</div>
+  <div class="tile radial">radial</div>
+  <div class="tile conic">conic</div>
+</div>
+
+<h2>Repeating gradients</h2>
+<div class="row">
+  <div class="tile stripes">linear</div>
+  <div class="tile rings">radial</div>
+  <div class="tile rays">conic</div>
+</div>
+
+<h2>Layers and patterns</h2>
+<div class="row">
+  <div class="tile round layered">sky</div>
+  <div class="tile round color_wheel">color wheel</div>
+  <div class="tile round pie">pie</div>
+  <div class="tile round checkerboard">checkerboard</div>
+</div>
+
+<h2>Buttons</h2>
+<div class="row">
+  <button class="steel">Click me</button>
+  <button class="sunset">Like a</button>
+  <button class="candy">Smooth</button>
+  <button class="gold">Operator</button>
+</div>

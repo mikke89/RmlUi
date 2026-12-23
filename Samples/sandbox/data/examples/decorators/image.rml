@@ -1,0 +1,31 @@
+<h2>Fit modes</h2>
+<div class="row">
+  <div class="item"><div class="fill"/>fill</div>
+  <div class="item"><div class="contain"/>contain</div>
+  <div class="item"><div class="cover"/>cover</div>
+  <div class="item"><div class="scale-none"/>scale-none</div>
+  <div class="item"><div class="scale-down"/>scale-down</div>
+  <div class="item"><div class="repeat"/>repeat</div>
+  <div class="item"><div class="repeat-x"/>repeat-x</div>
+  <div class="item"><div class="repeat-y"/>repeat-y</div>
+</div>
+
+<h2>Alignment and orientation</h2>
+<div class="row">
+  <div class="item"><div class="left"/>left</div>
+  <div class="item"><div class="right-bottom"/>right bottom</div>
+  <div class="item"><div class="percent"/>80% 20%</div>
+  <div class="item"><div class="pixels"/>10px 5px</div>
+  <div class="item"><div class="flip-horizontal"/>flip-horizontal</div>
+  <div class="item"><div class="flip-vertical"/>flip-vertical</div>
+  <div class="item"><div class="rotate"/>rotate-180</div>
+</div>
+
+<h2>Image elements</h2>
+<div class="images">
+  <img src="/assets/high_scores_defender.tga"/>
+  <img src="/assets/high_scores_defender.tga" rect="0 0 64 64"/>
+  <img src="/assets/high_scores_defender.tga" rect="64 0 64 64"/>
+  <img class="tinted" src="/assets/high_scores_defender.tga"/>
+  <img class="small" src="/assets/high_scores_defender.tga"/>
+</div>

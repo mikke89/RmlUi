@@ -1,0 +1,119 @@
+body {
+  line-height: 1.4;
+  color: #243b38;
+  background: #e9f0ed;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 18dp 0 5dp;
+}
+p { margin-bottom: 10dp; }
+
+.area {
+  position: relative;
+  box-sizing: border-box;
+  background: #d0ddd8;
+  border: 1dp #a3b8b0;
+}
+.box {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 6dp 10dp;
+  color: #fff;
+  background: #2a7f74;
+  cursor: move;
+}
+.box:hover, .box:active {
+  background: #349689;
+}
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16dp;
+  height: 16dp;
+  decorator: linear-gradient(135deg, transparent 50%, #e2a03f 50%);
+  cursor: resize;
+}
+
+.anchors {
+  height: 220dp;
+  min-width: 300dp;
+  min-height: 180dp;
+}
+.anchors .box {
+  min-width: 80dp;
+  min-height: 36dp;
+}
+.top-left {
+  top: 15dp;
+  left: 15dp;
+  width: 110dp;
+  height: 50dp;
+}
+.all-sides {
+  top: 80dp;
+  right: 25%;
+  bottom: 80dp;
+  left: 25%;
+}
+.bottom-right {
+  right: 15dp;
+  bottom: 15dp;
+  width: 110dp;
+  height: 50dp;
+}
+
+.margins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15dp;
+}
+.margins .area {
+  flex: 1 1 130dp;
+  height: 110dp;
+}
+.margins .box {
+  top: 35dp;
+  left: 25dp;
+}
+
+.panes {
+  display: flex;
+  height: 200dp;
+  border: 1dp #a3b8b0;
+}
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.pane {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 6dp 10dp;
+  background: #fff;
+}
+#menu {
+  flex: none;
+  width: 35%;
+  min-width: 90dp;
+}
+#content {
+  flex: none;
+  height: 60%;
+  min-height: 35dp;
+}
+.splitter {
+  flex: none;
+  background: #a3b8b0;
+  cursor: move;
+}
+.splitter:hover, .splitter:active {
+  background: #e2a03f;
+}
+.splitter.x { width: 6dp; }
+.splitter.y { height: 6dp; }

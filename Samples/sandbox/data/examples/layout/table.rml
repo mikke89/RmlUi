@@ -1,0 +1,18 @@
+<table>
+  <col/>
+  <col/>
+  <col class="wave"/>
+  <col class="score"/>
+  <thead>
+    <tr><td>Pilot</td><td>Ship</td><td>Wave</td><td>Score</td></tr>
+  </thead>
+  <tbody>
+    <tr><td>The Skipper</td><td>Flash Lightning</td><td>99</td><td>6 950 130</td></tr>
+    <tr><td>Berserker</td><td>The Scarecrow</td><td>18</td><td>2 060 100</td></tr>
+    <tr><td>Dutch Bill</td><td>Blue Baron</td><td>12</td><td>26 000</td></tr>
+    <tr><td>Low Rida'h</td><td>Space Glida'h</td><td>3</td><td>11 000</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="4">Number of pilots: 4</td></tr>
+  </tfoot>
+</table>

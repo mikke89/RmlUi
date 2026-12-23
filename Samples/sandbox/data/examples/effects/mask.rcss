@@ -1,0 +1,95 @@
+@spritesheet example {
+  src: /assets/invader.tga;
+  icon-lives: 383px 152px 50px 39px;
+  window: 0px 0px 146px 151px;
+}
+
+body {
+  color: #dcd6ea;
+  background: #142950;
+  padding: 10dp 25dp 25dp;
+}
+h2 {
+  display: block;
+  font-size: 17dp;
+  font-weight: bold;
+  margin: 30dp 0 20dp;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25dp;
+}
+.item {
+  text-align: center;
+}
+
+.label {
+  width: 170dp;
+  height: 80dp;
+  margin-bottom: 5dp;
+  color: #444;
+  border-width: 10dp 5dp 20dp 18dp;
+  border-color: #f9a #f57 #f9a #f57;
+  border-radius: 80dp 30dp;
+  line-height: 80dp;
+  decorator: horizontal-gradient(#ffd34f #ecda6f);
+}
+.label, .label span {
+  font-size: 22dp;
+}
+.label img {
+  height: 22dp;
+  vertical-align: baseline;
+}
+
+/* Any decorator can be used as a mask, the element is shown at the opaque parts of the mask. */
+.heart { mask-image: image(icon-lives contain); }
+.window { mask-image: image(window cover); }
+.text { font-size: 50dp; mask-image: text("RmlUi"); }
+.radial-gradient { mask-image: radial-gradient(circle closest-side, black 50%, transparent); }
+.horizontal-gradient { mask-image: horizontal-gradient(black transparent); }
+
+.porthole {
+  position: relative;
+  width: 100dp;
+  height: 100dp;
+  margin: 0 10dp 5dp;
+  background: #aef;
+  border: 6dp #3a3050;
+  border-radius: 56dp;
+}
+.porthole.hidden {
+  overflow: hidden;
+}
+.sun {
+  position: absolute;
+  left: 60dp;
+  top: 10dp;
+  width: 60dp;
+  height: 60dp;
+  background: #fc3;
+  border-radius: 30dp;
+}
+.sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40dp;
+  background: #27a;
+}
+
+.reveal {
+  width: 260dp;
+  background: #3a3050;
+}
+.art {
+  width: 40dp;
+  height: 60dp;
+  decorator: repeating-linear-gradient(45deg, #f57 0, #f7a 10dp, #f9a 10dp, #f9a 20dp);
+  transition: width 0.6s exponential-out;
+}
+.reveal:hover .art {
+  width: 260dp;
+}

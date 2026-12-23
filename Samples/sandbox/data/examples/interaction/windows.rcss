@@ -1,0 +1,142 @@
+@spritesheet example {
+  src: /assets/invader.tga;
+
+  icon-invader: 179px 152px 51px 39px;
+  icon-game:    230px 152px 51px 39px;
+
+  title-l: 147px 0px 82px 85px;
+  title-c: 229px 0px 1px 85px;
+  title-r: 231px 0px 15px 85px;
+
+  window-tl: 0px 0px 133px 140px;
+  window-t:  134px 0px 1px 140px;
+  window-tr: 136px 0px 10px 140px;
+  window-l:  0px 139px 10px 1px;
+  window-c:  11px 139px 1px 1px;
+  window-r:  10px 139px -10px 1px; /* mirrored left */
+  window-bl: 0px 140px 11px 11px;
+  window-b:  11px 140px 1px 11px;
+  window-br: 136px 140px 10px 11px;
+
+  track-t: 70px 199px 27px 2px;
+  track-c: 70px 201px 27px 1px;
+  track-b: 70px 202px 27px 2px;
+
+  bar-t:         56px 152px 23px 23px;
+  bar-c:         56px 175px 23px 1px;
+  bar-b:         56px 176px 23px 22px;
+  bar-hover-t:   80px 152px 23px 23px;
+  bar-hover-c:   80px 175px 23px 1px;
+  bar-hover-b:   80px 176px 23px 22px;
+  bar-active-t: 104px 152px 23px 23px;
+  bar-active-c: 104px 175px 23px 1px;
+  bar-active-b: 104px 176px 23px 22px;
+
+  arrow-up:          0px 152px 27px 24px;
+  arrow-up-hover:    0px 177px 27px 24px;
+  arrow-up-active:   0px 202px 27px 24px;
+  arrow-down:        28px 152px 27px 24px;
+  arrow-down-hover:  28px 177px 27px 24px;
+  arrow-down-active: 28px 202px 27px 24px;
+}
+
+body {
+  line-height: 1.4;
+  color: #fff;
+  background: #111;
+}
+
+.window {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 230dp;
+  min-height: 210dp;
+  padding-top: 54dp;
+}
+.window.defender {
+  top: 20dp;
+  left: 20dp;
+  width: 340dp;
+  height: 290dp;
+}
+.window.invaders {
+  top: 285dp;
+  left: 200dp;
+  width: 330dp;
+  height: 270dp;
+}
+.window:focus { z-index: 1; }
+
+.title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 67dp;
+  padding: 18dp 25dp 0 85dp;
+  font-size: 20dp;
+  font-weight: bold;
+  line-height: 24dp;
+  font-effect: glow(1dp #000);
+  decorator: tiled-horizontal(title-l, title-c, title-r);
+  cursor: move;
+}
+.title img {
+  position: absolute;
+  top: 14dp;
+  left: 15dp;
+}
+.frame {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10dp 15dp;
+  decorator: tiled-box(
+    window-tl, window-t, window-tr,
+    window-l, window-c, window-r,
+    window-bl, window-b, window-br
+  );
+}
+.content {
+  height: 100%;
+  overflow: hidden auto;
+}
+.content img {
+  display: block;
+  margin: 22dp auto 10dp;
+}
+.content p { margin-bottom: 10dp; }
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18dp;
+  height: 18dp;
+  cursor: resize;
+}
+
+scrollbarvertical {
+  width: 27dp;
+  margin: -6dp -11dp -6dp 0;
+}
+.content scrollbarvertical slidertrack {
+  background: transparent;
+  decorator: tiled-vertical(track-t, track-c, track-b);
+}
+.content scrollbarvertical sliderbar {
+  width: 23dp;
+  min-height: 46dp;
+  margin-left: 4dp;
+  background: transparent;
+  decorator: tiled-vertical(bar-t, bar-c, bar-b);
+}
+.content sliderbar:hover { decorator: tiled-vertical(bar-hover-t, bar-hover-c, bar-hover-b); }
+.content sliderbar:active { decorator: tiled-vertical(bar-active-t, bar-active-c, bar-active-b); }
+sliderarrowdec, sliderarrowinc {
+  width: 27dp;
+  height: 24dp;
+}
+sliderarrowdec { decorator: image(arrow-up); }
+sliderarrowdec:hover { decorator: image(arrow-up-hover); }
+sliderarrowdec:active { decorator: image(arrow-up-active); }
+sliderarrowinc { decorator: image(arrow-down); }
+sliderarrowinc:hover { decorator: image(arrow-down-hover); }
+sliderarrowinc:active { decorator: image(arrow-down-active); }

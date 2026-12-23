@@ -1,0 +1,16 @@
+<div class="columns">
+  <div class="manual">
+    <h2>The Invaders</h2>
+    <p>The most numerous invader you'll face is a primitive drone that is primarily employed by its Martian overlords in
+      the mines of Cydonia. It is large, ungainly and poorly-armed, so ill-suited to its new role as the backbone of the
+      invasion fleet.</p>
+    <p>Behind the drones stand the formidable berserker units, encased in their zyterium battle-suits and wielding the
+      dreaded Nimbus death-rods. A lone unit is no match for a skilled X-42 pilot, but in large groups they adopt complex
+      flight patterns that can confuse even the best targeting computer.</p>
+    <p>The dreaded commander death-droids lie at the back of every Martian wave. Small, nimble and deadly, these ships
+      are the true test of an X-42 pilot's abilities. Consider yourself warned, and watch out especially for their mind
+      control attack!</p>
+  </div>
+  <div class="texture"><img src="/assets/invader.tga"/></div>
+</div>
+<p>Press the middle mouse button to scroll by moving the mouse. You can also use press-and-hold to autoscroll until you let go of the button.</p>

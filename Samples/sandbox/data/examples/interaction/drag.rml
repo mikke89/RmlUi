@@ -1,0 +1,7 @@
+<p>Drag the presents to clone them.</p>
+
+<div class="box">
+  <div class="present position"/>
+  <div class="present transform-l"/>
+  <div class="present transform-r"/>
+</div>

@@ -1,0 +1,29 @@
+<h2>Anchoring</h2>
+<p>Drag the boxes to move them, or their corners to resize them. Each box stays anchored to the same sides when the area around it is resized.</p>
+<div class="area anchors">
+  <handle class="box top-left" move_target="#self">top, left<handle class="corner" size_target="#parent"/></handle>
+  <handle class="box all-sides" move_target="#self">all sides<handle class="corner" size_target="#parent"/></handle>
+  <handle class="box bottom-right" move_target="#self">bottom, right<handle class="corner" size_target="#parent"/></handle>
+  <handle class="corner" size_target="#parent" edge_margin="25dp"/>
+</div>
+
+<h2>Edge margin</h2>
+<p>The minimum distance between the target and the edges of its containing block.</p>
+<div class="margins">
+  <div class="area"><handle class="box" move_target="#self">default</handle></div>
+  <div class="area"><handle class="box" move_target="#self" edge_margin="20dp">20dp</handle></div>
+  <div class="area"><handle class="box" move_target="#self" edge_margin="-50%">-50%</handle></div>
+  <div class="area"><handle class="box" move_target="#self" edge_margin="none">none</handle></div>
+</div>
+
+<h2>Axis</h2>
+<p>Each splitter resizes the pane before it along a single axis.</p>
+<div class="panes">
+  <div class="pane" id="menu">Menu</div>
+  <handle class="splitter x" size_target="menu" axis="x" edge_margin="100dp"/>
+  <div class="column">
+    <div class="pane" id="content">Content</div>
+    <handle class="splitter y" size_target="content" axis="y" edge_margin="50dp"/>
+    <div class="pane">Footer</div>
+  </div>
+</div>

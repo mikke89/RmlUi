@@ -1,0 +1,26 @@
+<h2>Relative and absolute</h2>
+<div class="stage">
+  <div class="box">static</div>
+  <div class="box relative">relative</div>
+  <div class="box">static</div>
+  <div class="corner">absolute</div>
+</div>
+
+<h2>Window edge</h2>
+<div class="window">
+  <div class="title">Options</div>
+  <div class="close">×</div>
+  Negative offsets place the title and the close button across the edge of the window.
+</div>
+
+<h2>Tooltips, hover the underlined words</h2>
+<p>Documents are written in <span class="term">RML<span class="tooltip">Based on HTML</span></span>
+and styled with <span class="term">RCSS<span class="tooltip">Based on CSS</span></span>.</p>
+
+<h2>Stacking with z-index, hover the cards</h2>
+<div class="cards">
+  <div class="card a">1</div>
+  <div class="card b">2</div>
+  <div class="card c">3</div>
+  <div class="card d">4</div>
+</div>

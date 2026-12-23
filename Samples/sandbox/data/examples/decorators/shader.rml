@@ -1,0 +1,11 @@
+<p>The shader decorator passes its value on to the renderer, so that applications can add their own effects.</p>
+<div class="creation">
+  <div class="description"><em>Creation </em> (Danilo Guanabara)</div>
+</div>
+
+<h2>Combined with other effects</h2>
+<div class="row">
+  <div class="creation circle"/>
+  <div class="creation hue"/>
+  <div class="creation title"/>
+</div>

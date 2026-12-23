@@ -1,0 +1,73 @@
+body {
+  color: #ddd;
+  background: #1f2430;
+  padding: 20dp 25dp;
+  nav: auto;
+}
+em {
+  color: #fc6;
+}
+.row {
+  display: flex;
+  padding: 8dp 0;
+  border-bottom: 1dp #4a556e;
+}
+.row > div {
+  flex: 1;
+}
+.row + p {
+  margin: 15dp 0 8dp;
+}
+.box {
+  display: inline-block;
+  vertical-align: center;
+  box-sizing: border-box;
+  width: 36dp;
+  height: 36dp;
+  margin: 5dp;
+  background: #333b4d;
+  border: 3dp #4a556e;
+  border-radius: 4dp;
+  tab-index: auto;
+  nav: auto;
+}
+.w2 { width: 82dp; }
+.w3 { width: 128dp; }
+.s1 { margin-left: 51dp; }
+
+.box:hover {
+  background: #3f4a61;
+}
+.box:focus {
+  background: #46557a;
+}
+.box:focus-visible {
+  border-color: #fc6;
+}
+
+/* Refer to elements by their id to override the automatic navigation. */
+#above-a   { nav-down: #first; }
+#above-b   { nav-down: #first; }
+#first   { nav-up: #above-a; }
+#last-a  { nav-down: #below-a; }
+#last-b  { nav-down: #below-b; }
+#last-c  { nav-down: #below-c; }
+#below-a { nav-up: #last-a; }
+#below-b { nav-up: #last-b; }
+#below-c { nav-up: #last-c; }
+
+.columns {
+  display: flex;
+  gap: 15dp;
+  margin: 5dp 0;
+}
+.scroll {
+  max-width: 300dp;
+  flex: 1;
+  height: 150dp;
+  overflow: hidden auto;
+  background: #181c26;
+  border-radius: 4dp;
+}
+scrollbarvertical slidertrack { background: #181c26; }
+scrollbarvertical sliderbar { background: #4a556e; }
