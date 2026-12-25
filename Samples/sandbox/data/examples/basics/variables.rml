@@ -4,23 +4,38 @@
   <p>Convoy ETA two hours. Shields nominal.</p>
 </div>
 
-<div class="surface">
-  <h2>Hold position until the convoy arrives</h2>
-  <p>Enter <em>dark</em> or <em>high-contrast</em> as the active theme to replace the variables. Then,
-  try to change the accent color or radius.</p>
-  <button>Continue mission</button>
-  <button class="ghost">View briefing</button>
+<div class="row">
+  <div class="surface mission">
+    <div class="eyebrow">CURRENT MISSION</div>
+    <h2>Hold position until the convoy arrives</h2>
+    <p>Enter <em>dark</em> or <em>high-contrast</em> as the active theme to replace the variables. Then,
+    try to change the accent color or radius.</p>
+    <button>Continue mission</button>
+    <button class="ghost">View briefing</button>
+  </div>
+  <div class="surface status">
+    <div class="eyebrow">SYSTEM STATUS</div>
+    <div class="alert info"><span>INFO</span> Convoy ETA 14:00.</div>
+    <div class="alert success"><span>OK</span> Sector clear.</div>
+    <div class="alert warning"><span>WARN</span> Ion storm in sector 8.</div>
+    <div class="alert danger"><span>FAULT</span> Relay 4 intermittent.</div>
+  </div>
 </div>
 
-<div class="surface">
-  <div class="alert info">Convoy ETA 14:00.</div>
-  <div class="alert success">Sector clear.</div>
-  <div class="alert warning">Ion storm in sector 8.</div>
-  <div class="alert danger">Relay 4 intermittent.</div>
-</div>
-
-<div class="stats">
-  <div class="surface"><div class="eyebrow">ENERGY</div><div class="value">87%</div></div>
-  <div class="surface"><div class="eyebrow">SHIELDS</div><div class="value">100%</div></div>
-  <div class="surface"><div class="eyebrow">CREW</div><div class="value">42</div></div>
+<div class="row">
+  <div class="surface stat">
+    <div class="eyebrow">ENERGY</div>
+    <div class="value">87%</div>
+    <div class="trend">+3% over last cycle</div>
+  </div>
+  <div class="surface stat">
+    <div class="eyebrow">SHIELDS</div>
+    <div class="value">100%</div>
+    <div class="trend">Holding at maximum</div>
+  </div>
+  <div class="surface stat">
+    <div class="eyebrow">CREW</div>
+    <div class="value">42</div>
+    <div class="trend">All hands accounted</div>
+  </div>
 </div>

@@ -28,11 +28,9 @@ h2 {
   border-radius: 10dp;
 }
 
-/* Supported by all renderers. */
 .vertical { decorator: vertical-gradient(#4b7bec #1b2a5c); }
 .horizontal { decorator: horizontal-gradient(#db6565 #f1b58a); }
 
-/* The remaining gradients require a renderer with support for shaders. */
 .linear { decorator: linear-gradient(135deg, #f6d365, #fda085, #c2457b); }
 .radial { decorator: radial-gradient(circle at 30% 30%, #8fd3f4, #4cbf8f 40%, #2a5298); }
 .conic { decorator: conic-gradient(#f06, #ffd700, #4cf, #f06); }
@@ -41,8 +39,10 @@ h2 {
 .rings { decorator: repeating-radial-gradient(circle, #e94 0dp, #e94 8dp, #c63 8dp, #c63 16dp); }
 .rays { decorator: repeating-conic-gradient(#3a7 0deg, #3a7 15deg, #285 15deg, #285 30deg); }
 
-/* The first decorator is placed on top. */
 .layered { decorator: radial-gradient(circle, #fffa, transparent 70%), linear-gradient(to bottom, #7f53ac, #657ced); }
+.color_wheel { decorator: radial-gradient(white, #fff3 65%, transparent), conic-gradient(red, yellow, lime, aqua, blue, #f0f, red); }
+.pie { decorator: conic-gradient(#9acd32 40%, #ffd700 0 75%, #f06 0); }
+.checkerboard { decorator: conic-gradient(black 25%, white 0 50%, black 0 75%, white 0); }
 
 button {
   display: block;
@@ -56,6 +56,10 @@ button {
 }
 button:hover { transform: scale(1.08); }
 button:active { transform: scale(0.95); }
+.round {
+  border-radius: 60dp;
+  width: 120dp; height: 120dp;
+}
 .steel {
   decorator: vertical-gradient(#6f8f9c #35464d);
   border: 2dp #9fbcc8;

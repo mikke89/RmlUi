@@ -10,20 +10,19 @@
 
 <h2>Border radius</h2>
 <div class="row">
-  <div class="shape rounded">16dp</div>
-  <div class="shape circle">39dp</div>
-  <div class="shape leaf">corners</div>
+  <div class="shape rounded"/>
+  <div class="shape circle"/>
+  <div class="shape leaf"/>
   <div class="shape rainbow"/>
   <div class="shape arc"/>
 </div>
 
-<h2>Shapes made from borders</h2>
+<h2>Shapes from borders</h2>
 <div class="row">
   <div class="arrow up"/>
   <div class="arrow down"/>
-  <div class="bubble">A speech bubble<div class="tail"/></div>
+  <div class="bubble">Speech bubble<div class="tail"/></div>
 </div>
 
 <h2>Inline borders</h2>
-<p>Borders on inline elements <span class="inline">wrap together with the text, so that the border is split
-across each of the lines</span> that the element covers.</p>
+<p>The following text <span class="inline">should wrap down to the<br/> next line</span> and produce borders on each line.</p>

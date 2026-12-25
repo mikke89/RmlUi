@@ -17,6 +17,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 10dp;
+  max-width: 600dp;
 }
 .columns p {
   flex: 1 1 110dp;

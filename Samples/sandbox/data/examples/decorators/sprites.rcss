@@ -57,7 +57,7 @@ body {
   font-size: 15dp;
   line-height: 1.4;
   color: #333;
-  background: #b9b9b9;
+  background: #f4f1ea;
   padding: 20dp 25dp 25dp;
 }
 h2 {

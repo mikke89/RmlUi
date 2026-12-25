@@ -1,0 +1,31 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  color: #99a;
+  background: #000;
+  padding: 25dp;
+  overflow: hidden;
+  clip: always;
+}
+handle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  cursor: move;
+}
+.picture {
+  width: 512dp;
+  height: 512dp;
+  background: #ccc;
+  decorator: image(/assets/invader.tga);
+}
+
+.orb {
+  width: 350dp;
+  height: 350dp;
+  border: 2dp #000;
+  border-radius: 175dp;
+  filter: drop-shadow(#ff7 0 0 30dp) blur(20dp);
+  backdrop-filter: blur(25dp);
+}

@@ -18,11 +18,18 @@
   <div class="tile rays">conic</div>
 </div>
 
-<h2>Layers and buttons</h2>
+<h2>Layers and patterns</h2>
 <div class="row">
-  <div class="tile layered">layered</div>
-  <button class="steel">Steel</button>
-  <button class="sunset">Sunset</button>
-  <button class="candy">Candy</button>
-  <button class="gold">Gold</button>
+  <div class="tile round layered">sky</div>
+  <div class="tile round color_wheel">color wheel</div>
+  <div class="tile round pie">pie</div>
+  <div class="tile round checkerboard">checkerboard</div>
+</div>
+
+<h2>Buttons</h2>
+<div class="row">
+  <button class="steel">Click me</button>
+  <button class="sunset">Like a</button>
+  <button class="candy">Smooth</button>
+  <button class="gold">Operator</button>
 </div>

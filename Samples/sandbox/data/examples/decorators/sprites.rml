@@ -1,4 +1,4 @@
-<p>Sprites are rectangles within a texture. Most of the images in the RmlUi samples are taken from this one:</p>
+<p>Sprites are rectangles within a texture. Here, we create sprites from this texture:</p>
 <img class="sheet" src="/assets/invader.tga" rect="0 0 500 435"/>
 
 <h2>Image elements</h2>
@@ -8,12 +8,8 @@
 </div>
 
 <h2>Decorators</h2>
-<p>Sprites can be used in decorators as if they were separate images. Press the buttons, they switch sprites
-based on their state.</p>
-<label><input name="planet" type="radio" checked=""/> Mars</label>
+<p>Sprites can be used in decorators as if they were separate images. Hover and click the following input elements to change their sprites.</p>
+<label><input name="planet" type="radio" checked/> Mars</label>
 <label><input name="planet" type="radio"/> Venus</label>
-<label><input type="checkbox" checked=""/> Shields</label>
+<label><input type="checkbox" checked/> Shields</label>
 <label><input type="checkbox"/> Autopilot</label>
-
-<h2>Animated sprites</h2>
-<div class="blink"/>

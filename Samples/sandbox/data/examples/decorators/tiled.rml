@@ -1,17 +1,17 @@
 <h2>Tiled-horizontal</h2>
-<p>Three images side by side. The edges keep their size, while the center is stretched.</p>
+<p>The 'tiled-horizontal' decorator separates an image into three parts, with the edges displayed at their native size while the middle part is stretched to cover the remaining width of the element.</p>
 <div class="row">
   <img sprite="radio"/><div class="radio-wide"/>
   <img sprite="checkbox"/><div class="checkbox-wide"/>
 </div>
 <div class="row">
   <div class="field">Text field</div>
-  <div class="field">The right side is mirrored</div>
+  <div class="field">Longer text field</div>
 </div>
 <div class="title-bar">Title bar</div>
 
 <h2>Tiled-vertical</h2>
-<p>The same in the other direction, commonly used for scrollbars.</p>
+<p>The 'tiled-vertical' decorator behaves like tiled-horizontal, but this time it is stretched vertically.</p>
 <div class="row">
   <img sprite="radio"/><div class="radio-tall"/>
   <img sprite="checkbox"/><div class="checkbox-tall"/>
@@ -19,7 +19,7 @@
 </div>
 
 <h2>Tiled-box</h2>
-<p>Nine images in a grid. Drag the corner to resize the window, its corners and edges keep their size.</p>
+<p>The 'tiled-box' decorator lays out a 3x3 grid within the element, each of the nine parts being filled with a separate sprite or image. The corners stay fixed in size, while the center and edges are stretched to fill the remaining size of the element.</p>
 <div class="stage">
   <div class="window"><span>Resize me</span><handle size_target="#parent"/></div>
 </div>

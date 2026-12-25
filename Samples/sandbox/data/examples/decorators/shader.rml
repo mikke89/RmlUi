@@ -1,5 +1,4 @@
-<p>The shader decorator passes its value on to the renderer, so that applications can add their own effects.
-The following <em>creation</em> shader is included with several of the renderers in RmlUi.</p>
+<p>The shader decorator passes its value on to the renderer, so that applications can add their own effects. Here is <em>Creation</em> (by Danilo Guanabara).</p>
 
 <div class="creation"/>
 

@@ -37,7 +37,7 @@ h2 {
   height: 100dp;
   margin: 0 10dp 5dp;
   background: #aef;
-  border: 6dp #854;
+  border: 6dp #5d3a98;
   border-radius: 56dp;
 }
 .porthole.hidden {

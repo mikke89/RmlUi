@@ -1,5 +1,4 @@
-<p>A ninepatch divides an image into nine parts, using an outer and an inner sprite. The inner sprite is
-the part inside the pink border:</p>
+<p>A ninepatch divides an image into nine parts, using an outer and an inner sprite. The following examples use this image, where the pink rectangle is used to illustrate the border between the inner and outer sprites:</p>
 <div class="source">
   <img sprite="textarea"/><div class="inner"/>
 </div>
@@ -13,5 +12,5 @@ the part inside the pink border:</p>
 <h2>Compared to the image decorator</h2>
 <div class="patch image">Here, the whole image is stretched.</div>
 
-<h2>Buttons, hover and press them</h2>
+<h2>Buttons</h2>
 <button>Play</button> <button>High scores</button> <button class="tall">A taller and wider button</button>

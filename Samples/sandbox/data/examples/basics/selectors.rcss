@@ -79,9 +79,10 @@ input.text {
   background: #fff;
   border: 2dp #456;
   border-radius: 6dp;
+  cursor: text;
 }
 input.text:focus { border-color: #fb4; }
-input:disabled { color: #999; background: #dde; border-color: #bbc; }
+input:disabled { cursor: none; color: #999; background: #dde; border-color: #bbc; }
 
 input.checkbox {
   width: 14dp;

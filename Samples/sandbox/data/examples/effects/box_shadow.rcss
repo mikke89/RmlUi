@@ -9,14 +9,11 @@ h2 {
   display: block;
   font-size: 1.15em;
   font-weight: bold;
-  margin: 28dp 0 18dp;
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 25dp;
+  margin: 35dp 0 18dp;
 }
 .shape {
+  display: inline-block;
+  margin-right: 35dp;
   box-sizing: border-box;
   width: 75dp;
   height: 75dp;
@@ -42,7 +39,6 @@ h2 {
   box-shadow: #0005 3dp 3dp 4dp 0 inset, #fffc -3dp -3dp 4dp 0 inset;
 }
 
-/* The first shadow is placed on top. */
 .rings {
   border-radius: 38dp;
   box-shadow: #e66 0 0 0 4dp, #fc5 0 0 0 8dp, #6c8 0 0 0 12dp;
@@ -56,6 +52,8 @@ h2 {
 }
 
 .card {
+  display: inline-block;
+  margin-right: 35dp;
   width: 140dp;
   padding: 25dp 0;
   text-align: center;

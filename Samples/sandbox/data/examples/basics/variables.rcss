@@ -77,6 +77,12 @@ h2 { font-size: 20dp; font-weight: bold; }
 em { color: var(--accent); }
 .eyebrow { font-size: 12dp; font-weight: bold; }
 
+/* The columns wrap when there is not enough space for them. */
+.row { display: flex; flex-wrap: wrap; column-gap: var(--gap); }
+.mission { flex: 3 1 300dp; }
+.status  { flex: 2 1 210dp; }
+.stat    { flex: 1 1 130dp; }
+
 .surface {
   background: var(--surface);
   border: 1dp var(--border);
@@ -85,7 +91,7 @@ em { color: var(--accent); }
   margin-bottom: var(--gap);
 }
 .surface p { color: var(--muted); margin: var(--gap-sm) 0 var(--gap); }
-.surface .eyebrow { color: var(--secondary); }
+.surface .eyebrow { color: var(--secondary); margin-bottom: var(--gap-sm); }
 
 button {
   display: inline-block;
@@ -123,7 +129,7 @@ button.ghost:hover {
   padding: var(--gap-sm);
   margin: 4dp 0;
 }
+.alert span { color: var(--color); font-weight: bold; }
 
-.stats { display: flex; gap: var(--gap); }
-.stats .surface { flex: 1; }
 .value { font-size: 30dp; font-weight: bold; color: var(--accent); }
+.trend { font-size: 13dp; color: var(--secondary); }

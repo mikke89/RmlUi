@@ -25,11 +25,11 @@ input.checkbox {
   vertical-align: -4dp;
 }
 /* Characters can also be given by their code. */
-input.checkbox:checked { decorator: text("&#x2714;" #38c); }
+input.checkbox:checked { decorator: text("&#x2714;" #38c -1dp 2dp); }
 
 scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc {
-  width: 18dp;
-  height: 18dp;
+  width: 16dp;
+  height: 16dp;
   font-size: 13dp;
   color: #555;
   background: #ddd;
@@ -74,6 +74,8 @@ input {
   background: #fff;
   border: 1dp #999;
   border-radius: 4dp;
+}
+input.text {
   cursor: text;
 }
 label { margin-right: 15dp; }

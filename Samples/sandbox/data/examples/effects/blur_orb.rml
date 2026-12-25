@@ -1,0 +1,4 @@
+<p>Drag the orb, or the picture behind it.</p>
+
+<handle class="picture" move_target="#self" edge_margin="-50%"/>
+<handle class="orb" move_target="#self" edge_margin="-50%"/>

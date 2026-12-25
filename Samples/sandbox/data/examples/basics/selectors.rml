@@ -1,26 +1,26 @@
-<h2>Position among siblings</h2>
+<h2>Tree-structural selectors</h2>
 <div class="demo"><span>:first-child</span><div class="cells first"><div/><div/><div/><div/><div/><div/></div></div>
 <div class="demo"><span>:nth-child(odd)</span><div class="cells odd"><div/><div/><div/><div/><div/><div/></div></div>
 <div class="demo"><span>:nth-child(3n)</span><div class="cells every-third"><div/><div/><div/><div/><div/><div/></div></div>
 <div class="demo"><span>:nth-last-child(-n+2)</span><div class="cells last-two"><div/><div/><div/><div/><div/><div/></div></div>
 
-<h2>Combinators and negation</h2>
+<h2>Sibling combinators and negation</h2>
 <div class="demo"><span>.star + div</span><div class="cells next"><div/><div class="star"/><div/><div/><div/><div/></div></div>
 <div class="demo"><span>.star ~ div</span><div class="cells following"><div/><div class="star"/><div/><div/><div/><div/></div></div>
 <div class="demo"><span>div:not(.star)</span><div class="cells not"><div/><div class="star"/><div/><div/><div class="star"/><div/></div></div>
 
-<h2>Attributes</h2>
+<h2>Attribute selectors</h2>
 <div class="items">
-  <div rarity="common">Bread</div>
-  <div rarity="rare">Silver ring</div>
-  <div rarity="legendary">Dragon egg</div>
-  <div rarity="rare" broken="">Old sword</div>
+  <div rarity="common">Invader</div>
+  <div rarity="rare">Sunray</div>
+  <div rarity="legendary">Laser</div>
+  <div rarity="rare" broken>Blaster</div>
 </div>
 
-<h2>States</h2>
+<h2>Pseudo-class selectors</h2>
 <div class="states">
   <button>Hover, focus, or press</button>
-  <input type="text" value="Enabled"/> <input type="text" value="Disabled" disabled=""/>
+  <input type="text" value="Enabled"/> <input type="text" value="Disabled" disabled/>
 </div>
 <input id="reveal" type="checkbox"/> <label for="reveal">Check to reveal the secret</label>
 <div class="secret">There is no spoon.</div>

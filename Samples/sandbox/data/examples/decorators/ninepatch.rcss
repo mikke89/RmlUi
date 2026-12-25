@@ -24,6 +24,7 @@
 }
 .patch.image {
   decorator: image(textarea);
+  padding-left: 50dp;
 }
 
 button {

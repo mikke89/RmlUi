@@ -25,7 +25,6 @@ h2 {
   background: #fff;
 }
 
-/* border: <width> <color>, borders are always solid. */
 .thin { border: 1dp #48b; }
 .thick { border: 5dp #48b; }
 .sides { border-left: 8dp #e66; border-right: 8dp #e66; }
@@ -49,7 +48,6 @@ h2 {
   border-radius: 0 40dp;
 }
 
-/* Borders meet at an angle, so an element without any size makes triangles. */
 .arrow { width: 0; height: 0; border: 20dp transparent; }
 .arrow.up { border-bottom-color: #e94; }
 .arrow.down { border-top-color: #48b; }
@@ -70,7 +68,6 @@ h2 {
   border-top-color: #4a7;
 }
 
-/* Keep it narrow, so that the inline element always wraps. */
 p {
   max-width: 330dp;
   line-height: 2.2;

@@ -10,6 +10,7 @@ h1 {
   font-weight: bold;
   color: #b33;
   margin-bottom: 0.5em;
+  font-effect: glow(2dp #ed5);
 }
 p {
   margin: 1em 0;
