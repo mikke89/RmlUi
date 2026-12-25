@@ -8,11 +8,11 @@
 </div>
 
 <div class="window b">
-  <handle class="title" move_target="#parent" edge_margin="20dp">Edge margin</handle>
+  <handle class="title" move_target="#parent" edge_margin="50dp">Edge margin</handle>
   <div class="content">
-    <p>This window stays 20 dp from the edges.</p>
+    <p>This window stays 50 dp from the window edges.</p>
   </div>
-  <handle class="corner" size_target="#parent" edge_margin="20dp"/>
+  <handle class="corner" size_target="#parent" edge_margin="50dp"/>
 </div>
 
 <handle class="ball" move_target="#self">Drag me</handle>

@@ -50,7 +50,6 @@ progress fill {
 }
 .tiled fill {
   margin: 0 7dp;
-  /* Always leaves enough space for the edges of the image. */
   padding-left: 14dp;
   decorator: tiled-horizontal(progress-fill-l, progress-fill-c, progress-fill-r);
 }
@@ -71,7 +70,6 @@ progress fill {
   background: #fb4;
 }
 
-/* Clockwise and counter-clockwise directions need an image for the filled part. */
 .cooldown {
   width: 102dp;
   height: 78dp;

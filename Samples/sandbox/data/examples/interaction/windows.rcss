@@ -17,9 +17,6 @@ body {
   border: 1dp #123;
   border-radius: 8dp;
 }
-.window:hover {
-  z-index: 1;
-}
 .a {
   left: 30dp;
   top: 30dp;
