@@ -2003,7 +2003,7 @@ Element* Element::GetClosestScrollableContainer(Vector2f scroll_delta)
 
 	if (scrollable_x || scrollable_y || meta->computed_values.overscroll_behavior() == OverscrollBehavior::Contain)
 		return this;
-	else if (parent)
+	if (parent)
 		return parent->GetClosestScrollableContainer(scroll_delta);
 
 	return nullptr;
