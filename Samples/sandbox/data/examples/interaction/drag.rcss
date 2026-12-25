@@ -1,0 +1,35 @@
+body {
+  font-family: LatoLatin;
+  font-size: 15dp;
+  line-height: 1.4;
+  color: #456;
+  background: #e4e9ed;
+  padding: 20dp 25dp;
+  perspective: 500dp;
+}
+.box {
+  width: 300dp;
+  height: 300dp;
+  margin: 30dp auto;
+  background: #c3ced6;
+  border-radius: 12dp;
+}
+.box.rotated {
+  transform: rotate3d(1, 0, 1, 65deg) scale(0.8);
+}
+
+/* The clone is not placed inside the box, so avoid selectors that depend on it. */
+.present {
+  width: 100dp;
+  height: 100dp;
+  margin: 100dp auto;
+  background: #48b;
+  decorator: image(/assets/present.tga);
+  border-radius: 12dp;
+  transform: translate(100dp, 50dp) rotate(-18deg) scale(0.7);
+  drag: clone;
+  cursor: move;
+}
+.present:hover { background: #6ad; }
+.present:active { background: #fc5; }
+.present:drag { background: #e66; }

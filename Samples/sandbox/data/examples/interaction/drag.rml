@@ -1,0 +1,9 @@
+<p>Drag the presents to create clones of them. A clone starts out at the same place as the original, but only
+keeps the transform of the present itself, not of the box it came from.</p>
+
+<div class="box">
+  <div class="present"/>
+</div>
+<div class="box rotated">
+  <div class="present"/>
+</div>

@@ -1,15 +1,21 @@
+@spritesheet example {
+  src: /assets/invader.tga;
+  icon-lives: 383px 152px 50px 39px;
+  window: 0px 0px 146px 151px;
+}
+
 body {
   font-family: LatoLatin;
   font-size: 14dp;
   color: #dcd6ea;
-  background: #241d33;
+  background: #3a0d23;
   padding: 10dp 25dp 25dp;
 }
 h2 {
   display: block;
   font-size: 17dp;
   font-weight: bold;
-  margin: 18dp 0 12dp;
+  margin: 35dp 0 12dp;
 }
 .row {
   display: flex;
@@ -25,11 +31,28 @@ h2 {
   decorator: repeating-linear-gradient(45deg, #fff2 0, #fff2 8dp, transparent 8dp, transparent 16dp), linear-gradient(135deg, #f36, #63f);
 }
 
+.label {
+  width: 170dp;
+  height: 80dp;
+  margin-bottom: 5dp;
+  color: #444;
+  border-width: 10dp 5dp 20dp 18dp;
+  border-color: #f9a #f57 #f9a #f57;
+  border-radius: 80dp 30dp;
+  font-size: 22dp;
+  line-height: 80dp;
+  decorator: horizontal-gradient(#ffd34f #ecda6f);
+}
+.label img {
+  height: 22dp;
+  vertical-align: baseline;
+}
+
 /* Any decorator can be used as a mask, the element is shown where the mask is opaque. */
-.fade { mask-image: linear-gradient(to right, black 30%, transparent); }
-.spotlight { mask-image: radial-gradient(circle closest-side, black 60%, transparent); }
-.alien { mask-image: image(/assets/high_scores_alien_2.tga contain); }
-.sweep { mask-image: conic-gradient(black, transparent); }
+.heart { mask-image: image(icon-lives contain); }
+.window { mask-image: image(window fill); }
+.radial-gradient { mask-image: radial-gradient(circle closest-side, black 50%, transparent); }
+.horizontal-gradient { mask-image: horizontal-gradient(black transparent); }
 
 .porthole {
   position: relative;
@@ -37,7 +60,7 @@ h2 {
   height: 100dp;
   margin: 0 10dp 5dp;
   background: #aef;
-  border: 6dp #5d3a98;
+  border: 6dp #b62f72;
   border-radius: 56dp;
 }
 .porthole.hidden {

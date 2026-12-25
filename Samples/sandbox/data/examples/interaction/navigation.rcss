@@ -1,56 +1,75 @@
 body {
   font-family: LatoLatin;
   font-size: 16dp;
-  line-height: 1.5;
   color: #ddd;
   background: #1f2430;
-  padding: 25dp;
+  padding: 20dp 25dp;
+  nav: auto;
 }
 em {
   color: #fc6;
 }
-.grid {
+.row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12dp;
-  width: 372dp;
-  margin: 20dp 0;
+  padding: 8dp 0;
+  border-bottom: 1dp #4a556e;
 }
-.bar {
-  display: flex;
-  gap: 12dp;
+.row > div {
+  flex: 1;
 }
-button {
-  width: 84dp;
-  height: 60dp;
-  line-height: 56dp;
+.row + p {
+  margin: 15dp 0 8dp;
+}
+.box {
+  display: inline-block;
+  vertical-align: center;
   box-sizing: border-box;
-  text-align: center;
+  width: 36dp;
+  height: 36dp;
+  margin: 5dp;
   background: #333b4d;
-  border: 2dp #4a556e;
-  border-radius: 6dp;
-  /* Allow the button to be focused, and navigated from in all directions. */
+  border: 3dp #4a556e;
+  border-radius: 4dp;
+  /* Allow the box to be focused, and navigated from in all directions. */
   tab-index: auto;
   nav: auto;
 }
-.bar button {
-  height: 40dp;
-  line-height: 36dp;
-}
-button:hover {
+.w2 { width: 82dp; }
+.w3 { width: 128dp; }
+.s1 { margin-left: 51dp; }
+
+.box:hover {
   background: #3f4a61;
 }
-button:focus {
+.box:focus {
   background: #46557a;
 }
 /* Only applies when focused using the keyboard. */
-button:focus-visible {
+.box:focus-visible {
   border-color: #fc6;
 }
-button:active {
-  color: #222;
-  background: #fc6;
+
+/* Refer to elements by their id to override the automatic navigation. */
+#above   { nav-down: #first; }
+#first   { nav-up: #above; }
+#last-a  { nav-down: #below-a; }
+#last-b  { nav-down: #below-b; }
+#last-c  { nav-down: #below-c; }
+#below-a { nav-up: #last-a; }
+#below-b { nav-up: #last-b; }
+#below-c { nav-up: #last-c; }
+
+.columns {
+  display: flex;
+  gap: 15dp;
+  margin: 5dp 0;
 }
-.hidden {
-  visibility: hidden;
+.scroll {
+  flex: 1;
+  height: 150dp;
+  overflow: hidden auto;
+  background: #181c26;
+  border-radius: 4dp;
 }
+scrollbarvertical slidertrack { background: #181c26; }
+scrollbarvertical sliderbar { background: #4a556e; }

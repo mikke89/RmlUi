@@ -1,10 +1,10 @@
 <h2>Mask image</h2>
 <div class="row">
-  <div class="item"><div class="art"/>none</div>
-  <div class="item"><div class="art fade"/>linear-gradient</div>
-  <div class="item"><div class="art spotlight"/>radial-gradient</div>
-  <div class="item"><div class="art sweep"/>conic-gradient</div>
-  <div class="item"><div class="art alien"/>image</div>
+  <div class="item"><div class="label">I <img sprite="icon-lives"/> RmlUi</div>none</div>
+  <div class="item"><div class="label heart">I <img sprite="icon-lives"/> RmlUi</div>image</div>
+  <div class="item"><div class="label window">I <img sprite="icon-lives"/> RmlUi</div>image, fill</div>
+  <div class="item"><div class="label radial-gradient">I <img sprite="icon-lives"/> RmlUi</div>radial-gradient</div>
+  <div class="item"><div class="label horizontal-gradient">I <img sprite="icon-lives"/> RmlUi</div>horizontal-gradient</div>
 </div>
 
 <h2>Clipping to rounded corners</h2>
@@ -13,5 +13,5 @@
   <div class="item"><div class="porthole hidden"><div class="sun"/><div class="sea"/></div>overflow: hidden</div>
 </div>
 
-<h2>Reveal, hover the image</h2>
+<h2>Reveal (hover)</h2>
 <div class="reveal"><div class="art"/></div>

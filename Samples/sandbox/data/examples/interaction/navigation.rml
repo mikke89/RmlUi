@@ -1,13 +1,59 @@
-<p>Click a button, then move between them with the <em>arrow keys</em> or <em>tab</em>.</p>
+<p>Click in this document, then move between the boxes with the <em>arrow keys</em> or <em>tab</em>.</p>
 
-<div class="grid">
-  <button>Sword</button><button>Shield</button><button>Helmet</button><button>Potion</button>
-  <button>Rope</button><button>Map</button><button class="hidden">Torch</button><button>Key</button>
-  <button>Ring</button><button>Scroll</button><button>Bread</button><button>Gem</button>
+<div class="row">
+  <div><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/><div class="box"/></div>
+</div>
+<div class="row">
+  <div>
+    <div class="box w3"/><div class="box"/><br/>
+    <div class="box"/><br/>
+    <div class="box"/><div class="box"/><br/>
+    <div class="box w2"/><div class="box w2"/>
+  </div>
+  <div>
+    <div class="box w3"/><br/>
+    <div class="box"/><br/>
+    <div class="box"/><div class="box"/><div class="box"/><br/>
+    <div class="box w2"/>
+  </div>
+</div>
+<div class="row">
+  <div>
+    <div class="box w3"/><br/>
+    <div class="box"/><div class="box s1"/><br/>
+    <div class="box"/><div class="box"/>
+  </div>
+  <div>
+    <div class="box s1"/><br/>
+    <div class="box"/><div class="box s1"/><br/>
+    <div class="box"/><div class="box"/>
+  </div>
 </div>
 
-<div class="bar">
-  <button>Use</button>
-  <button>Drop</button>
-  <button>Close</button>
+<p>The arrow keys do not move in or out of scroll containers by themselves. The left one can still be entered from
+the first box above it and the first three below it, as they refer to each other. Use the mouse or <em>tab</em> to enter the right one.</p>
+
+<div><div class="box w2" id="above"/><div class="box"/><div class="box"/><div class="box w2"/><div class="box"/></div>
+<div class="columns">
+  <div class="scroll">
+    <div class="box w3" id="first"/><br/>
+    <div class="box"/><br/>
+    <div class="box"/><div class="box"/><div class="box"/><br/>
+    <div class="box w2"/><br/>
+    <br/>
+    <div class="box s1"/><br/>
+    <div class="box"/><div class="box s1" id="last-c"/><br/>
+    <div class="box" id="last-a"/><div class="box" id="last-b"/>
+  </div>
+  <div class="scroll">
+    <div class="box w3"/><br/>
+    <div class="box"/><br/>
+    <div class="box"/><div class="box"/><div class="box"/><br/>
+    <div class="box w2"/><br/>
+    <br/>
+    <div class="box s1"/><br/>
+    <div class="box"/><div class="box s1"/><br/>
+    <div class="box"/><div class="box"/>
+  </div>
 </div>
+<div><div class="box" id="below-a"/><div class="box" id="below-b"/><div class="box" id="below-c"/><div class="box w3"/></div>
