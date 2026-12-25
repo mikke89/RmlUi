@@ -29,7 +29,7 @@ indent_size = 4
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-# Shown in the sandbox's text editor, which does not render tabs.
-[Samples/sandbox/data/examples/*.{rcss,rml}]
+# The sandbox text editor does not render tabs, use spaces here.
+[Samples/sandbox/data/examples/**.{rcss,rml}]
 indent_style = space
 indent_size = 2
