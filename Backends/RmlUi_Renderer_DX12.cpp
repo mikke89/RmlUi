@@ -1748,6 +1748,9 @@ Rml::CompiledGeometryHandle RenderInterface_DX12::CompileGeometry(Rml::Span<cons
 		m_manager_buffer.Alloc_Vertex(vertices.data(), static_cast<int>(vertices.size()), sizeof(Rml::Vertex), p_handle);
 		m_manager_buffer.Alloc_Index(indices.data(), static_cast<int>(indices.size()), sizeof(int), p_handle);
 
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		p_handle->Set_BatchSourceGeometry(vertices, indices);
+#endif
 		p_handle->Set_HistoryBackBufferFrameIndex(m_current_back_buffer_index);
 	}
 
@@ -8630,13 +8633,10 @@ void RenderInterface_DX12::GeometryBatcher::Accumulate(GeometryHandleType* p_han
 	if (num_vertices <= 0 || num_indices <= 0)
 		return;
 
-	// the geometry data is read back from its pool allocation (UPLOAD heap, persistently mapped)
-	const std::uint8_t* p_src_vertices = reinterpret_cast<const std::uint8_t*>(
-		m_p_renderer->m_manager_buffer.Get_WritableMemoryFromBufferByOffset(p_handle_geometry->Get_InfoVertex()));
-	const std::uint8_t* p_src_indices = reinterpret_cast<const std::uint8_t*>(
-		m_p_renderer->m_manager_buffer.Get_WritableMemoryFromBufferByOffset(p_handle_geometry->Get_InfoIndex()));
+	const std::uint8_t* p_src_vertices = reinterpret_cast<const std::uint8_t*>(p_handle_geometry->Get_BatchSourceVertices());
+	const std::uint8_t* p_src_indices = reinterpret_cast<const std::uint8_t*>(p_handle_geometry->Get_BatchSourceIndices());
 
-	RMLUI_ASSERTMSG(p_src_vertices && p_src_indices, "geometry pool memory must be persistently mapped and readable!");
+	RMLUI_ASSERTMSG(p_src_vertices && p_src_indices, "source geometry must remain valid until ReleaseGeometry!");
 
 	if (!p_src_vertices || !p_src_indices)
 		return;
@@ -8743,9 +8743,10 @@ void RenderInterface_DX12::GeometryBatcher::Accumulate(GeometryHandleType* p_han
 
 	for (int i = 0; i < num_vertices; ++i)
 	{
-		p_dst_vertices[i] = p_vertices[i];
-		p_dst_vertices[i].position.x += translation.x;
-		p_dst_vertices[i].position.y += translation.y;
+		Rml::Vertex vertex = p_vertices[i];
+		vertex.position.x += translation.x;
+		vertex.position.y += translation.y;
+		p_dst_vertices[i] = vertex;
 	}
 
 	std::uint32_t* p_dst_indices = reinterpret_cast<std::uint32_t*>(slot.p_index_mapped + slot.index_used);
@@ -10371,7 +10372,15 @@ void RenderInterface_DX12::TextureMemoryManager::Alloc_As_Placed(size_t base_mem
 		desc.Alignment = D3D12_SMALL_RESOURCE_PLACEMENT_ALIGNMENT;
 		info_for_alloc = m_p_device->GetResourceAllocationInfo(0, 1, &desc);
 
-		RMLUI_ASSERTMSG(info_for_alloc.Alignment == D3D12_SMALL_RESOURCE_PLACEMENT_ALIGNMENT, "wrong calculation! check CanBeSmallResource method!");
+		if (info_for_alloc.SizeInBytes == UINT64_MAX)
+		{
+			desc.Alignment = 0;
+			info_for_alloc = m_p_device->GetResourceAllocationInfo(0, 1, &desc);
+		}
+
+		RMLUI_ASSERTMSG(info_for_alloc.SizeInBytes != UINT64_MAX, "invalid texture resource description!");
+		RMLUI_ASSERTMSG(desc.Alignment == 0 || info_for_alloc.Alignment == D3D12_SMALL_RESOURCE_PLACEMENT_ALIGNMENT,
+			"wrong calculation! check CanBeSmallResource method!");
 
 #ifdef RMLUI_DX_DEBUG
 		if (total_memory != info_for_alloc.SizeInBytes)

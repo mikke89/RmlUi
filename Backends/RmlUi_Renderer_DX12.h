@@ -156,6 +156,16 @@ public:
 
 		ConstantBufferType* Get_ConstantBuffer() const { return m_p_constant_buffer_override; }
 
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		void Set_BatchSourceGeometry(Rml::Span<const Rml::Vertex> vertices, Rml::Span<const int> indices)
+		{
+			m_batch_source_vertices.assign(vertices.begin(), vertices.end());
+			m_batch_source_indices.assign(indices.begin(), indices.end());
+		}
+		const Rml::Vertex* Get_BatchSourceVertices() const noexcept { return m_batch_source_vertices.data(); }
+		const int* Get_BatchSourceIndices() const noexcept { return m_batch_source_indices.data(); }
+#endif
+
 		// use this only for shared CBV that will be used among all shaders otherwise we need to provide a new array that will hold a GPU addresses to
 		// different cbv and their indices but for now it is only for ONE CBV that can be used among vertex and pixel shaders
 		void Add_ConstantBufferRootParameterIndices(uint32_t index)
@@ -218,6 +228,10 @@ public:
 		GraphicsAllocationInfo m_info_vertex;
 		GraphicsAllocationInfo m_info_index;
 		OffsetAllocator::Allocation m_allocation_descriptor_heap;
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		Rml::Vector<Rml::Vertex> m_batch_source_vertices;
+		Rml::Vector<int> m_batch_source_indices;
+#endif
 	};
 
 	class BufferMemoryManager : Rml::NonCopyMoveable {

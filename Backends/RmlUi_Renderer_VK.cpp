@@ -898,7 +898,7 @@ void RenderInterface_VK::Initialize_Resources(const VkPhysicalDeviceProperties& 
 
 	m_manager_buffer.Initialize(m_p_device, m_p_allocator, &m_manager_descriptors, m_p_descriptor_set_layout_transform, constant_buffer_alignment);
 #if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
-	m_manager_batch.Initialize(m_p_device, m_p_allocator, &m_manager_buffer);
+	m_manager_batch.Initialize(m_p_device, m_p_allocator);
 #endif
 	m_manager_texture.Initialize(this, m_p_device, m_p_allocator, &m_upload_manager, &m_manager_descriptors, m_p_descriptor_set_layout_texture,
 		m_p_sampler_linear);
@@ -3733,6 +3733,9 @@ Rml::CompiledGeometryHandle RenderInterface_VK::CompileGeometry(Rml::Span<const 
 		m_manager_buffer.Alloc_Vertex(vertices.data(), static_cast<int>(vertices.size()), sizeof(Rml::Vertex), p_handle);
 		m_manager_buffer.Alloc_Index(indices.data(), static_cast<int>(indices.size()), sizeof(int), p_handle);
 
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		p_handle->Set_BatchSourceGeometry(vertices, indices);
+#endif
 		p_handle->Set_HistoryBackBufferFrameIndex(static_cast<int>(m_command_buffer_ring.Get_ActiveFrameIndex()));
 	}
 
@@ -6821,7 +6824,7 @@ void RenderInterface_VK::BufferMemoryManager::Destroy_BufferAtIndex(int buffer_i
 
 #if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
 RenderInterface_VK::GeometryBatcher::GeometryBatcher() :
-	m_p_device{}, m_p_allocator{}, m_p_manager_buffer{}, m_current_slot{}, m_frame_counter{}, m_texture_count{}, m_scissor_count{}
+	m_p_device{}, m_p_allocator{}, m_current_slot{}, m_frame_counter{}, m_texture_count{}, m_scissor_count{}
 {
 	RMLUI_ZoneScopedN("Vulkan - GeometryBatcher::Constructor");
 
@@ -6836,16 +6839,14 @@ RenderInterface_VK::GeometryBatcher::~GeometryBatcher()
 	RMLUI_VK_ASSERTMSG(m_p_device == nullptr, "Shutdown must run before the VMA allocator is destroyed");
 }
 
-void RenderInterface_VK::GeometryBatcher::Initialize(VkDevice p_device, VmaAllocator p_allocator, BufferMemoryManager* p_manager_buffer) noexcept
+void RenderInterface_VK::GeometryBatcher::Initialize(VkDevice p_device, VmaAllocator p_allocator) noexcept
 {
 	RMLUI_ZoneScopedN("Vulkan - GeometryBatcher::Initialize");
 	RMLUI_ASSERTMSG(p_device, "must be valid!");
 	RMLUI_ASSERTMSG(p_allocator, "must be valid!");
-	RMLUI_ASSERTMSG(p_manager_buffer, "must be valid!");
 
 	m_p_device = p_device;
 	m_p_allocator = p_allocator;
-	m_p_manager_buffer = p_manager_buffer;
 
 	for (ArenaSlot& slot : m_arenas)
 	{
@@ -6887,7 +6888,6 @@ void RenderInterface_VK::GeometryBatcher::Shutdown()
 
 	m_p_device = nullptr;
 	m_p_allocator = nullptr;
-	m_p_manager_buffer = nullptr;
 }
 
 void RenderInterface_VK::GeometryBatcher::BeginFrame(uint32_t slot_index, uint64_t frame_counter) noexcept
@@ -7065,13 +7065,10 @@ RenderInterface_VK::GeometryBatcher::AccumulateResult RenderInterface_VK::Geomet
 		p_record = &m_records.back();
 	}
 
-	// the source geometry bytes live in the buffer pool's persistently-mapped memory
-	const Rml::Vertex* p_source_vertices =
-		static_cast<const Rml::Vertex*>(m_p_manager_buffer->Get_WritableMemoryFromBufferByOffset(p_handle_geometry->Get_InfoVertex()));
-	const int* p_source_indices =
-		static_cast<const int*>(m_p_manager_buffer->Get_WritableMemoryFromBufferByOffset(p_handle_geometry->Get_InfoIndex()));
+	const Rml::Vertex* p_source_vertices = p_handle_geometry->Get_BatchSourceVertices();
+	const int* p_source_indices = p_handle_geometry->Get_BatchSourceIndices();
 
-	RMLUI_ASSERTMSG(p_source_vertices && p_source_indices, "the geometry pool memory must be mapped");
+	RMLUI_ASSERTMSG(p_source_vertices && p_source_indices, "source geometry must remain valid until ReleaseGeometry!");
 
 	// the shader applies the translation before the transform (translatedPos = IN.position + m_translate), so baking
 	// it into the vertex positions here and using translation (0,0) in the constant buffer is exactly equivalent
@@ -7080,9 +7077,10 @@ RenderInterface_VK::GeometryBatcher::AccumulateResult RenderInterface_VK::Geomet
 	Rml::Vertex* p_dst_vertex = reinterpret_cast<Rml::Vertex*>(slot.p_mapped_vertex + slot.used_vertex);
 	for (int i = 0; i < num_vertices; ++i)
 	{
-		p_dst_vertex[i] = p_source_vertices[i];
-		p_dst_vertex[i].position.x += translation.x;
-		p_dst_vertex[i].position.y += translation.y;
+		Rml::Vertex vertex = p_source_vertices[i];
+		vertex.position.x += translation.x;
+		vertex.position.y += translation.y;
+		p_dst_vertex[i] = vertex;
 	}
 
 	// bake the vertex base into the indices, so the batch draw can use vertexOffset 0

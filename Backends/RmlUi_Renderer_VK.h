@@ -176,6 +176,16 @@ public:
 
 		ConstantBufferType* Get_ConstantBuffer() const { return m_p_constant_buffer_override; }
 
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		void Set_BatchSourceGeometry(Rml::Span<const Rml::Vertex> vertices, Rml::Span<const int> indices)
+		{
+			m_batch_source_vertices.assign(vertices.begin(), vertices.end());
+			m_batch_source_indices.assign(indices.begin(), indices.end());
+		}
+		const Rml::Vertex* Get_BatchSourceVertices() const noexcept { return m_batch_source_vertices.data(); }
+		const int* Get_BatchSourceIndices() const noexcept { return m_batch_source_indices.data(); }
+#endif
+
 	private:
 		int m_num_vertices = {};
 		int m_num_indices = {};
@@ -185,6 +195,10 @@ public:
 		size_t m_one_element_index_size = {};
 		GraphicsAllocationInfo m_info_vertex;
 		GraphicsAllocationInfo m_info_index;
+#if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
+		Rml::Vector<Rml::Vertex> m_batch_source_vertices;
+		Rml::Vector<int> m_batch_source_indices;
+#endif
 	};
 
 	class UploadResourceManager {
@@ -538,7 +552,7 @@ public:
 		GeometryBatcher();
 		~GeometryBatcher();
 
-		void Initialize(VkDevice p_device, VmaAllocator p_allocator, BufferMemoryManager* p_manager_buffer) noexcept;
+		void Initialize(VkDevice p_device, VmaAllocator p_allocator) noexcept;
 		// Also drains the retired-buffer list; the device must be idle (Destroy_Resources runs after a GPU drain).
 		void Shutdown();
 
@@ -598,8 +612,6 @@ public:
 
 		VkDevice m_p_device;
 		VmaAllocator m_p_allocator;
-		// the source geometry bytes are read out of the buffer pool's persistently-mapped memory
-		BufferMemoryManager* m_p_manager_buffer;
 		uint32_t m_current_slot;
 		uint64_t m_frame_counter;
 
@@ -990,7 +1002,7 @@ private:
 	RenderLayerStack m_manager_render_layer;
 
 #if RMLUI_RENDER_BACKEND_FIELD_BATCHING_ENABLED == 1
-	// the last member on purpose: it destructs first, before the buffer manager whose mapped memory it reads
+	// declared last so its arena buffers are released before the renderer's remaining GPU resources
 	GeometryBatcher m_manager_batch;
 	// per-frame batching stats: reset in BeginFrame, logged in EndFrame under RMLUI_VK_DEBUG
 	uint32_t m_batch_stats_geometry_draws = 0;
