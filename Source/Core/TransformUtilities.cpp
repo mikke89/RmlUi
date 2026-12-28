@@ -701,11 +701,11 @@ bool TransformUtilities::Decompose(Transforms::DecomposedMatrix4& d, const Matri
 
 	if (m[0][3] != 0 || m[1][3] != 0 || m[2][3] != 0)
 	{
-		auto rhs = m.GetColumn(3);
+		auto rhs = m.GetRow(3);
 		Matrix4f p_inv = p;
 		if (!p_inv.Invert())
 			return false;
-		auto& p_inv_trans = p.Transpose();
+		auto& p_inv_trans = p_inv.Transpose();
 		d.perspective = p_inv_trans * rhs;
 	}
 	else
