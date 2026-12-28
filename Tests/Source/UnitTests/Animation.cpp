@@ -1,9 +1,13 @@
+#include "../../../Source/Core/TransformState.h"
+#include "../../../Source/Core/TransformUtilities.h"
 #include "../Common/TestsInterface.h"
 #include "../Common/TestsShell.h"
 #include "../Common/TypesToString.h"
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Transform.h>
+#include <RmlUi/Core/TransformPrimitive.h>
 #include <doctest.h>
 #include <float.h>
 
@@ -998,4 +1002,229 @@ TEST_CASE("animation.transform_interpolation")
 	}
 
 	TestsShell::ShutdownShell();
+}
+
+static ElementDocument* LoadTransformDocument(Context* context, const String& style = {})
+{
+	static const String document_rml_template = R"(
+<rml>
+<head>
+	<title>Test</title>
+	<link type="text/rcss" href="/assets/rml.rcss"/>
+	<style>
+		body { inset: 0; }
+		.box {
+			height: 20px;
+			transform: translateX(100%);
+			transition: transform 0.1s;
+		}
+		.box.home {
+			transform: none;
+		}
+		#a {
+			width: 100px;
+		}
+		#b {
+			width: 300px;
+		}
+		{:inject_style:}
+	</style>
+</head>
+
+<body>
+	<div class="box" id="a"/>
+	<div class="box" id="b"/>
+</body>
+</rml>
+)";
+	const Rml::String document_rml = StringUtilities::Replace(document_rml_template, "{:inject_style:}", style);
+	ElementDocument* document = context->LoadDocumentFromMemory(document_rml, "assets/");
+	document->Show();
+	TestsShell::RenderLoop(false);
+	return document;
+}
+
+static void AdvanceTime(double& time, double duration)
+{
+	constexpr double dt = 0.025;
+	const int num_steps = Math::RoundToInteger(float(duration / dt));
+	for (int i = 0; i < num_steps; i++)
+	{
+		time += dt;
+		TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+		TestsShell::RenderLoop(false);
+	}
+}
+
+// Only valid after rendering, since that is when transforms are resolved.
+static float GetTranslateX(Element* element)
+{
+	const TransformState* state = element->GetTransformState();
+	const Matrix4f* transform = (state ? state->GetTransform() : nullptr);
+	return transform ? transform->GetColumn(3).x : 0.f;
+}
+
+static void TransitionHomeAndBack(double& time, Element* element)
+{
+	element->SetClass("home", true);
+	AdvanceTime(time, 0.2);
+	REQUIRE(GetTranslateX(element) == doctest::Approx(0));
+	element->SetClass("home", false);
+	AdvanceTime(time, 0.2);
+}
+
+TEST_CASE("animation.transform_shared_keyframes")
+{
+	Context* context = TestsShell::GetContext();
+	double time = 0;
+	TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+
+	ElementDocument* document = LoadTransformDocument(context, R"(
+		@keyframes slide {
+			from { transform: translateX(0%); }
+			to { transform: translateX(100%); }
+		}
+		.box { transform: none; transition: none; }
+		.slide { animation: slide 0.1s; }
+	)");
+	Element* a = document->GetElementById("a");
+	Element* b = document->GetElementById("b");
+
+	a->SetClass("slide", true);
+	b->SetClass("slide", true);
+	TestsShell::RenderLoop(false);
+	AdvanceTime(time, 0.05);
+
+	CHECK(GetTranslateX(a) == doctest::Approx(50));
+	CHECK(GetTranslateX(b) == doctest::Approx(150));
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("animation.transform_null_property")
+{
+	// A 'none' transform holds a null pointer, which should be animated like an identity transform.
+	Context* context = TestsShell::GetContext();
+	double time = 0;
+	TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+
+	ElementDocument* document = LoadTransformDocument(context, ".box { transform: none; transition: none; }");
+	Element* a = document->GetElementById("a");
+
+	const Property start(TransformPtr{}, Unit::TRANSFORM);
+	const Property target = Transform::MakeProperty({Transforms::TranslateX{100.f, Unit::PX}});
+	a->Animate("transform", target, 0.1f, Tween{}, 1, true, 0, &start);
+	AdvanceTime(time, 0.05);
+
+	CHECK(GetTranslateX(a) == doctest::Approx(50));
+	CHECK(start.value.Get<TransformPtr>() == nullptr);
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("transition.transform_shared_style")
+{
+	Context* context = TestsShell::GetContext();
+	double time = 0;
+	TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+
+	ElementDocument* document = LoadTransformDocument(context);
+	Element* a = document->GetElementById("a");
+	Element* b = document->GetElementById("b");
+	REQUIRE(GetTranslateX(a) == doctest::Approx(100));
+	REQUIRE(GetTranslateX(b) == doctest::Approx(300));
+
+	TransitionHomeAndBack(time, a);
+	CHECK(GetTranslateX(a) == doctest::Approx(100));
+
+	SUBCASE("Other element")
+	{
+		CHECK(b->GetProperty("transform")->ToString() == "translateX(100%)");
+		TransitionHomeAndBack(time, b);
+		CHECK(GetTranslateX(b) == doctest::Approx(300));
+	}
+	SUBCASE("Resized element")
+	{
+		a->SetProperty("width", "200px");
+		TestsShell::RenderLoop(false);
+		CHECK(GetTranslateX(a) == doctest::Approx(200));
+	}
+	SUBCASE("New document using the same style sheet")
+	{
+		document->Close();
+		TestsShell::RenderLoop(false);
+		document = LoadTransformDocument(context);
+		CHECK(GetTranslateX(document->GetElementById("b")) == doctest::Approx(300));
+	}
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("transition.transform_dp_ratio_change")
+{
+	String transform;
+	SUBCASE("Matching primitives")
+	{
+		transform = "translateX(50dp)";
+	}
+	SUBCASE("Decomposed")
+	{
+		transform = "matrix(1, 0, 0, 1, 0, 0) translateX(50dp)";
+	}
+
+	Context* context = TestsShell::GetContext();
+	context->SetDensityIndependentPixelRatio(1.f);
+	double time = 0;
+	TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+
+	ElementDocument* document = LoadTransformDocument(context, ".box { transform: " + transform + "; }");
+	Element* a = document->GetElementById("a");
+	TransitionHomeAndBack(time, a);
+	CHECK(GetTranslateX(a) == doctest::Approx(50));
+
+	context->SetDensityIndependentPixelRatio(2.f);
+	TestsShell::RenderLoop(false);
+	CHECK(GetTranslateX(a) == doctest::Approx(100));
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}
+
+TEST_CASE("animation.transform_decompose")
+{
+	const Matrix4f perspective = Matrix4f::Perspective(500.f);
+	const Matrix4f translate = Matrix4f::Translate(10.f, -20.f, 100.f);
+	const Matrix4f rotate = Matrix4f::Rotate(Vector3f(1.f, 2.f, 3.f).Normalise(), 0.7f);
+	const Matrix4f skew = Matrix4f::Skew(0.2f, 0.1f);
+	const Matrix4f scale = Matrix4f::Scale(2.f, 3.f, 0.5f);
+
+	const Vector<Matrix4f> tests = {
+		Matrix4f::Identity(),
+		translate * rotate * skew * scale,
+		perspective,
+		perspective * translate,
+		perspective * rotate,
+		perspective * translate * rotate * skew * scale,
+		translate * rotate * perspective * scale,
+	};
+
+	for (const Matrix4f& matrix : tests)
+	{
+		CAPTURE(matrix);
+
+		Transforms::DecomposedMatrix4 d;
+		REQUIRE(TransformUtilities::Decompose(d, matrix));
+
+		const Matrix4f composed = Matrix4f::Compose(d.translation, d.scale, d.skew, d.perspective, d.quaternion);
+		CAPTURE(composed);
+
+		for (int i = 0; i < 4; i++)
+		{
+			for (int j = 0; j < 4; j++)
+				CHECK(composed[i][j] == doctest::Approx(matrix[i][j]).epsilon(1e-4));
+		}
+	}
 }

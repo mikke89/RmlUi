@@ -529,9 +529,7 @@ static bool PrepareTransforms(Vector<AnimationKey>& keys, Element& element, int 
 	{
 		Property& property = keys[i].property;
 		RMLUI_ASSERT(property.value.GetType() == Variant::TRANSFORMPTR);
-
-		if (!property.value.GetReference<TransformPtr>())
-			property.value = MakeShared<Transform>();
+		RMLUI_ASSERT(property.value.GetReference<TransformPtr>() != nullptr);
 
 		bool must_decompose = false;
 		Transform& transform = *property.value.GetReference<TransformPtr>();
@@ -653,6 +651,9 @@ bool ElementAnimation::InternalAddKey(float time, const Property& in_property, E
 
 	if (property.unit == Unit::TRANSFORM)
 	{
+		// Make a copy of the transform since we modify it in-place.
+		const TransformPtr& source = in_property.value.GetReference<TransformPtr>();
+		property.value = (source ? MakeShared<Transform>(*source) : MakeShared<Transform>());
 		result = PrepareTransforms(keys, element, (int)keys.size() - 1);
 	}
 	else if (property.unit == Unit::DECORATOR)
