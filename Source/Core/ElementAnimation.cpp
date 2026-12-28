@@ -182,7 +182,7 @@ static NumericValue InterpolateNumericValue(NumericValue v0, NumericValue v1, fl
 	if (Any(v0.unit & Unit::LENGTH) && Any(v1.unit & Unit::LENGTH))
 	{
 		float f0 = element.ResolveLength(v0);
-		float f1 = element.ResolveLength(v0);
+		float f1 = element.ResolveLength(v1);
 		return NumericValue{Mix(f0, f1, alpha), Unit::PX};
 	}
 

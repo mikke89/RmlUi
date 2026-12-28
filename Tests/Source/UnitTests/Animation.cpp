@@ -219,6 +219,15 @@ TEST_CASE("animation.decorator")
 			"",
 			"",
 
+			"linear-gradient(105deg, #000000 10px, #ff0000 100px)",
+			"linear-gradient(105deg, #ffffff 30dp, #00ff00 1in)", // assumes dp-ratio == 1
+
+			"linear-gradient(105deg unspecified unspecified unspecified #7f7f7f 15px, #dc7f00 99px)",
+		},
+		{
+			"",
+			"",
+
 			"linear-gradient(to right, transparent, transparent)",
 			"linear-gradient(270deg, transparent, transparent)",
 
