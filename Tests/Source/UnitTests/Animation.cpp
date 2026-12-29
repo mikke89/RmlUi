@@ -1228,3 +1228,63 @@ TEST_CASE("animation.transform_decompose")
 		}
 	}
 }
+
+TEST_CASE("animation.mixed_length_percent")
+{
+	Context* context = TestsShell::GetContext();
+	double time = 0;
+	TestsShell::GetTestsSystemInterface()->SetManualTime(time);
+
+	ElementDocument* document = context->LoadDocumentFromMemory(R"(
+<rml>
+<head>
+	<title>Test</title>
+	<link type="text/rcss" href="/assets/rml.rcss"/>
+	<style>
+		body { width: 800px; height: 600px; }
+		#parent { width: 400px; height: 100px; }
+		#flex { display: flex; width: 400px; height: 60px; }
+		#item { box-sizing: border-box; width: 200px; height: 40px; border: 5px #fff; }
+	</style>
+</head>
+
+<body>
+	<div id="parent"><div id="flex"><div id="item"/></div></div>
+</body>
+</rml>
+)");
+	document->Show();
+	TestsShell::RenderLoop(false);
+
+	Element* flex = document->GetElementById("flex");
+	Element* item = document->GetElementById("item");
+
+	auto AnimateHalfway = [&](Element* element, const String& name) {
+		const Property start(100.f, Unit::PERCENT);
+		REQUIRE(element->Animate(name, Property(0.f, Unit::PX), 1.f, Tween{}, 1, true, 0.f, &start));
+		AdvanceTime(time, 0.5);
+		return element->GetProperty(name)->ToString();
+	};
+
+	SUBCASE("row-gap")
+	{
+		CHECK(AnimateHalfway(flex, "row-gap") == "50px");
+	}
+	SUBCASE("column-gap")
+	{
+		CHECK(AnimateHalfway(flex, "column-gap") == "200px");
+	}
+	SUBCASE("transform-origin")
+	{
+		CHECK(AnimateHalfway(item, "transform-origin-x") == "100px");
+		CHECK(AnimateHalfway(item, "transform-origin-y") == "20px");
+	}
+	SUBCASE("perspective-origin")
+	{
+		CHECK(AnimateHalfway(item, "perspective-origin-x") == "100px");
+		CHECK(AnimateHalfway(item, "perspective-origin-y") == "20px");
+	}
+
+	document->Close();
+	TestsShell::ShutdownShell();
+}

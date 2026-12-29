@@ -72,6 +72,7 @@ From a serialized document (document courtesy of [Beyond All Reason](https://www
 - Apply `text-transform` to letters beyond ASCII. #1051 (thanks @ghidosoft)
 - Table formatting: Fix flexible column widths declared on first-row cells. #1023 #1028 (thanks @Sallee1)
 - Table formatting: Support `overflow: hidden` on table elements.
+- Fix animations between percentages and lengths on the `column-gap`, `transform-origin`, and `perspective-origin` properties.
 
 ### Input elements
 

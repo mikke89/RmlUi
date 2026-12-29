@@ -6,7 +6,16 @@
 
 namespace Rml {
 
-enum class RelativeTarget { None, ContainingBlockWidth, ContainingBlockHeight, FontSize, ParentFontSize, LineHeight };
+enum class RelativeTarget {
+	None,
+	ContainingBlockWidth,
+	ContainingBlockHeight,
+	BorderBoxWidth,
+	BorderBoxHeight,
+	FontSize,
+	ParentFontSize,
+	LineHeight,
+};
 
 class RMLUICORE_API PropertyDefinition final : public NonCopyMoveable {
 public:

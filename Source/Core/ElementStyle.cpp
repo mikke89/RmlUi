@@ -778,6 +778,8 @@ float ElementStyle::ResolveRelativeLength(NumericValue value, RelativeTarget rel
 	case RelativeTarget::None: base_value = 1.0f; break;
 	case RelativeTarget::ContainingBlockWidth: base_value = element->GetContainingBlock().x; break;
 	case RelativeTarget::ContainingBlockHeight: base_value = element->GetContainingBlock().y; break;
+	case RelativeTarget::BorderBoxWidth: base_value = element->GetBox().GetSize(BoxArea::Border).x; break;
+	case RelativeTarget::BorderBoxHeight: base_value = element->GetBox().GetSize(BoxArea::Border).y; break;
 	case RelativeTarget::FontSize: base_value = element->GetComputedValues().font_size(); break;
 	case RelativeTarget::ParentFontSize:
 	{
