@@ -698,6 +698,10 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
 					character = '>';
 				else if (escape_code == "amp")
 					character = '&';
+				else if (escape_code == "lbrace")
+					character = '{';
+				else if (escape_code == "rbrace")
+					character = '}';
 				else if (escape_code == "quot")
 					character = '"';
 				else if (escape_code == "nbsp")

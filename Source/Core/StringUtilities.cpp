@@ -147,6 +147,8 @@ RMLUICORE_API String StringUtilities::EncodeRml(const String& string)
 		case '<': result += "&lt;"; break;
 		case '>': result += "&gt;"; break;
 		case '&': result += "&amp;"; break;
+		case '{': result += "&lbrace;"; break;
+		case '}': result += "&rbrace;"; break;
 		case '"': result += "&quot;"; break;
 		default: result += c; break;
 		}
@@ -184,6 +186,18 @@ String StringUtilities::DecodeRml(const String& s)
 			{
 				result += "\"";
 				i += 6;
+				continue;
+			}
+			else if (s[i + 1] == 'l' && s[i + 2] == 'b' && s[i + 3] == 'r' && s[i + 4] == 'a' && s[i + 5] == 'c' && s[i + 6] == 'e' && s[i + 7] == ';')
+			{
+				result += "{";
+				i += 8;
+				continue;
+			}
+			else if (s[i + 1] == 'r' && s[i + 2] == 'b' && s[i + 3] == 'r' && s[i + 4] == 'a' && s[i + 5] == 'c' && s[i + 6] == 'e' && s[i + 7] == ';')
+			{
+				result += "}";
+				i += 8;
 				continue;
 			}
 			else if (s[i + 1] == '#')
