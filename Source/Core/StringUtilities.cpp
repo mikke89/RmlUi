@@ -186,6 +186,18 @@ String StringUtilities::DecodeRml(const String& s)
 				i += 6;
 				continue;
 			}
+			else if (s[i + 1] == 'l' && s[i + 2] == 'b' && s[i + 3] == 'r' && s[i + 4] == 'a' && s[i + 5] == 'c' && s[i + 6] == 'e' && s[i + 7] == ';')
+			{
+				result += "{";
+				i += 8;
+				continue;
+			}
+			else if (s[i + 1] == 'r' && s[i + 2] == 'b' && s[i + 3] == 'r' && s[i + 4] == 'a' && s[i + 5] == 'c' && s[i + 6] == 'e' && s[i + 7] == ';')
+			{
+				result += "}";
+				i += 8;
+				continue;
+			}
 			else if (s[i + 1] == '#')
 			{
 				size_t start = i + 2;
