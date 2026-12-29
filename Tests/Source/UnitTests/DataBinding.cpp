@@ -586,7 +586,7 @@ TEST_CASE("data_binding.inside_string")
 
 	TestsShell::RenderLoop();
 
-	CHECK(document->QuerySelector("p:nth-child(4)")->GetInnerRML() == "before i{{test}}23 test");
+	CHECK(document->QuerySelector("p:nth-child(4)")->GetInnerRML() == "before i&lbrace;&lbrace;test&rbrace;&rbrace;23 test");
 	CHECK(document->QuerySelector("p:nth-child(5)")->GetInnerRML() == "a i b j c");
 
 	document->Close();

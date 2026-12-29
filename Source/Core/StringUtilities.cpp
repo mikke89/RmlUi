@@ -147,6 +147,8 @@ RMLUICORE_API String StringUtilities::EncodeRml(const String& string)
 		case '<': result += "&lt;"; break;
 		case '>': result += "&gt;"; break;
 		case '&': result += "&amp;"; break;
+		case '{': result += "&lbrace;"; break;
+		case '}': result += "&rbrace;"; break;
 		case '"': result += "&quot;"; break;
 		default: result += c; break;
 		}
