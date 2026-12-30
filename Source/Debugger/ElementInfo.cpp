@@ -8,6 +8,7 @@
 #include "../../Include/RmlUi/Core/Property.h"
 #include "../../Include/RmlUi/Core/PropertyDefinition.h"
 #include "../../Include/RmlUi/Core/RenderManager.h"
+#include "../../Include/RmlUi/Core/StringUtilities.h"
 #include "../../Include/RmlUi/Core/StyleSheet.h"
 #include "../../Include/RmlUi/Core/StyleSheetSpecification.h"
 #include "../../Include/RmlUi/Core/SystemInterface.h"
@@ -592,7 +593,7 @@ void ElementInfo::UpdateSourceElement()
 				String child_name = child->GetAddress(false, false);
 				auto document = rmlui_dynamic_cast<ElementDocument*>(child);
 				if (document && !document->GetTitle().empty())
-					child_name += " (" + document->GetTitle() + ')';
+					child_name += " (" + StringUtilities::EncodeRml(document->GetTitle()) + ')';
 
 				const char* non_dom_string = (i >= num_dom_children ? " class=\"non_dom\"" : "");
 

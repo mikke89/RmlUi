@@ -7,6 +7,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/FileInterface.h>
+#include <RmlUi/Core/StringUtilities.h>
 #include <RmlUi/Core/SystemInterface.h>
 #include <RmlUi/Core/Types.h>
 #include <RmlUi/Core/XMLParser.h>
@@ -259,8 +260,8 @@ bool TestViewer::LoadTest(const Rml::String& directory, const Rml::String& filen
 
 	// Description Content
 	{
-		String rml_description =
-			Rml::CreateString("<h1>%s</h1><p><a href=\"%s\">%s</a>", document_test->GetTitle().c_str(), test_path.c_str(), filename.c_str());
+		String rml_description = Rml::CreateString("<h1>%s</h1><p><a href=\"%s\">%s</a>",
+			StringUtilities::EncodeRml(document_test->GetTitle()).c_str(), test_path.c_str(), filename.c_str());
 
 		if (!reference_filename.empty())
 		{
